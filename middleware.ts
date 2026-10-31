@@ -38,12 +38,12 @@ export async function middleware(req: NextRequest) {
   // Define protected routes
   const protectedRoutes = ['/admin', '/dealer']
   const authRoutes = ['/auth/login', '/auth/register', '/auth/forgot-password', '/auth/reset-password']
-  const publicRoutes = ['/']
+  const publicRoutes = ['/', '/categories', '/products', '/about', '/contact']
 
   // Check if current path is protected or auth route
   const isProtectedRoute = protectedRoutes.some(route => pathname.startsWith(route))
   const isAuthRoute = authRoutes.some(route => pathname.startsWith(route))
-  const isPublicRoute = publicRoutes.includes(pathname)
+  const isPublicRoute = publicRoutes.some(route => pathname.startsWith(route))
 
   // Skip auth check for public routes to avoid Supabase connectivity issues
   if (isPublicRoute) {
@@ -67,12 +67,12 @@ export async function middleware(req: NextRequest) {
 
   // Redirect authenticated users from auth routes to appropriate dashboard
   if (isAuthRoute && session) {
-    // Fetch user profile to determine role
+    // Fetch user profile to determine role and dealer status
     let profile = null
     try {
       const { data: profileData } = await supabase
         .from('profiles')
-        .select('role')
+        .select('role, dealer_status')
         .eq('id', session.user.id)
         .maybeSingle()
       profile = profileData
@@ -81,12 +81,18 @@ export async function middleware(req: NextRequest) {
     }
 
     if (profile) {
-      const profileData = profile as { role: string }
-      // Redirect based on user role
+      const profileData = profile as { role: string; dealer_status?: string }
+      // Redirect based on user role and dealer status
       if (profileData.role === 'ADMIN' && pathname.startsWith('/auth')) {
         return NextResponse.redirect(new URL('/admin', req.url))
       } else if (profileData.role === 'DEALER' && pathname.startsWith('/auth')) {
-        return NextResponse.redirect(new URL('/dealer', req.url))
+        // Check dealer status before allowing access
+        if (profileData.dealer_status === 'VERIFIED') {
+          return NextResponse.redirect(new URL('/dealer', req.url))
+        } else {
+          // Redirect to approval status page for PENDING/REJECTED/SUSPENDED dealers
+          return NextResponse.redirect(new URL('/auth/approval-status', req.url))
+        }
       }
     }
   }
@@ -97,7 +103,7 @@ export async function middleware(req: NextRequest) {
     try {
       const { data: profileData } = await supabase
         .from('profiles')
-        .select('role')
+        .select('role, dealer_status')
         .eq('id', session.user.id)
         .maybeSingle()
       profile = profileData
@@ -106,15 +112,21 @@ export async function middleware(req: NextRequest) {
     }
 
     if (profile) {
-      const profileData = profile as { role: string }
+      const profileData = profile as { role: string; dealer_status?: string }
       // Admin routes - only ADMIN role allowed
       if (pathname.startsWith('/admin') && profileData.role !== 'ADMIN') {
         return NextResponse.redirect(new URL('/unauthorized', req.url))
       }
 
-      // Dealer routes - only DEALER role allowed
-      if (pathname.startsWith('/dealer') && profileData.role !== 'DEALER') {
-        return NextResponse.redirect(new URL('/unauthorized', req.url))
+      // Dealer routes - only VERIFIED DEALER role allowed
+      if (pathname.startsWith('/dealer')) {
+        if (profileData.role !== 'DEALER') {
+          return NextResponse.redirect(new URL('/unauthorized', req.url))
+        }
+        // Check dealer status - only VERIFIED dealers can access dealer dashboard
+        if (profileData.dealer_status !== 'VERIFIED') {
+          return NextResponse.redirect(new URL('/auth/approval-status', req.url))
+        }
       }
     }
   }

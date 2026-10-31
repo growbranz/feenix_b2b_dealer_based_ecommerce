@@ -31,11 +31,13 @@ export default function MyProductsPage() {
 
   const loadProducts = React.useCallback(async () => {
     const supabase = createClient()
-    const { data: { user } } = await supabase.auth.getUser()
-    if (!user) {
+    const { data: userData, error: userError } = await supabase.auth.getUser()
+    if (userError || !userData?.user) {
+      console.error("Error getting user:", userError)
       setLoading(false)
       return
     }
+    const user = userData.user
     const { data, error } = await supabase
       .from("products")
       .select(`
@@ -85,10 +87,11 @@ export default function MyProductsPage() {
   const handleDuplicate = async (product: RecentProduct) => {
     try {
       const supabase = createClient()
-      const { data: { user }, error: userError } = await supabase.auth.getUser()
-      if (userError || !user) {
+      const { data: userData, error: userError } = await supabase.auth.getUser()
+      if (userError || !userData?.user) {
         throw new Error("You must be logged in to duplicate a product")
       }
+      const user = userData.user
 
       const { data: original, error: productError }: any = await supabase
         .from("products")
