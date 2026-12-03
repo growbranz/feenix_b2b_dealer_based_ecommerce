@@ -11,7 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { ConfirmationDialog } from "@/components/shared/confirmation-dialog"
 import { AdminDrawer } from "@/components/admin/shared/admin-drawer"
 import { EmptyState } from "@/components/shared/empty-state"
-import { Select } from "@/components/ui/select"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import {
   getTestimonialsAction,
   createTestimonialAction,
@@ -416,16 +416,19 @@ export function TestimonialsManagement() {
           <div className="space-y-2">
             <Label htmlFor="rating">Rating</Label>
             <Select
-              id="rating"
               value={form.rating.toString()}
-              onChange={(e) => updateForm("rating", Number(e.target.value))}
-              className="rounded-xl"
+              onValueChange={(value) => updateForm("rating", Number(value))}
             >
-              <option value="5">★★★★★ (5)</option>
-              <option value="4">★★★★☆ (4)</option>
-              <option value="3">★★★☆☆ (3)</option>
-              <option value="2">★★☆☆☆ (2)</option>
-              <option value="1">★☆☆☆☆ (1)</option>
+              <SelectTrigger className="rounded-xl">
+                <SelectValue placeholder="Select rating" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="5">★★★★★ (5)</SelectItem>
+                <SelectItem value="4">★★★★☆ (4)</SelectItem>
+                <SelectItem value="3">★★★☆☆ (3)</SelectItem>
+                <SelectItem value="2">★★☆☆☆ (2)</SelectItem>
+                <SelectItem value="1">★☆☆☆☆ (1)</SelectItem>
+              </SelectContent>
             </Select>
           </div>
 
@@ -443,13 +446,16 @@ export function TestimonialsManagement() {
             <div className="space-y-2">
               <Label htmlFor="status">Status</Label>
               <Select
-                id="status"
                 value={form.is_active ? "true" : "false"}
-                onChange={(e) => updateForm("is_active", e.target.value === "true")}
-                className="rounded-xl"
+                onValueChange={(value) => updateForm("is_active", value === "true")}
               >
-                <option value="true">Active</option>
-                <option value="false">Inactive</option>
+                <SelectTrigger className="rounded-xl">
+                  <SelectValue placeholder="Select status" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="true">Active</SelectItem>
+                  <SelectItem value="false">Inactive</SelectItem>
+                </SelectContent>
               </Select>
             </div>
           </div>

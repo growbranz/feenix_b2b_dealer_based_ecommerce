@@ -68,7 +68,7 @@ export async function createWhatsAppEnquiry(input: CreateWhatsAppEnquiryInput): 
 
     if (existingEnquiry) {
       // Don't create duplicate WhatsApp enquiries within 24 hours
-      return { success: true, enquiryId: existingEnquiry.id }
+      return { success: true, enquiryId: (existingEnquiry as any).id }
     }
 
     // Insert the enquiry with source="whatsapp"
@@ -83,7 +83,7 @@ export async function createWhatsAppEnquiry(input: CreateWhatsAppEnquiryInput): 
         status: "PENDING",
         priority: "HIGH", // WhatsApp enquiries are high priority
         source: "whatsapp", // Mark as WhatsApp enquiry
-      })
+      } as any)
       .select("id")
       .single()
 

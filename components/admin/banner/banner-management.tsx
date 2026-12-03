@@ -10,7 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { ConfirmationDialog } from "@/components/shared/confirmation-dialog"
 import { AdminDrawer } from "@/components/admin/shared/admin-drawer"
 import { EmptyState } from "@/components/shared/empty-state"
-import { Select } from "@/components/ui/select"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import {
   getBannersAction,
   createBannerAction,
@@ -19,8 +19,8 @@ import {
   reorderBannersAction,
   toggleBannerStatusAction,
 } from "@/lib/banners/actions"
-import { getBannerStatus, type BannerStatus } from "@/lib/banners/service"
-import type { Banner } from "@/types"
+import { getBannerStatus } from "@/lib/banners/service"
+import type { Banner, BannerStatus } from "@/types"
 import { Plus, ChevronUp, ChevronDown, Pencil, Trash2, Upload, ImageIcon, RotateCcw, Filter } from "lucide-react"
 import { cn, dateFormatter } from "@/lib/utils"
 
@@ -257,14 +257,18 @@ export function BannerManagement() {
         </div>
         <Select
           value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-          className="h-10 w-full md:w-44 rounded-xl"
+          onValueChange={setStatusFilter}
         >
-          <option value="all">All Status</option>
-          <option value="APPROVED">Active</option>
-          <option value="SCHEDULED">Scheduled</option>
-          <option value="INAPPROVED">Inactive</option>
-          <option value="EXPIRED">Expired</option>
+          <SelectTrigger className="h-10 w-full md:w-44 rounded-xl">
+            <SelectValue placeholder="Select status" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Status</SelectItem>
+            <SelectItem value="APPROVED">Active</SelectItem>
+            <SelectItem value="SCHEDULED">Scheduled</SelectItem>
+            <SelectItem value="INAPPROVED">Inactive</SelectItem>
+            <SelectItem value="EXPIRED">Expired</SelectItem>
+          </SelectContent>
         </Select>
         {(search || statusFilter !== "all") && (
           <Button variant="outline" onClick={() => { setSearch(""); setStatusFilter("all") }}>
@@ -522,13 +526,16 @@ export function BannerManagement() {
           <div className="space-y-2">
             <Label htmlFor="status">Status</Label>
             <Select
-              id="status"
               value={form.status}
-              onChange={(e) => updateForm("status", e.target.value as "APPROVED" | "INAPPROVED")}
-              className="rounded-xl"
+              onValueChange={(value) => updateForm("status", value as "APPROVED" | "INAPPROVED")}
             >
-              <option value="APPROVED">Active</option>
-              <option value="INAPPROVED">Inactive</option>
+              <SelectTrigger className="rounded-xl">
+                <SelectValue placeholder="Select status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="APPROVED">Active</SelectItem>
+                <SelectItem value="INAPPROVED">Inactive</SelectItem>
+              </SelectContent>
             </Select>
           </div>
         </div>

@@ -18,7 +18,7 @@ import type { ActivityLog } from "@/types"
 import type { ActivityType } from "@/lib/activity/service"
 import { cn, dateFormatter } from "@/lib/utils"
 import { Clock, RotateCcw, Filter, Activity, Bot } from "lucide-react"
-import { Select } from "@/components/ui/select"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 
 const PAGE_SIZE = 20
 
@@ -156,15 +156,19 @@ export function ActivityLogs() {
         </div>
         <Select
           value={typeFilter}
-          onChange={(e) => handleTypeChange(e.target.value)}
-          className="h-10 w-full md:w-48 rounded-xl"
+          onValueChange={handleTypeChange}
         >
-          <option value="all">All Types</option>
-          {availableTypes.map((type) => (
-            <option key={type} value={type}>
-              {formatActivityType(type)}
-            </option>
-          ))}
+          <SelectTrigger className="h-10 w-full md:w-48 rounded-xl">
+            <SelectValue placeholder="Select type" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Types</SelectItem>
+            {availableTypes.map((type) => (
+              <SelectItem key={type} value={type}>
+                {formatActivityType(type)}
+              </SelectItem>
+            ))}
+          </SelectContent>
         </Select>
         {(search || typeFilter !== "all") && (
           <Button variant="outline" onClick={handleClearFilters}>

@@ -39,7 +39,7 @@ export function GlobalSearch() {
   const [isLoading, setIsLoading] = useState(false)
   const [categories, setCategories] = useState<{ id: string; name: string; slug: string }[]>([])
   const searchRef = useRef<HTMLDivElement>(null)
-  const debounceRef = useRef<NodeJS.Timeout>()
+  const debounceRef = useRef<NodeJS.Timeout | undefined>(undefined)
 
   // Fetch categories on mount
   useEffect(() => {

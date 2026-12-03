@@ -226,7 +226,7 @@ export function AdminCharts() {
                     const color = entry.color
                     return (
                       <span className="text-xs sm:text-sm font-medium" style={{ color }}>
-                        {value} ({entry.payload?.value || 0})
+                        {value} ({(entry as any).payload?.value || 0})
                       </span>
                     )
                   }}

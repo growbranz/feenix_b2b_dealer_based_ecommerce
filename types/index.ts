@@ -1,6 +1,7 @@
 // Database ENUM types
 export type UserRole = 'ADMIN' | 'DEALER'
 export type ProductStatus = 'DRAFT' | 'PENDING_APPROVAL' | 'APPROVED' | 'REJECTED' | 'INACTIVE' | 'SUSPENDED'
+export type BannerStatus = 'APPROVED' | 'INAPPROVED' | 'SCHEDULED' | 'EXPIRED'
 export type EnquiryStatus = 'PENDING' | 'ASSIGNED' | 'ACCEPTED' | 'REJECTED' | 'COMPLETED'
 export type EnquiryPriority = 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT'
 export type OrderStatus =
@@ -375,7 +376,7 @@ export interface Banner {
   cta_link: string | null
   link: string | null
   display_order: number
-  status: ProductStatus
+  status: BannerStatus
   start_date: string | null
   end_date: string | null
   created_at: string

@@ -198,7 +198,7 @@ export async function getProductBySlug(slug: string) {
     return null
   }
 
-  const product = products[0]
+  const product = products[0] as any
   console.log('Product found:', product.id, product.title, product.status)
 
   // Note: Dealer verification check can be added here if needed

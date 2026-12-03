@@ -97,8 +97,8 @@ export function NotificationDropdown({ userId }: NotificationDropdownProps) {
         }
       )
       .subscribe((status) => {
-        if (status === 'SUBSCRIPTION_ERROR') {
-          console.error('Subscription error for notifications dropdown')
+        if (status === 'CLOSED' || status === 'TIMED_OUT') {
+          console.error('Subscription error for notifications dropdown:', status)
         }
       })
 

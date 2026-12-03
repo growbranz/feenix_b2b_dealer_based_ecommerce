@@ -10,7 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { ConfirmationDialog } from "@/components/shared/confirmation-dialog"
 import { AdminDrawer } from "@/components/admin/shared/admin-drawer"
 import { EmptyState } from "@/components/shared/empty-state"
-import { Select } from "@/components/ui/select"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import {
   getMarketplaceStatsAction,
   createMarketplaceStatAction,
@@ -362,16 +362,19 @@ export function MarketplaceStatsManagement() {
           <div className="space-y-2">
             <Label htmlFor="icon">Icon</Label>
             <Select
-              id="icon"
               value={form.icon || "package"}
-              onChange={(e) => updateForm("icon", e.target.value)}
-              className="rounded-xl"
+              onValueChange={(value) => updateForm("icon", value)}
             >
-              {ICON_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
+              <SelectTrigger className="rounded-xl">
+                <SelectValue placeholder="Select icon" />
+              </SelectTrigger>
+              <SelectContent>
+                {ICON_OPTIONS.map((option) => (
+                  <SelectItem key={option.value} value={option.value}>
+                    {option.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
             </Select>
           </div>
 
@@ -389,13 +392,16 @@ export function MarketplaceStatsManagement() {
             <div className="space-y-2">
               <Label htmlFor="status">Status</Label>
               <Select
-                id="status"
                 value={form.is_active ? "true" : "false"}
-                onChange={(e) => updateForm("is_active", e.target.value === "true")}
-                className="rounded-xl"
+                onValueChange={(value) => updateForm("is_active", value === "true")}
               >
-                <option value="true">Active</option>
-                <option value="false">Inactive</option>
+                <SelectTrigger className="rounded-xl">
+                  <SelectValue placeholder="Select status" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="true">Active</SelectItem>
+                  <SelectItem value="false">Inactive</SelectItem>
+                </SelectContent>
               </Select>
             </div>
           </div>

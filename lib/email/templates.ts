@@ -291,7 +291,7 @@ export const emailTemplates = {
 import type { EmailTemplateKey, EmailSettings } from "@/types/email"
 
 export function compileTemplate(template: EmailTemplateKey, data: Record<string, any>, settings?: EmailSettings): { subject: string; html: string } {
-  const templateMap: Record<EmailTemplateKey, (data: any) => string> = {
+  const templateMap: Partial<Record<EmailTemplateKey, (data: any) => string>> = {
     'otp-verification': (d) => emailTemplates.otpVerification(d.otp, d.email),
     'otp-password-reset': (d) => emailTemplates.otpPasswordReset(d.otp, d.email),
     'dealer-approved': (d) => emailTemplates.dealerApproved(d.businessName || d.name, d.email),
@@ -309,7 +309,7 @@ export function compileTemplate(template: EmailTemplateKey, data: Record<string,
 
   const html = templateFn(data)
 
-  const subjectMap: Record<EmailTemplateKey, string> = {
+  const subjectMap: Partial<Record<EmailTemplateKey, string>> = {
     'otp-verification': 'Verify Your Email',
     'otp-password-reset': 'Reset Your Password',
     'dealer-approved': 'Your Account is Approved',

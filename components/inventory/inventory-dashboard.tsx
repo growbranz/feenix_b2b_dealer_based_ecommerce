@@ -6,7 +6,7 @@ import { Package, Search, AlertTriangle, TrendingUp, IndianRupee, Boxes, Plus, C
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
-import { Select } from "@/components/ui/select"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Badge } from "@/components/ui/badge"
 import { EmptyState } from "@/components/shared/empty-state"
@@ -301,12 +301,16 @@ export function InventoryDashboard({
           <div className="flex w-full items-center gap-2 sm:w-auto">
             <Select
               value={status}
-              onChange={(e) => { setStatus(e.target.value); setPage(1) }}
-              className="h-11 w-full rounded-xl border-border/40 bg-slate-50 sm:w-44"
+              onValueChange={(value) => { setStatus(value); setPage(1) }}
             >
-              {statusOptions.map((o) => (
-                <option key={o.value} value={o.value}>{o.label}</option>
-              ))}
+              <SelectTrigger className="h-11 w-full rounded-xl border-border/40 bg-slate-50 sm:w-44">
+                <SelectValue placeholder="Select status" />
+              </SelectTrigger>
+              <SelectContent>
+                {statusOptions.map((o) => (
+                  <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+                ))}
+              </SelectContent>
             </Select>
             <Button
               variant="outline"

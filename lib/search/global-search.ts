@@ -41,7 +41,7 @@ export async function globalSearch(
       .limit(5)
 
     if (categories) {
-      categories.forEach((cat) => {
+      (categories as any).forEach((cat: any) => {
         results.push({
           id: cat.id,
           name: cat.name,

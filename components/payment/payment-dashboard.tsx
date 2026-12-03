@@ -7,7 +7,7 @@ import { CreditCard, TrendingUp, AlertCircle, CheckCircle, RefreshCw, Download, 
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
-import { Select } from "@/components/ui/select"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
 import { EmptyState } from "@/components/shared/empty-state"
@@ -264,15 +264,25 @@ export function PaymentDashboard({ mode, dealerId }: PaymentDashboardProps) {
                 className="h-10 pl-9"
               />
             </div>
-            <Select value={status} onChange={(e) => { setStatus(e.target.value); setPage(1) }} className="h-10 w-full sm:w-44">
-              {statusOptions.map((o) => (
-                <option key={o.value} value={o.value}>{o.label}</option>
-              ))}
+            <Select value={status} onValueChange={(value) => { setStatus(value); setPage(1) }}>
+              <SelectTrigger className="h-10 w-full sm:w-44">
+                <SelectValue placeholder="Select status" />
+              </SelectTrigger>
+              <SelectContent>
+                {statusOptions.map((o) => (
+                  <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+                ))}
+              </SelectContent>
             </Select>
-            <Select value={method} onChange={(e) => { setMethod(e.target.value); setPage(1) }} className="h-10 w-full sm:w-44">
-              {methodOptions.map((o) => (
-                <option key={o.value} value={o.value}>{o.label}</option>
-              ))}
+            <Select value={method} onValueChange={(value) => { setMethod(value); setPage(1) }}>
+              <SelectTrigger className="h-10 w-full sm:w-44">
+                <SelectValue placeholder="Select method" />
+              </SelectTrigger>
+              <SelectContent>
+                {methodOptions.map((o) => (
+                  <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+                ))}
+              </SelectContent>
             </Select>
           </div>
           <div className="flex items-center gap-2">

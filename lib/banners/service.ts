@@ -1,9 +1,7 @@
 import { supabaseAdmin } from "@/lib/supabase/admin"
-import type { Banner } from "@/types"
+import type { Banner, BannerStatus } from "@/types"
 
 const db = supabaseAdmin as any
-
-export type BannerStatus = "APPROVED" | "INAPPROVED" | "SCHEDULED" | "EXPIRED"
 
 export function getBannerStatus(banner: Banner): BannerStatus {
   if (banner.status !== "APPROVED") return "INAPPROVED"

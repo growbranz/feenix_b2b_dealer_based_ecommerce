@@ -27,7 +27,7 @@ import type { LucideIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
-import { Select } from "@/components/ui/select"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Badge } from "@/components/ui/badge"
 import { EmptyState } from "@/components/shared/empty-state"
@@ -268,25 +268,33 @@ export function HistoryDashboard({ initialLedger }: HistoryDashboardProps) {
           <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
             <Select
               value={movementFilter}
-              onChange={(e) => setMovementFilter(e.target.value)}
-              className="h-11 w-full rounded-xl border-border/40 bg-slate-50 sm:w-44"
+              onValueChange={setMovementFilter}
             >
-              <option value="all">All Movements</option>
-              {movementTypes.map((t) => (
-                <option key={t} value={t}>
-                  {t}
-                </option>
-              ))}
+              <SelectTrigger className="h-11 w-full rounded-xl border-border/40 bg-slate-50 sm:w-44">
+                <SelectValue placeholder="All Movements" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Movements</SelectItem>
+                {movementTypes.map((t) => (
+                  <SelectItem key={t} value={t}>
+                    {t}
+                  </SelectItem>
+                ))}
+              </SelectContent>
             </Select>
             <Select
               value={dateFilter}
-              onChange={(e) => setDateFilter(e.target.value)}
-              className="h-11 w-full rounded-xl border-border/40 bg-slate-50 sm:w-44"
+              onValueChange={setDateFilter}
             >
-              <option value="all">All Time</option>
-              <option value="7">Last 7 days</option>
-              <option value="30">Last 30 days</option>
-              <option value="90">Last 90 days</option>
+              <SelectTrigger className="h-11 w-full rounded-xl border-border/40 bg-slate-50 sm:w-44">
+                <SelectValue placeholder="All Time" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Time</SelectItem>
+                <SelectItem value="7">Last 7 days</SelectItem>
+                <SelectItem value="30">Last 30 days</SelectItem>
+                <SelectItem value="90">Last 90 days</SelectItem>
+              </SelectContent>
             </Select>
             <Button
               variant="outline"

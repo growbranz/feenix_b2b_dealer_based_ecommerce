@@ -157,7 +157,7 @@ export function CategoryManagement() {
     return {
       total: categories.length,
       active: categories.filter((c) => c.status === "APPROVED").length,
-      inactive: categories.filter((c) => c.status === "INAPPROVED").length,
+      inactive: categories.filter((c) => c.status === "INACTIVE").length,
       withParent: categories.filter((c) => c.parent_id).length,
     }
   }, [categories])
