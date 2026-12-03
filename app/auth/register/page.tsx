@@ -70,30 +70,30 @@ export default function RegisterPage() {
       return
     }
 
-    try {
-      const supabase = createClient()
-      const { error } = await supabase.auth.signUp({
-        email: formData.email,
-        password: formData.password,
-        options: {
-          data: {
-            full_name: formData.fullName,
-            business_name: formData.businessName,
-            phone: formData.phone,
-          },
-        },
-      })
+    // Generate OTP and redirect to verification page
+    const { generateOTPAction } = await import('@/lib/otp/otp.actions')
+    const otpResponse = await generateOTPAction(formData.email, 'email_verification', {
+      fullName: formData.fullName,
+      businessName: formData.businessName,
+      phone: formData.phone,
+      password: formData.password,
+    })
 
-      if (error) {
-        setSubmitError(error.message)
-      } else {
-        setSuccess(true)
-      }
-    } catch (err) {
-      setSubmitError('An unexpected error occurred. Please try again.')
-    } finally {
-      setIsSubmitting(false)
+    if (otpResponse.success) {
+      // Redirect to OTP verification page with form data
+      const params = new URLSearchParams({
+        email: formData.email,
+        fullName: formData.fullName,
+        businessName: formData.businessName,
+        phone: formData.phone,
+        password: formData.password,
+      })
+      router.push(`/auth/register/verify-otp?${params.toString()}`)
+    } else {
+      setSubmitError(otpResponse.error || 'Failed to send OTP. Please try again.')
     }
+
+    setIsSubmitting(false)
   }
 
   if (success) {

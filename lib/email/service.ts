@@ -11,14 +11,19 @@ async function getSettings() {
   const { data, error } = await db.from("email_settings").select("*").single()
   if (error || !data) {
     return {
-      sender_name: "Fenix Repair",
-      sender_email: "noreply@feenixrepair.com",
-      reply_to: "support@feenixrepair.com",
+      sender_name: "Feenix Repair",
+      sender_email: "onboarding@resend.dev", // Use Resend's free testing domain
+      reply_to: "onboarding@resend.dev",
       provider: "resend",
       enabled: true,
     }
   }
-  return data
+  // Override sender email to use Resend's free domain even if settings exist
+  return {
+    ...data,
+    sender_email: "onboarding@resend.dev",
+    reply_to: "onboarding@resend.dev",
+  }
 }
 
 async function logEmail(

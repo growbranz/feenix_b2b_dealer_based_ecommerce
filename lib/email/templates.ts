@@ -271,6 +271,28 @@ export function compileTemplate(key: string, data: Record<string, any>, settings
           settings
         ),
       }
+    case "otp-verification":
+      return {
+        subject: "Verify Your Email",
+        html: baseTemplate(
+          "Email Verification",
+          section("Email Verification", `Thank you for registering with Feenix Repair. Please use the following OTP code to verify your email address.`)
+            + `<div style="background:#eff6ff;border:2px solid #3b82f6;padding:20px;margin:20px 0;border-radius:8px;text-align:center;"><p style="margin:0 0 10px 0;color:#6b7280;">Your verification code is:</p><div style="font-size:36px;font-weight:bold;color:#1e40af;letter-spacing:8px;margin:10px 0;">${escapeHtml(data.otp || "")}</div></div>`
+            + `<p style="color:#6b7280;font-size:14px;margin-top:16px;">This code will expire in 10 minutes. If you didn't request this verification, you can safely ignore this email.</p>`,
+          settings
+        ),
+      }
+    case "otp-password-reset":
+      return {
+        subject: "Reset Your Password",
+        html: baseTemplate(
+          "Password Reset",
+          section("Password Reset", `We received a request to reset your password for your Feenix Repair account. Please use the following OTP code to proceed.`)
+            + `<div style="background:#eff6ff;border:2px solid #3b82f6;padding:20px;margin:20px 0;border-radius:8px;text-align:center;"><p style="margin:0 0 10px 0;color:#6b7280;">Your password reset code is:</p><div style="font-size:36px;font-weight:bold;color:#1e40af;letter-spacing:8px;margin:10px 0;">${escapeHtml(data.otp || "")}</div></div>`
+            + `<p style="color:#6b7280;font-size:14px;margin-top:16px;">This code will expire in 10 minutes. If you didn't request this change, you can safely ignore this email.</p>`,
+          settings
+        ),
+      }
     case "notification":
     default:
       return {
