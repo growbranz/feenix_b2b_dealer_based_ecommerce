@@ -71,6 +71,8 @@ export default function ApprovalStatusPage() {
   const handleCheckStatus = async () => {
     setCheckingStatus(true)
     try {
+      if (!user) return
+      
       const supabase = createClient()
       const { data: profile } = await supabase
         .from('profiles')
