@@ -218,7 +218,7 @@ export async function updatePasswordByEmailAction(email: string, password: strin
       }
     }
 
-    const user = users.users.find(u => u.email === email)
+    const user = users.users.find((u: any) => u.email === email)
     
     if (!user) {
       return {
