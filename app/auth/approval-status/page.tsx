@@ -13,7 +13,7 @@ type DealerStatus = 'PENDING' | 'VERIFIED' | 'REJECTED' | 'SUSPENDED'
 
 export default function ApprovalStatusPage() {
   const router = useRouter()
-  const { user, logout } = useAuth()
+  const { user, logout, refresh } = useAuth()
   const [status, setStatus] = useState<DealerStatus | null>(null)
   const [rejectionReason, setRejectionReason] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
@@ -34,6 +34,10 @@ export default function ApprovalStatusPage() {
 
       try {
         const supabase = createClient()
+
+        // Refresh session to get latest data
+        await supabase.auth.refreshSession()
+
         const { data: profile } = await supabase
           .from('profiles')
           .select('dealer_status, rejection_reason')
@@ -72,8 +76,15 @@ export default function ApprovalStatusPage() {
     setCheckingStatus(true)
     try {
       if (!user) return
-      
+
       const supabase = createClient()
+
+      // Refresh the session to get the latest data
+      await supabase.auth.refreshSession()
+
+      // Also refresh auth context to update profile
+      await refresh()
+
       const { data: profile } = await supabase
         .from('profiles')
         .select('dealer_status, rejection_reason')
@@ -87,6 +98,8 @@ export default function ApprovalStatusPage() {
 
         // If verified, redirect to dealer dashboard
         if (newStatus === 'VERIFIED') {
+          // Add a small delay to ensure database consistency and auth context update
+          await new Promise(resolve => setTimeout(resolve, 1000))
           router.push('/dealer')
         }
       }
