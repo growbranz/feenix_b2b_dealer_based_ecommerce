@@ -3,7 +3,7 @@
 import * as React from "react"
 import { useState, useCallback, useEffect, useRef } from "react"
 import { useRouter } from "next/navigation"
-import { Search, ChevronDown, Loader2, Package, ArrowRight } from "lucide-react"
+import { Search, Loader2, Package, ArrowRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { motion, AnimatePresence } from "framer-motion"
@@ -33,27 +33,11 @@ interface CategoryResult {
 export function GlobalSearch() {
   const router = useRouter()
   const [query, setQuery] = useState("")
-  const [selectedCategory, setSelectedCategory] = useState<string>("all")
   const [isOpen, setIsOpen] = useState(false)
   const [results, setResults] = useState<(SearchResult | CategoryResult)[]>([])
   const [isLoading, setIsLoading] = useState(false)
-  const [categories, setCategories] = useState<{ id: string; name: string; slug: string }[]>([])
   const searchRef = useRef<HTMLDivElement>(null)
   const debounceRef = useRef<NodeJS.Timeout | undefined>(undefined)
-
-  // Fetch categories on mount
-  useEffect(() => {
-    const supabase = createClient()
-    async function fetchCategories() {
-      const { data } = await supabase
-        .from("categories")
-        .select("id, name, slug")
-        .eq("status", "APPROVED")
-        .order("name")
-      setCategories(data || [])
-    }
-    fetchCategories()
-  }, [])
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -67,7 +51,7 @@ export function GlobalSearch() {
   }, [])
 
   // Debounced search
-  const debouncedSearch = useCallback(async (searchQuery: string, categoryId: string) => {
+  const debouncedSearch = useCallback(async (searchQuery: string) => {
     if (searchQuery.length < 2) {
       setResults([])
       setIsOpen(false)
@@ -76,7 +60,7 @@ export function GlobalSearch() {
 
     setIsLoading(true)
     try {
-      const searchResults = await globalSearch(searchQuery, categoryId === "all" ? undefined : categoryId)
+      const searchResults = await globalSearch(searchQuery)
       setResults(searchResults)
       setIsOpen(true)
     } catch (error) {
@@ -93,7 +77,7 @@ export function GlobalSearch() {
     }
 
     debounceRef.current = setTimeout(() => {
-      debouncedSearch(query, selectedCategory)
+      debouncedSearch(query)
     }, 300)
 
     return () => {
@@ -101,16 +85,13 @@ export function GlobalSearch() {
         clearTimeout(debounceRef.current)
       }
     }
-  }, [query, selectedCategory, debouncedSearch])
+  }, [query, debouncedSearch])
 
   const handleSearch = (e?: React.FormEvent) => {
     if (e) e.preventDefault()
     if (query.trim()) {
       const params = new URLSearchParams()
       params.set("search", query)
-      if (selectedCategory !== "all") {
-        params.set("category", selectedCategory)
-      }
       router.push(`/products?${params.toString()}`)
       setIsOpen(false)
     }
@@ -137,46 +118,29 @@ export function GlobalSearch() {
   return (
     <div ref={searchRef} className="w-full relative z-50">
       <form onSubmit={handleSearch} className="flex items-center gap-2">
-        {/* Category Dropdown */}
-        <div className="relative">
-          <select
-            value={selectedCategory}
-            onChange={(e) => setSelectedCategory(e.target.value)}
-            className="w-[160px] h-12 rounded-l-xl border-r-0 bg-white border-slate-200 shadow-sm px-3 appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500"
-          >
-            <option value="all">All Categories</option>
-            {categories.map((cat) => (
-              <option key={cat.id} value={cat.id}>
-                {cat.name}
-              </option>
-            ))}
-          </select>
-          <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none" />
-        </div>
-
         {/* Search Input */}
         <div className="flex-1 relative">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
           <Input
             type="text"
             placeholder="Search products, model name, category..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={handleKeyDown}
-            className="h-12 pl-12 pr-4 rounded-none border-x-0 border-slate-200 bg-white shadow-sm focus:ring-2 focus:ring-blue-500"
+            className="h-10 pl-10 pr-4 rounded-full border-slate-200 bg-slate-50 shadow-sm focus:ring-2 focus:ring-[#1765F5] focus:bg-white focus:border-[#1765F5] transition-all text-sm"
           />
           {isLoading && (
-            <Loader2 className="absolute right-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400 animate-spin" />
+            <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 animate-spin" />
           )}
         </div>
 
         {/* Search Button */}
         <Button
           type="submit"
-          size="lg"
-          className="h-12 rounded-r-xl bg-gradient-to-r from-blue-700 to-blue-600 text-white shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 transition-all px-6"
+          size="icon"
+          className="h-10 w-10 rounded-full bg-[#1765F5] hover:bg-[#0D47C1] text-white shadow-lg shadow-[#1765F5]/25 hover:shadow-[#1765F5]/40 transition-all hover:scale-105"
         >
-          <Search className="h-5 w-5" />
+          <Search className="h-4 w-4" />
         </Button>
       </form>
 

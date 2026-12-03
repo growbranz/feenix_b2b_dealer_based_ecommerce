@@ -4,7 +4,7 @@ import * as React from "react"
 import Link from "next/link"
 import { useRouter, usePathname } from "next/navigation"
 import { Button } from "@/components/ui/button"
-import { Menu, X, ChevronDown, User, LogIn, UserPlus, Sparkles, Home, Layers, Package, Info, Mail, Settings, LogOut, FileText, ChevronRight, ArrowRight, ShoppingCart } from "lucide-react"
+import { Menu, X, ChevronDown, User, LogIn, UserPlus, Home, Layers, Package, Info, Mail, Settings, LogOut, FileText, ArrowRight, ShoppingCart } from "lucide-react"
 import { motion, AnimatePresence } from "framer-motion"
 import { useAuth } from "@/contexts/AuthProvider"
 import { ChatAvatar } from "@/components/chat/chat-avatar"
@@ -54,7 +54,6 @@ export function WebsiteNavbar({ categories }: WebsiteNavbarProps) {
 
   const navItems = [
     { href: '/', label: 'Home', icon: Home },
-    { href: '/categories', label: 'Categories', icon: Layers },
     { href: '/products', label: 'Products', icon: Package },
     { href: '/about', label: 'About', icon: Info },
     { href: '/contact', label: 'Contact', icon: Mail },
@@ -76,100 +75,80 @@ export function WebsiteNavbar({ categories }: WebsiteNavbarProps) {
         </div>
         
         <div className="max-w-7xl mx-auto bg-white rounded-[40px] shadow-xl shadow-[#1765F5]/10 border border-[#E4ECF8]">
-          <div className="flex items-center justify-between px-8 py-5">
+          <div className="flex items-center justify-between px-6 py-4">
             {/* Logo */}
             <div className="flex items-center">
-              <Link href="/" className="flex items-center p-2">
-                <img 
-                  src="/images/feenix-repair-logo.png" 
-                  alt="Feenix Repair" 
-                  className="h-12 w-auto max-w-[200px] object-contain"
+              <Link href="/" className="flex items-center gap-3 transition-transform hover:scale-105">
+                <img
+                  src="/images/feenix-repair-logo.png"
+                  alt="Feenix Repair"
+                  className="h-14 w-auto object-contain"
                 />
               </Link>
-              {/* Vertical Divider */}
-              <div className="w-px h-10 bg-[#E4ECF8] mx-6" />
             </div>
 
             {/* Navigation */}
-            <nav className="flex items-center space-x-2">
+            <nav className="flex items-center space-x-1">
               {/* Home - Active State */}
               <Link
                 href="/"
-                className={`flex items-center gap-2 px-5 py-2.5 rounded-full text-base font-semibold transition-all ${
+                className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold transition-all ${
                   isActiveLink('/')
                     ? 'bg-[#EAF2FF] text-[#1765F5]'
-                    : 'text-[#101D3A] hover:text-[#1765F5]'
+                    : 'text-[#101D3A] hover:text-[#1765F5] hover:bg-[#F4F8FF] hover:scale-105'
                 }`}
               >
-                <Home className="h-5 w-5" />
+                <Home className="h-4 w-4" />
                 <span>Home</span>
-              </Link>
-              {isActiveLink('/') && (
-                <div className="h-0.5 w-full bg-[#1765F5] rounded-full" />
-              )}
-              
-              {/* Categories */}
-              <Link
-                href="/categories"
-                className={`flex items-center gap-2 px-5 py-2.5 rounded-full text-base font-semibold transition-all ${
-                  isActiveLink('/categories')
-                    ? 'text-[#1765F5]'
-                    : 'text-[#101D3A] hover:text-[#1765F5]'
-                }`}
-              >
-                <Layers className="h-5 w-5" />
-                <span>Categories</span>
               </Link>
 
               {/* Products */}
               <Link
                 href="/products"
-                className={`flex items-center gap-2 px-5 py-2.5 rounded-full text-base font-semibold transition-all ${
+                className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold transition-all ${
                   isActiveLink('/products')
-                    ? 'text-[#1765F5]'
-                    : 'text-[#101D3A] hover:text-[#1765F5]'
+                    ? 'bg-[#EAF2FF] text-[#1765F5]'
+                    : 'text-[#101D3A] hover:text-[#1765F5] hover:bg-[#F4F8FF] hover:scale-105'
                 }`}
               >
-                <Package className="h-5 w-5" />
+                <Package className="h-4 w-4" />
                 <span>Products</span>
               </Link>
 
               {/* About */}
               <Link
                 href="/about"
-                className={`flex items-center gap-2 px-5 py-2.5 rounded-full text-base font-semibold transition-all ${
+                className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold transition-all ${
                   isActiveLink('/about')
-                    ? 'text-[#1765F5]'
-                    : 'text-[#101D3A] hover:text-[#1765F5]'
+                    ? 'bg-[#EAF2FF] text-[#1765F5]'
+                    : 'text-[#101D3A] hover:text-[#1765F5] hover:bg-[#F4F8FF] hover:scale-105'
                 }`}
               >
-                <Info className="h-5 w-5" />
+                <Info className="h-4 w-4" />
                 <span>About</span>
               </Link>
 
               {/* Contact */}
               <Link
                 href="/contact"
-                className={`flex items-center gap-2 px-5 py-2.5 rounded-full text-base font-semibold transition-all ${
+                className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold transition-all ${
                   isActiveLink('/contact')
-                    ? 'text-[#1765F5]'
-                    : 'text-[#101D3A] hover:text-[#1765F5]'
+                    ? 'bg-[#EAF2FF] text-[#1765F5]'
+                    : 'text-[#101D3A] hover:text-[#1765F5] hover:bg-[#F4F8FF] hover:scale-105'
                 }`}
               >
-                <Mail className="h-5 w-5" />
+                <Mail className="h-4 w-4" />
                 <span>Contact</span>
               </Link>
             </nav>
 
             {/* Global Search */}
-            <div className="flex-1 max-w-xl mx-8">
+            <div className="flex-1 max-w-lg mx-6">
               <GlobalSearch />
             </div>
 
             {/* Right Actions */}
-            <div className="flex items-center space-x-4">
-              {/* Vertical Divider */}
-              <div className="w-px h-10 bg-[#E4ECF8]" />
+            <div className="flex items-center space-x-3">
               
               {/* Profile Avatar - Show when logged in */}
               {!loading && user && (
@@ -269,13 +248,13 @@ export function WebsiteNavbar({ categories }: WebsiteNavbarProps) {
               {!loading && !user && (
                 <div className="flex items-center space-x-3">
                   <Link href="/auth/login">
-                    <Button variant="outline" size="sm" className="gap-2 rounded-full border-[#E4ECF8] text-[#101D3A] hover:bg-[#EAF2FF] font-semibold">
+                    <Button variant="outline" size="sm" className="gap-2 rounded-full border-2 border-[#1765F5] text-[#1765F5] hover:bg-[#EAF2FF] font-semibold px-5 transition-all hover:scale-105">
                       <LogIn className="h-4 w-4" />
                       Login
                     </Button>
                   </Link>
                   <Link href="/auth/register">
-                    <Button size="sm" className="gap-2 rounded-full bg-[#1765F5] hover:bg-[#0D47C1] text-white font-semibold">
+                    <Button size="sm" className="gap-2 rounded-full bg-[#1765F5] hover:bg-[#0D47C1] text-white font-semibold px-5 transition-all hover:scale-105 shadow-lg shadow-[#1765F5]/25">
                       <UserPlus className="h-4 w-4" />
                       Register
                     </Button>
@@ -292,11 +271,11 @@ export function WebsiteNavbar({ categories }: WebsiteNavbarProps) {
         <div className="bg-white rounded-2xl shadow-lg border border-slate-100">
           <div className="flex items-center justify-between px-4 py-3">
             {/* Logo */}
-            <Link href="/" className="flex items-center rounded-xl bg-white p-1.5 shadow-sm border border-slate-100">
-              <img 
-                src="/images/feenix-repair-logo.png" 
-                alt="Feenix Repair" 
-                className="h-9 w-auto max-w-[150px] object-contain"
+            <Link href="/" className="flex items-center">
+              <img
+                src="/images/feenix-repair-logo.png"
+                alt="Feenix Repair"
+                className="h-10 w-auto object-contain"
               />
             </Link>
 
@@ -357,11 +336,11 @@ export function WebsiteNavbar({ categories }: WebsiteNavbarProps) {
               <div className="flex flex-col h-full">
                 {/* Sidebar Header */}
                 <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
-                  <Link href="/" className="flex items-center rounded-xl bg-white p-1.5 shadow-sm border border-slate-100" onClick={() => setMobileMenuOpen(false)}>
-                    <img 
-                      src="/images/feenix-repair-logo.png" 
-                      alt="Feenix Repair" 
-                      className="h-9 w-auto max-w-[150px] object-contain"
+                  <Link href="/" className="flex items-center" onClick={() => setMobileMenuOpen(false)}>
+                    <img
+                      src="/images/feenix-repair-logo.png"
+                      alt="Feenix Repair"
+                      className="h-10 w-auto object-contain"
                     />
                   </Link>
                   <button
@@ -412,13 +391,13 @@ export function WebsiteNavbar({ categories }: WebsiteNavbarProps) {
                   {!loading && !user ? (
                     <>
                       <Link href="/auth/login" onClick={() => setMobileMenuOpen(false)}>
-                        <Button variant="outline" className="w-full gap-2 rounded-full border-slate-200 text-slate-700 hover:bg-slate-50">
+                        <Button variant="outline" className="w-full gap-2 rounded-full border-2 border-[#1765F5] text-[#1765F5] hover:bg-[#EAF2FF] font-semibold">
                           <LogIn className="h-4 w-4" />
                           Login
                         </Button>
                       </Link>
                       <Link href="/auth/register" onClick={() => setMobileMenuOpen(false)}>
-                        <Button className="w-full gap-2 rounded-full bg-gradient-to-r from-blue-600 to-purple-600 text-white">
+                        <Button className="w-full gap-2 rounded-full bg-[#1765F5] hover:bg-[#0D47C1] text-white font-semibold">
                           <UserPlus className="h-4 w-4" />
                           Register
                         </Button>
