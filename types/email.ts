@@ -2,6 +2,8 @@ export type EmailTemplateKey =
   | 'welcome'
   | 'email-verification'
   | 'password-reset'
+  | 'otp-verification'
+  | 'otp-password-reset'
   | 'dealer-approved'
   | 'dealer-rejected'
   | 'customer-registration'

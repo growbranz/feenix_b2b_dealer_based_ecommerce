@@ -107,27 +107,38 @@ export async function middleware(req: NextRequest) {
         .eq('id', session.user.id)
         .maybeSingle()
       profile = profileData
+      console.log('Middleware - Profile data:', JSON.stringify(profile))
     } catch (error) {
       console.error('Middleware role check error:', error instanceof Error ? error.message : error)
     }
 
     if (profile) {
       const profileData = profile as { role: string; dealer_status?: string }
+      console.log('Middleware - Role:', profileData.role, 'Dealer Status:', profileData.dealer_status, 'Pathname:', pathname)
+
       // Admin routes - only ADMIN role allowed
       if (pathname.startsWith('/admin') && profileData.role !== 'ADMIN') {
+        console.log('Middleware - Redirecting to unauthorized (not admin)')
         return NextResponse.redirect(new URL('/unauthorized', req.url))
       }
 
       // Dealer routes - only VERIFIED DEALER role allowed
       if (pathname.startsWith('/dealer')) {
+        console.log('Middleware - Checking dealer route access...')
         if (profileData.role !== 'DEALER') {
+          console.log('Middleware - Not a dealer, redirecting to unauthorized')
           return NextResponse.redirect(new URL('/unauthorized', req.url))
         }
         // Check dealer status - only VERIFIED dealers can access dealer dashboard
-        if (profileData.dealer_status !== 'VERIFIED') {
+        // If dealer_status is null or not VERIFIED, redirect to approval status
+        if (!profileData.dealer_status || profileData.dealer_status !== 'VERIFIED') {
+          console.log('Middleware - Dealer not verified (status:', profileData.dealer_status, '), redirecting to approval status')
           return NextResponse.redirect(new URL('/auth/approval-status', req.url))
         }
+        console.log('Middleware - Dealer verified, allowing access')
       }
+    } else {
+      console.log('Middleware - No profile found for user:', session.user.id)
     }
   }
 

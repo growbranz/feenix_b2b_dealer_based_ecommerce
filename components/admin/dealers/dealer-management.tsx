@@ -228,11 +228,17 @@ export function DealerManagement() {
       transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
       className="space-y-6"
     >
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">Dealers</h1>
-        <p className="mt-1 text-sm text-slate-500">
-          Manage, approve, and monitor all platform dealers.
-        </p>
+      <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-900 via-blue-900 to-indigo-900 p-4 sm:p-6 lg:p-8 shadow-lg">
+        <div className="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-blue-500/20 blur-3xl" />
+        <div className="absolute -left-20 -bottom-20 h-64 w-64 rounded-full bg-indigo-500/20 blur-3xl" />
+        <div className="relative">
+          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-white bg-gradient-to-r from-white via-blue-100 to-indigo-100 bg-clip-text text-transparent">
+            Dealers
+          </h1>
+          <p className="mt-1 sm:mt-2 text-xs sm:text-sm text-blue-200/80 max-w-2xl">
+            Manage, approve, and monitor all platform dealers. Review registrations, manage accounts, and ensure quality across the marketplace.
+          </p>
+        </div>
       </div>
 
       <DealerFilters
@@ -270,11 +276,11 @@ export function DealerManagement() {
       )}
 
       {!isLoading && filtered.length > 0 && (
-        <div className="flex items-center justify-between">
-          <p className="text-sm text-slate-500">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <p className="text-xs sm:text-sm text-slate-500 text-center sm:text-left">
             Showing {paginated.length} of {filtered.length} dealers
           </p>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center justify-center gap-2">
             <Button
               variant="outline"
               size="sm"
@@ -284,7 +290,7 @@ export function DealerManagement() {
             >
               <ChevronLeft className="h-4 w-4" />
             </Button>
-            <span className="text-sm font-medium text-slate-600">
+            <span className="text-xs sm:text-sm font-medium text-slate-600">
               Page {currentPage} of {pageCount}
             </span>
             <Button

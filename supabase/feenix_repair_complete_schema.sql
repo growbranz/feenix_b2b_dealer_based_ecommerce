@@ -1561,7 +1561,7 @@ CREATE TRIGGER on_auth_user_created
 -- 10. SEED / REFERENCE DATA
 -- ----------------------------------------------------------------------------
 INSERT INTO public.email_settings (sender_name, sender_email, reply_to, provider, enabled)
-VALUES ('Feenix Repair', 'noreply@feenixrepair.com', 'support@feenixrepair.com', 'resend', true)
+VALUES ('Feenix Repair', 'feenixrepair@gmail.com', 'feenixrepair@gmail.com', 'resend', true)
 ON CONFLICT DO NOTHING;
 
 INSERT INTO public.integrations (key, name, provider, is_active, status, config)

@@ -1,4 +1,4 @@
-export type CategoryStatus = "ACTIVE" | "INACTIVE"
+export type CategoryStatus = "APPROVED" | "INACTIVE"
 
 export interface AdminCategory {
   id: string
@@ -21,7 +21,7 @@ export const mockCategories: AdminCategory[] = [
     name: "Displays",
     slug: "displays",
     description: "Mobile phone and tablet displays",
-    status: "ACTIVE",
+    status: "APPROVED",
     parent_id: null,
     icon_url: null,
     image_url: null,
@@ -35,7 +35,7 @@ export const mockCategories: AdminCategory[] = [
     name: "Batteries",
     slug: "batteries",
     description: "Original and replacement batteries",
-    status: "ACTIVE",
+    status: "APPROVED",
     parent_id: null,
     icon_url: null,
     image_url: null,
@@ -49,7 +49,7 @@ export const mockCategories: AdminCategory[] = [
     name: "Charging Ports",
     slug: "charging-ports",
     description: "USB and charging connectors",
-    status: "ACTIVE",
+    status: "APPROVED",
     parent_id: null,
     icon_url: null,
     image_url: null,
@@ -63,7 +63,7 @@ export const mockCategories: AdminCategory[] = [
     name: "OLED Displays",
     slug: "oled-displays",
     description: "High-end OLED panels",
-    status: "ACTIVE",
+    status: "APPROVED",
     parent_id: "1",
     icon_url: null,
     image_url: null,
@@ -90,7 +90,7 @@ export const mockCategories: AdminCategory[] = [
 
 export const statusOptions: { value: string; label: string }[] = [
   { value: "all", label: "All Status" },
-  { value: "ACTIVE", label: "Active" },
+  { value: "APPROVED", label: "Approved" },
   { value: "INACTIVE", label: "Inactive" },
 ]
 

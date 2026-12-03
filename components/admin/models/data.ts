@@ -1,6 +1,6 @@
 import { mockBrands } from "@/components/admin/brands/data"
 
-export type ModelStatus = "ACTIVE" | "INACTIVE"
+export type ModelStatus = "APPROVED" | "INACTIVE"
 
 export interface AdminModel {
   id: string
@@ -23,7 +23,7 @@ export const mockModels: AdminModel[] = [
     category_id: "1",
     description: "Apple iPhone 14 Pro series",
     compatible_products: "iPhone 14 Pro, iPhone 14 Pro Max",
-    status: "ACTIVE",
+    status: "APPROVED",
     created_at: "2026-02-01T08:00:00Z",
   },
   {
@@ -34,7 +34,7 @@ export const mockModels: AdminModel[] = [
     category_id: "2",
     description: "Samsung Galaxy S23 Ultra",
     compatible_products: "Galaxy S23 Ultra, Galaxy S23+",
-    status: "ACTIVE",
+    status: "APPROVED",
     created_at: "2026-02-05T08:00:00Z",
   },
   {
@@ -45,7 +45,7 @@ export const mockModels: AdminModel[] = [
     category_id: "3",
     description: "OnePlus 11 5G",
     compatible_products: "OnePlus 11",
-    status: "ACTIVE",
+    status: "APPROVED",
     created_at: "2026-02-10T08:00:00Z",
   },
   {

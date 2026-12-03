@@ -1,6 +1,6 @@
 // Database ENUM types
 export type UserRole = 'ADMIN' | 'DEALER'
-export type ProductStatus = 'ACTIVE' | 'INACTIVE' | 'OUT_OF_STOCK'
+export type ProductStatus = 'DRAFT' | 'PENDING_APPROVAL' | 'APPROVED' | 'REJECTED' | 'INACTIVE' | 'SUSPENDED'
 export type EnquiryStatus = 'PENDING' | 'ASSIGNED' | 'ACCEPTED' | 'REJECTED' | 'COMPLETED'
 export type EnquiryPriority = 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT'
 export type OrderStatus =
@@ -439,6 +439,20 @@ export interface Testimonial {
   updated_at: string
 }
 
+export interface CompatibleModel {
+  id: string
+  model_name: string
+  universal_version_code: string
+  high_brightness: boolean
+  glass_quality: string
+  is_active: boolean
+  display_order: number
+  created_at: string
+  updated_at: string
+  created_by: string | null
+  updated_by: string | null
+}
+
 // Database type for Supabase
 export type Database = {
   public: {
@@ -587,6 +601,11 @@ export type Database = {
         Row: Testimonial
         Insert: Omit<Testimonial, 'id' | 'created_at' | 'updated_at'>
         Update: Partial<Omit<Testimonial, 'id' | 'created_at'>>
+      }
+      compatible_models: {
+        Row: CompatibleModel
+        Insert: Omit<CompatibleModel, 'id' | 'created_at' | 'updated_at'>
+        Update: Partial<Omit<CompatibleModel, 'id' | 'created_at'>>
       }
     }
   }

@@ -33,11 +33,11 @@ const supabase = createClient(supabaseUrl, supabaseServiceKey, {
 
 const demoUsers = [
   {
-    email: 'admin@feenixrepair.com',
+    email: 'feenixrepair@gmail.com',
     password: 'Admin@123',
     role: 'ADMIN',
     name: 'Admin User',
-    phone: '+919876543210',
+    phone: '918608991445',
     business_name: 'Feenix Repair',
     gst_number: 'GSTIN12345678',
     address: '123 Business Street',
@@ -47,11 +47,11 @@ const demoUsers = [
     pincode: '400001',
   },
   {
-    email: 'dealer@feenixrepair.com',
+    email: 'feenixrepair@gmail.com',
     password: 'Dealer@123',
     role: 'DEALER',
     name: 'Demo Dealer',
-    phone: '+919876543211',
+    phone: '918608991446',
     business_name: 'Demo Electronics',
     gst_number: 'GSTIN87654321',
     address: '456 Market Road',
@@ -124,11 +124,11 @@ async function setupDemoUsers() {
   console.log('\n✨ Demo users setup complete!')
   console.log('\nLogin Credentials:')
   console.log('\nAdmin:')
-  console.log('  Email: admin@feenixrepair.com')
+  console.log('  Email: feenixrepair@gmail.com')
   console.log('  Password: Admin@123')
   console.log('  URL: http://localhost:3000/auth/login')
   console.log('\nDealer:')
-  console.log('  Email: dealer@feenixrepair.com')
+  console.log('  Email: feenixrepair@gmail.com')
   console.log('  Password: Dealer@123')
   console.log('  URL: http://localhost:3000/auth/login')
 }

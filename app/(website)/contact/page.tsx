@@ -9,13 +9,12 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { getSettings, type SettingsData } from "@/lib/settings/actions"
+import { toast } from "sonner"
 
 export default function ContactPage() {
   const [settings, setSettings] = React.useState<SettingsData | null>(null)
   const [loading, setLoading] = React.useState(true)
   const [submitting, setSubmitting] = React.useState(false)
-  const [successMessage, setSuccessMessage] = React.useState<string | null>(null)
-  const [errorMessage, setErrorMessage] = React.useState<string | null>(null)
   const [formData, setFormData] = React.useState({
     name: "",
     email: "",
@@ -40,24 +39,24 @@ export default function ContactPage() {
 
   const validateForm = () => {
     if (!formData.name.trim()) {
-      setErrorMessage("Please enter your full name.")
+      toast.error("Please enter your full name.")
       return false
     }
     if (!formData.email.trim()) {
-      setErrorMessage("Please enter your email address.")
+      toast.error("Please enter your email address.")
       return false
     }
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
     if (!emailRegex.test(formData.email)) {
-      setErrorMessage("Please enter a valid email address.")
+      toast.error("Please enter a valid email address.")
       return false
     }
     if (!formData.subject) {
-      setErrorMessage("Please select a subject.")
+      toast.error("Please select a subject.")
       return false
     }
     if (!formData.message.trim()) {
-      setErrorMessage("Please enter your message.")
+      toast.error("Please enter your message.")
       return false
     }
     return true
@@ -65,8 +64,6 @@ export default function ContactPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    setErrorMessage(null)
-    setSuccessMessage(null)
 
     if (!validateForm()) {
       return
@@ -116,20 +113,19 @@ export default function ContactPage() {
       console.log("[Web3Forms] data.success:", data.success)
 
       if (response.ok && data.success) {
-        setSuccessMessage("Your message has been sent successfully. We'll get back to you soon.")
+        toast.success("Your message has been sent successfully. We'll get back to you soon.")
         setFormData({ name: "", email: "", subject: "", message: "" })
-        setTimeout(() => setSuccessMessage(null), 5000)
       } else {
         console.error("[Web3Forms] Submission failed:", {
           status: response.status,
           success: data.success,
           message: data.message
         })
-        setErrorMessage("Unable to send your message. Please try again.")
+        toast.error("Unable to send your message. Please try again.")
       }
     } catch (error) {
       console.error("[Web3Forms] Form submission error:", error)
-      setErrorMessage("Something went wrong while sending your message. Please try again.")
+      toast.error("Something went wrong while sending your message. Please try again.")
     } finally {
       setSubmitting(false)
     }
@@ -288,16 +284,6 @@ export default function ContactPage() {
               </CardHeader>
               <CardContent>
                 <form onSubmit={handleSubmit} className="space-y-6">
-                  {successMessage && (
-                    <div className="p-4 rounded-xl bg-green-50 border border-green-200 text-green-800">
-                      {successMessage}
-                    </div>
-                  )}
-                  {errorMessage && (
-                    <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-red-800">
-                      {errorMessage}
-                    </div>
-                  )}
                   <div className="space-y-2">
                     <Label htmlFor="name">Full Name</Label>
                     <Input
@@ -396,8 +382,8 @@ export default function ContactPage() {
                   </div>
                   <div>
                     <p className="font-semibold text-slate-900 mb-1">Email</p>
-                    <a href={`mailto:${settings?.support_email || 'support@feenixrepair.com'}`} className="text-slate-600 hover:text-blue-600 transition-colors">
-                      {settings?.support_email || 'support@feenixrepair.com'}
+                    <a href={`mailto:${settings?.support_email || 'feenixrepair@gmail.com'}`} className="text-slate-600 hover:text-blue-600 transition-colors">
+                      {settings?.support_email || 'feenixrepair@gmail.com'}
                     </a>
                   </div>
                 </div>
@@ -407,8 +393,8 @@ export default function ContactPage() {
                   </div>
                   <div>
                     <p className="font-semibold text-slate-900 mb-1">Phone</p>
-                    <a href={`tel:${settings?.support_phone || '+91 98765 43210'}`} className="text-slate-600 hover:text-blue-600 transition-colors">
-                      {settings?.support_phone || '+91 98765 43210'}
+                    <a href={`tel:${settings?.support_phone || '8608991445'}`} className="text-slate-600 hover:text-blue-600 transition-colors">
+                      {settings?.support_phone || '8608991445'}
                     </a>
                   </div>
                 </div>
@@ -443,7 +429,7 @@ export default function ContactPage() {
                     variant="outline"
                     size="sm"
                     className="rounded-xl border-green-200 text-green-600 hover:bg-green-50 hover:border-green-300"
-                    onClick={() => window.open(`https://wa.me/${settings?.whatsapp_number?.replace(/\D/g, '') || '919876543210'}`, '_blank')}
+                    onClick={() => window.open(`https://wa.me/${settings?.whatsapp_number?.replace(/\D/g, '') || '918608991445'}`, '_blank')}
                   >
                     Chat Now
                     <ArrowRight className="ml-2 h-4 w-4" />

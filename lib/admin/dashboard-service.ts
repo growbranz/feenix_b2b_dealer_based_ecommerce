@@ -40,6 +40,7 @@ export interface LowStockProduct {
   title: string
   stock: number
   lowStockLimit: number
+  brand_name?: string | null
 }
 
 export interface MonthlyRegistration {
@@ -300,10 +301,101 @@ function formatActivityMessage(log: any): { title: string; description: string; 
 
   // Handle notification activities
   if (entityType === "notification" || action.includes("notification")) {
+    const notificationType = metadata.type || metadata.notification_type || ""
+    const relatedEntity = metadata.entity || metadata.related_entity || ""
+    const targetName = metadata.target_name || metadata.entity_name || ""
+
     if (action.includes("created")) {
+      // Specific notification types
+      if (notificationType === "dealer_registration" || notificationType === "new_dealer") {
+        return {
+          title: "New dealer registration",
+          description: `New dealer "${targetName || userName}" registered on the platform`,
+          icon: "Building2",
+          color: "bg-blue-500/10 text-blue-600",
+        }
+      }
+      if (notificationType === "product_approval" || relatedEntity === "product") {
+        return {
+          title: "Product submitted for approval",
+          description: `Product "${targetName || "New product"}" by ${userName} needs review`,
+          icon: "Package",
+          color: "bg-amber-500/10 text-amber-600",
+        }
+      }
+      if (notificationType === "product_approved" || action.includes("approved")) {
+        return {
+          title: "Product approved",
+          description: `Product "${targetName || "Product"}" was approved`,
+          icon: "CheckCircle2",
+          color: "bg-emerald-500/10 text-emerald-600",
+        }
+      }
+      if (notificationType === "product_rejected" || action.includes("rejected")) {
+        return {
+          title: "Product rejected",
+          description: `Product "${targetName || "Product"}" was rejected`,
+          icon: "XCircle",
+          color: "bg-rose-500/10 text-rose-600",
+        }
+      }
+      if (notificationType === "enquiry_created" || relatedEntity === "enquiry") {
+        return {
+          title: "New enquiry",
+          description: `New enquiry received from ${userName}`,
+          icon: "Package",
+          color: "bg-blue-500/10 text-blue-600",
+        }
+      }
+      if (notificationType === "order_created" || relatedEntity === "order") {
+        return {
+          title: "New order",
+          description: `Order ${targetName || "New order"} created by ${userName}`,
+          icon: "ShoppingCart",
+          color: "bg-blue-500/10 text-blue-600",
+        }
+      }
+      if (notificationType === "payment_received" || relatedEntity === "payment") {
+        return {
+          title: "Payment received",
+          description: `Payment for order ${targetName || ""} was completed`,
+          icon: "DollarSign",
+          color: "bg-emerald-500/10 text-emerald-600",
+        }
+      }
+      if (notificationType === "dealer_approved" || action.includes("dealer") && action.includes("approved")) {
+        return {
+          title: "Dealer approved",
+          description: `Dealer "${targetName || userName}" account was approved`,
+          icon: "CheckCircle2",
+          color: "bg-emerald-500/10 text-emerald-600",
+        }
+      }
+      if (notificationType === "dealer_rejected" || action.includes("dealer") && action.includes("rejected")) {
+        return {
+          title: "Dealer rejected",
+          description: `Dealer "${targetName || userName}" registration was rejected`,
+          icon: "XCircle",
+          color: "bg-rose-500/10 text-rose-600",
+        }
+      }
+
+      // Generic notification with entity info
+      if (targetName) {
+        return {
+          title: `${relatedEntity.charAt(0).toUpperCase() + relatedEntity.slice(1)} notification`,
+          description: `${userName} received notification about ${targetName}`,
+          icon: "Activity",
+          color: "bg-blue-500/10 text-blue-600",
+        }
+      }
+
+      // Fallback for generic notifications - extract whatever info we can
+      const actionText = action.replace(/_/g, " ").replace(/notification/g, "").trim()
+      const title = actionText ? `${actionText.charAt(0).toUpperCase() + actionText.slice(1)}` : "Platform notification"
       return {
-        title: "New notification",
-        description: `${userName} received a new platform notification`,
+        title,
+        description: `${userName} ${actionText || "received a notification"}`,
         icon: "Activity",
         color: "bg-blue-500/10 text-blue-600",
       }
@@ -591,8 +683,9 @@ export async function getPendingApprovals(): Promise<PendingApprovals> {
 
 /**
  * Get low stock products
+ * @param maxStock Maximum stock level to include (default: 5 for critical low stock)
  */
-export async function getLowStockProducts(limit = 10): Promise<LowStockProduct[]> {
+export async function getLowStockProducts(maxStock = 5, limit = 10): Promise<LowStockProduct[]> {
   try {
     const { data: inventory, error } = await supabaseAdmin
       .from("inventory")
@@ -600,24 +693,23 @@ export async function getLowStockProducts(limit = 10): Promise<LowStockProduct[]
         id,
         available_stock,
         low_stock_limit,
-        product:products(id, title)
+        product:products(id, title, dealer:profiles(business_name), brand:brands(name))
       `)
+      .lte("available_stock", maxStock)
       .order("available_stock", { ascending: true })
-      .limit(limit * 2) // Fetch more to filter
+      .limit(limit)
 
     if (error || !inventory) {
       return []
     }
 
-    return inventory
-      .filter((item: any) => item.available_stock <= (item.low_stock_limit || 10))
-      .slice(0, limit)
-      .map((item: any) => ({
-        id: item.product?.id || item.id,
-        title: item.product?.title || "Unknown Product",
-        stock: item.available_stock,
-        lowStockLimit: item.low_stock_limit || 10,
-      }))
+    return inventory.map((item: any) => ({
+      id: item.product?.id || item.id,
+      title: item.product?.title || "Unknown Product",
+      stock: item.available_stock,
+      lowStockLimit: item.low_stock_limit || 10,
+      brand_name: item.product?.brand?.name || null,
+    }))
   } catch (error) {
     console.error("Error fetching low stock products:", error)
     return []
@@ -684,7 +776,7 @@ export async function getProductApprovalData(): Promise<ProductApprovalData[]> {
     }, {})
 
     return [
-      { name: "Active", value: statusCounts.ACTIVE || 0 },
+      { name: "Active", value: statusCounts.APPROVED || 0 },
       { name: "Inactive", value: statusCounts.INACTIVE || 0 },
       { name: "Out of Stock", value: statusCounts.OUT_OF_STOCK || 0 },
     ]

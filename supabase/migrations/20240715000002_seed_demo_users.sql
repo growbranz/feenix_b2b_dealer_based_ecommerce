@@ -6,15 +6,15 @@
 
 -- After creating auth users, insert their profiles with roles
 
--- Insert Admin Profile (email: admin@feenixrepair.com)
+-- Insert Admin Profile (email: feenixrepair@gmail.com)
 -- Replace <admin-auth-uuid> with the actual UUID from Supabase Auth
 INSERT INTO profiles (id, role, name, email, phone, business_name, gst_number, address, city, state, country, pincode, is_active)
 VALUES (
   '00000000-0000-0000-0000-000000000001',
   'ADMIN',
   'Admin User',
-  'admin@feenixrepair.com',
-  '+919876543210',
+  'feenixrepair@gmail.com',
+  '918608991445',
   'Feenix Repair',
   'GSTIN12345678',
   '123 Business Street',
@@ -28,15 +28,15 @@ VALUES (
   name = EXCLUDED.name,
   is_active = true;
 
--- Insert Dealer Profile (email: dealer@feenixrepair.com)
+-- Insert Dealer Profile (email: feenixrepair@gmail.com)
 -- Replace <dealer-auth-uuid> with the actual UUID from Supabase Auth
 INSERT INTO profiles (id, role, name, email, phone, business_name, gst_number, address, city, state, country, pincode, is_active)
 VALUES (
   '00000000-0000-0000-0000-000000000002',
   'DEALER',
   'Demo Dealer',
-  'dealer@feenixrepair.com',
-  '+919876543211',
+  'feenixrepair@gmail.com',
+  '918608991446',
   'Demo Electronics',
   'GSTIN87654321',
   '456 Market Road',

@@ -14,8 +14,8 @@ export async function getEmailSettings(): Promise<EmailSettings> {
   if (error || !data) {
     return {
       sender_name: "Feenix Repair",
-      sender_email: "noreply@feenixrepair.com",
-      reply_to: "support@feenixrepair.com",
+      sender_email: "feenixrepair@gmail.com",
+      reply_to: "feenixrepair@gmail.com",
       provider: "resend",
       enabled: true,
     }

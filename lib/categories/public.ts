@@ -20,7 +20,7 @@ export async function getPublicCategoriesWithProductCounts(limit: number = 8): P
         created_at,
         updated_at
       `)
-      .eq("status", "ACTIVE")
+      .eq("status", "APPROVED")
       .order("display_order", { ascending: true })
 
     if (categoriesError) {
@@ -37,7 +37,7 @@ export async function getPublicCategoriesWithProductCounts(limit: number = 8): P
     const { data: products, error: productsError } = await supabase
       .from("products")
       .select("category_id")
-      .eq("status", "ACTIVE")
+      .eq("status", "APPROVED")
       .in("category_id", categoryIds)
 
     if (productsError) {

@@ -50,7 +50,7 @@ export async function getFeaturedProducts(limit: number = 8): Promise<PublicProd
         images:product_images(image_url)
       `)
       .eq("featured", true)
-      .eq("status", "ACTIVE")
+      .eq("status", "APPROVED")
       .order("created_at", { ascending: false })
       .limit(limit)
 
@@ -131,7 +131,7 @@ export async function getPremiumProducts(limit: number = 8): Promise<PublicProdu
         images:product_images(image_url)
       `)
       .eq("premium", true)
-      .eq("status", "ACTIVE")
+      .eq("status", "APPROVED")
       .order("premium_display_order", { ascending: true })
       .order("created_at", { ascending: false })
       .limit(limit)

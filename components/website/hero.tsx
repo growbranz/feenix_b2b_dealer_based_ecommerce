@@ -6,6 +6,7 @@ import { motion } from "framer-motion"
 import { ArrowRight } from "lucide-react"
 import Link from "next/link"
 import Image from "next/image"
+import { GlobalSearch } from "@/components/website/global-search"
 
 export function Hero() {
   return (
@@ -25,8 +26,18 @@ export function Hero() {
             transition={{ duration: 0.7, ease: "easeOut" }}
             className="space-y-8"
           >
-            {/* Eyebrow */}
+            {/* Global Search Bar */}
             <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.05, duration: 0.6 }}
+              className="w-full"
+            >
+              <GlobalSearch />
+            </motion.div>
+
+            {/* Eyebrow */}
+            {/* <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.15, duration: 0.6 }}
@@ -35,7 +46,7 @@ export function Hero() {
               <span className="text-sm font-semibold text-blue-600 tracking-wide uppercase">
                 India's Trusted B2B Marketplace
               </span>
-            </motion.div>
+            </motion.div> */}
 
             {/* Headline */}
             <motion.h1

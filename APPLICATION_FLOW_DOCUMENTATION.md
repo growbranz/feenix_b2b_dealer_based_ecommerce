@@ -157,8 +157,8 @@ Shows appropriate message based on status:
   - SUSPENDED: "Account Suspended" with admin contact info
 ↓
 Admin contact info displayed:
-  - Email: admin@feenixrepair.com
-  - Phone: +91 98765 43210
+  - Email: feenixrepair@gmail.com
+  - Phone: 8608991445
 ↓
 "Browse Products" button → redirects to public website
 ↓
@@ -276,7 +276,7 @@ User clicks "Enquire" → redirects to login or opens enquiry form
 ```
 Admin visits /auth/login
 ↓
-Enters credentials (admin@gmail.com / Admin@123)
+Enters credentials (feenixrepair@gmail.com / Admin@123)
 ↓
 Supabase Auth authenticates
 ↓

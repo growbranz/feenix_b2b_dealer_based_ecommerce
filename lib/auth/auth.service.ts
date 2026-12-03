@@ -185,7 +185,6 @@ export const authService = {
   getErrorMessage(message: string): string {
     const errorMessages: Record<string, string> = {
       'Invalid login credentials': 'Invalid email or password',
-      'Email not confirmed': 'Please verify your email address',
       'User already registered': 'An account with this email already exists',
       'Password should be at least 6 characters': 'Password must be at least 6 characters',
       'Invalid email': 'Please enter a valid email address',

@@ -1,4 +1,4 @@
-export type BrandStatus = "ACTIVE" | "INACTIVE"
+export type BrandStatus = "APPROVED" | "INACTIVE"
 
 export interface AdminBrand {
   id: string
@@ -23,7 +23,7 @@ export const mockBrands: AdminBrand[] = [
     description: "Original Apple parts and components",
     country: "USA",
     website: "https://apple.com",
-    status: "ACTIVE",
+    status: "APPROVED",
     featured: true,
     logo_url: null,
     created_at: "2026-01-10T08:00:00Z",
@@ -36,7 +36,7 @@ export const mockBrands: AdminBrand[] = [
     description: "Samsung mobile components",
     country: "South Korea",
     website: "https://samsung.com",
-    status: "ACTIVE",
+    status: "APPROVED",
     featured: true,
     logo_url: null,
     created_at: "2026-01-12T08:00:00Z",
@@ -49,7 +49,7 @@ export const mockBrands: AdminBrand[] = [
     description: "OnePlus repair parts",
     country: "China",
     website: "https://oneplus.com",
-    status: "ACTIVE",
+    status: "APPROVED",
     featured: false,
     logo_url: null,
     created_at: "2026-01-15T08:00:00Z",

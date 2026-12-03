@@ -86,17 +86,17 @@ INSERT INTO settings (
   seo_title,
   seo_description
 )
-SELECT 
+SELECT
   'Feenix Repair',
   'Feenix Repair',
-  'info@feenixrepair.com',
-  '+91 1800 123 4567',
+  'feenixrepair@gmail.com',
+  '8608991445',
   '123 Industrial Area, Phase 1',
   '07AABCU9607R1ZN',
   '',
-  'support@feenixrepair.com',
-  '+91 1800 123 4567',
-  '+91 98765 43210',
+  'feenixrepair@gmail.com',
+  '8608991445',
+  '918608991445',
   '',
   '',
   '',

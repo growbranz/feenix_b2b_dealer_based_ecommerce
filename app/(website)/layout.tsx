@@ -4,6 +4,7 @@ import '../globals.css'
 import { WebsiteNavbar } from '@/components/website/website-navbar'
 import { WebsiteFooter } from '@/components/website/website-footer'
 import { getNavbarCategories } from '@/components/website/navbar-categories'
+import { Toaster } from 'sonner'
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' })
 const poppins = Poppins({ 
@@ -29,6 +30,7 @@ export default async function WebsiteLayout({
       <WebsiteNavbar categories={categories} />
       <main className="flex-1 pt-24 md:pt-28">{children}</main>
       <WebsiteFooter />
+      <Toaster position="top-right" richColors />
     </div>
   )
 }

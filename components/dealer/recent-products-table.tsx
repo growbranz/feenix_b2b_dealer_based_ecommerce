@@ -92,18 +92,91 @@ export function RecentProductsTable({ recentProducts }: RecentProductsTableProps
             />
           ) : (
             <>
-              <div className="w-full overflow-x-auto">
-                <table className="w-full min-w-[700px]">
+              {/* Mobile Card View */}
+              <div className="sm:hidden space-y-3">
+                {paginated.map((product, index) => (
+                  <motion.div
+                    key={product.id}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: index * 0.05 }}
+                    className="rounded-2xl border border-border/50 bg-card/80 p-4 shadow-sm backdrop-blur-sm"
+                  >
+                    <div className="flex items-start gap-3">
+                      <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-muted">
+                        {product.image ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={product.image}
+                            alt={product.title}
+                            className="h-full w-full rounded-xl object-cover"
+                          />
+                        ) : (
+                          <Package className="h-7 w-7 text-muted-foreground" />
+                        )}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <h3 className="font-semibold text-foreground truncate text-sm">{product.title}</h3>
+                        <div className="flex items-center gap-2 mt-2 flex-wrap">
+                          <Badge
+                            variant="secondary"
+                            className={cn(
+                              "rounded-full border-0 px-2 py-0.5 text-[10px] font-medium",
+                              statusVariant(product.status)
+                            )}
+                          >
+                            {statusLabel(product.status)}
+                          </Badge>
+                          <span className="text-xs text-muted-foreground">Stock: {product.stock}</span>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="mt-3 pt-3 border-t border-border/50 grid grid-cols-2 gap-2 text-xs text-muted-foreground">
+                      <div>
+                        <span className="text-muted-foreground/70">Brand:</span> {product.brand}
+                      </div>
+                      <div>
+                        <span className="text-muted-foreground/70">Model:</span> {product.model}
+                      </div>
+                      <div className="col-span-2">
+                        <span className="text-muted-foreground/70">Category:</span> {product.category}
+                      </div>
+                    </div>
+                    <div className="mt-3 flex justify-end gap-2">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8 rounded-lg"
+                        aria-label="View product"
+                      >
+                        <Eye className="h-4 w-4 text-muted-foreground" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8 rounded-lg"
+                        aria-label="Edit product"
+                      >
+                        <Pencil className="h-4 w-4 text-muted-foreground" />
+                      </Button>
+                    </div>
+                  </motion.div>
+                ))}
+              </div>
+
+              {/* Desktop Table View */}
+              <div className="hidden sm:block w-full overflow-x-auto">
+                <table className="w-full min-w-[600px] sm:min-w-[700px]">
                   <thead>
                     <tr className="border-b text-left text-sm text-muted-foreground">
-                      <th className="py-3 pr-4 font-medium">Image</th>
-                      <th className="py-3 pr-4 font-medium">Product</th>
-                      <th className="py-3 pr-4 font-medium">Brand</th>
-                      <th className="py-3 pr-4 font-medium">Model</th>
-                      <th className="py-3 pr-4 font-medium">Category</th>
-                      <th className="py-3 pr-4 font-medium">Stock</th>
-                      <th className="py-3 pr-4 font-medium">Status</th>
-                      <th className="py-3 text-right font-medium">Actions</th>
+                      <th className="py-3 px-2 sm:px-3 sm:pr-4 font-medium">Image</th>
+                      <th className="py-3 px-2 sm:px-3 sm:pr-4 font-medium">Product</th>
+                      <th className="hidden sm:table-cell py-3 px-2 sm:px-3 sm:pr-4 font-medium">Brand</th>
+                      <th className="hidden sm:table-cell py-3 px-2 sm:px-3 sm:pr-4 font-medium">Model</th>
+                      <th className="hidden md:table-cell py-3 px-2 sm:px-3 sm:pr-4 font-medium">Category</th>
+                      <th className="py-3 px-2 sm:px-3 sm:pr-4 font-medium">Stock</th>
+                      <th className="py-3 px-2 sm:px-3 sm:pr-4 font-medium">Status</th>
+                      <th className="py-3 px-2 sm:px-3 text-right font-medium">Actions</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -113,8 +186,8 @@ export function RecentProductsTable({ recentProducts }: RecentProductsTableProps
                         className="border-b transition-colors last:border-b-0 hover:bg-muted/40"
                         style={{ animationDelay: `${index * 30}ms` }}
                       >
-                        <td className="py-3 pr-4">
-                          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-muted">
+                        <td className="py-3 px-2 sm:px-3 sm:pr-4">
+                          <div className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-lg bg-muted">
                             {product.image ? (
                               // eslint-disable-next-line @next/next/no-img-element
                               <img
@@ -123,32 +196,32 @@ export function RecentProductsTable({ recentProducts }: RecentProductsTableProps
                                 className="h-full w-full rounded-lg object-cover"
                               />
                             ) : (
-                              <Package className="h-5 w-5 text-muted-foreground" />
+                              <Package className="h-4 w-4 sm:h-5 sm:w-5 text-muted-foreground" />
                             )}
                           </div>
                         </td>
-                        <td className="py-3 pr-4">
-                          <p className="max-w-[200px] truncate font-medium text-foreground">
+                        <td className="py-3 px-2 sm:px-3 sm:pr-4">
+                          <p className="max-w-[150px] sm:max-w-[200px] truncate font-medium text-foreground text-sm">
                             {product.title}
                           </p>
                         </td>
-                        <td className="py-3 pr-4 text-sm">{product.brand}</td>
-                        <td className="py-3 pr-4 text-sm">{product.model}</td>
-                        <td className="py-3 pr-4 text-sm">{product.category}</td>
-                        <td className="py-3 pr-4 text-sm">{product.stock}</td>
-                        <td className="py-3 pr-4">
+                        <td className="hidden sm:table-cell py-3 px-2 sm:px-3 sm:pr-4 text-sm">{product.brand}</td>
+                        <td className="hidden sm:table-cell py-3 px-2 sm:px-3 sm:pr-4 text-sm">{product.model}</td>
+                        <td className="hidden md:table-cell py-3 px-2 sm:px-3 sm:pr-4 text-sm">{product.category}</td>
+                        <td className="py-3 px-2 sm:px-3 sm:pr-4 text-sm">{product.stock}</td>
+                        <td className="py-3 px-2 sm:px-3 sm:pr-4">
                           <Badge
                             variant="secondary"
                             className={cn(
-                              "rounded-full border-0 px-2.5 py-0.5 text-xs font-medium",
+                              "rounded-full border-0 px-2 sm:px-2.5 py-0.5 text-[10px] sm:text-xs font-medium",
                               statusVariant(product.status)
                             )}
                           >
                             {statusLabel(product.status)}
                           </Badge>
                         </td>
-                        <td className="py-3 text-right">
-                          <div className="flex justify-end gap-2">
+                        <td className="py-3 px-2 sm:px-3 text-right">
+                          <div className="flex justify-end gap-1 sm:gap-2">
                             <Button
                               variant="ghost"
                               size="icon"

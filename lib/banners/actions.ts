@@ -114,7 +114,7 @@ export async function toggleBannerStatusAction(id: string) {
   
   await logActivity({
     type: "BANNER_ACTION",
-    action: result.status === "ACTIVE" ? "Activated banner" : "Deactivated banner",
+    action: result.status === "APPROVED" ? "Activated banner" : "Deactivated banner",
     actor_id: user.id,
     actor_name: profile.name || user.email,
     actor_role: profile.role,

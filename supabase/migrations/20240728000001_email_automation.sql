@@ -14,7 +14,7 @@ CREATE TABLE IF NOT EXISTS public.email_templates (
 CREATE TABLE IF NOT EXISTS public.email_settings (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   sender_name TEXT NOT NULL DEFAULT 'Feenix Repair',
-  sender_email TEXT NOT NULL DEFAULT 'noreply@feenixrepair.com',
+  sender_email TEXT NOT NULL DEFAULT 'feenixrepair@gmail.com',
   reply_to TEXT,
   company_logo TEXT,
   footer_content TEXT,
@@ -108,5 +108,5 @@ END $$;
 
 -- Default settings
 INSERT INTO public.email_settings (sender_name, sender_email, reply_to, provider, enabled)
-VALUES ('Feenix Repair', 'noreply@feenixrepair.com', 'support@feenixrepair.com', 'resend', true)
+VALUES ('Feenix Repair', 'feenixrepair@gmail.com', 'feenixrepair@gmail.com', 'resend', true)
 ON CONFLICT DO NOTHING;

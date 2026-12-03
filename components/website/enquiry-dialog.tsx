@@ -19,17 +19,17 @@ interface EnquiryDialogProps {
   isOutOfStock?: boolean
 }
 
-export function EnquiryDialog({ 
-  productId, 
-  productTitle, 
+export function EnquiryDialog({
+  productId,
+  productTitle,
   productDealerId,
   minimumOrder = 1,
   stock = 0,
-  isOutOfStock = false 
+  isOutOfStock = false
 }: EnquiryDialogProps) {
   const router = useRouter()
   const [open, setOpen] = useState(false)
-  const [quantity, setQuantity] = useState<string>(minimumOrder.toString())
+  const [quantity, setQuantity] = useState<string>((minimumOrder || 1).toString())
   const [remarks, setRemarks] = useState("")
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)

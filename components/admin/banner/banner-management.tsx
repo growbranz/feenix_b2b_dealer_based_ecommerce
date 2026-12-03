@@ -32,7 +32,7 @@ const emptyBanner: Omit<Banner, "id" | "created_at" | "updated_at"> = {
   cta_link: null,
   link: null,
   display_order: 0,
-  status: "ACTIVE",
+  status: "APPROVED",
   start_date: null,
   end_date: null,
 }
@@ -187,11 +187,11 @@ export function BannerManagement() {
 
   const statusColor = (status: BannerStatus) => {
     switch (status) {
-      case "ACTIVE":
+      case "APPROVED":
         return "bg-emerald-100 text-emerald-700 border-emerald-200"
       case "SCHEDULED":
         return "bg-blue-100 text-blue-700 border-blue-200"
-      case "INACTIVE":
+      case "INAPPROVED":
         return "bg-slate-100 text-slate-700 border-slate-200"
       case "EXPIRED":
         return "bg-rose-100 text-rose-700 border-rose-200"
@@ -261,9 +261,9 @@ export function BannerManagement() {
           className="h-10 w-full md:w-44 rounded-xl"
         >
           <option value="all">All Status</option>
-          <option value="ACTIVE">Active</option>
+          <option value="APPROVED">Active</option>
           <option value="SCHEDULED">Scheduled</option>
-          <option value="INACTIVE">Inactive</option>
+          <option value="INAPPROVED">Inactive</option>
           <option value="EXPIRED">Expired</option>
         </Select>
         {(search || statusFilter !== "all") && (
@@ -524,11 +524,11 @@ export function BannerManagement() {
             <Select
               id="status"
               value={form.status}
-              onChange={(e) => updateForm("status", e.target.value as "ACTIVE" | "INACTIVE")}
+              onChange={(e) => updateForm("status", e.target.value as "APPROVED" | "INAPPROVED")}
               className="rounded-xl"
             >
-              <option value="ACTIVE">Active</option>
-              <option value="INACTIVE">Inactive</option>
+              <option value="APPROVED">Active</option>
+              <option value="INAPPROVED">Inactive</option>
             </Select>
           </div>
         </div>

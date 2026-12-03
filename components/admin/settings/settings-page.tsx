@@ -210,7 +210,7 @@ function CompanySection({ settings, updateSetting }: { settings: SettingsData | 
             type="email"
             value={settings?.company_email || ""}
             onChange={(e) => updateSetting("company_email", e.target.value)}
-            placeholder="info@feenixrepair.com"
+            placeholder="feenixrepair@gmail.com"
           />
         </div>
       </div>
@@ -221,7 +221,7 @@ function CompanySection({ settings, updateSetting }: { settings: SettingsData | 
             id="company_phone"
             value={settings?.company_phone || ""}
             onChange={(e) => updateSetting("company_phone", e.target.value)}
-            placeholder="+91 1800 123 4567"
+            placeholder="8608991445"
           />
         </div>
         <div className="space-y-2">
@@ -268,7 +268,7 @@ function ContactSection({ settings, updateSetting }: { settings: SettingsData | 
             type="email"
             value={settings?.support_email || ""}
             onChange={(e) => updateSetting("support_email", e.target.value)}
-            placeholder="support@feenixrepair.com"
+            placeholder="feenixrepair@gmail.com"
           />
         </div>
         <div className="space-y-2">
@@ -277,7 +277,7 @@ function ContactSection({ settings, updateSetting }: { settings: SettingsData | 
             id="support_phone"
             value={settings?.support_phone || ""}
             onChange={(e) => updateSetting("support_phone", e.target.value)}
-            placeholder="+91 1800 123 4567"
+            placeholder="8608991445"
           />
         </div>
       </div>
@@ -287,7 +287,7 @@ function ContactSection({ settings, updateSetting }: { settings: SettingsData | 
           id="whatsapp_number"
           value={settings?.whatsapp_number || ""}
           onChange={(e) => updateSetting("whatsapp_number", e.target.value)}
-          placeholder="+91 98765 43210"
+          placeholder="918608991445"
         />
       </div>
     </div>

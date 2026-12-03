@@ -13,7 +13,7 @@ export async function getCategories(): Promise<CategoryWithCount[]> {
       *,
       products(count)
     `)
-    .eq('status', 'ACTIVE')
+    .eq('status', 'APPROVED')
     .order('name')
 
   if (error) {
@@ -40,7 +40,7 @@ export async function getCategoryBySlug(slug: string) {
     .from('categories')
     .select('*')
     .eq('slug', slug)
-    .eq('status', 'ACTIVE')
+    .eq('status', 'APPROVED')
     .single()
 
   if (error) {
@@ -63,7 +63,7 @@ export async function getCategoriesByBrand(brandId: string) {
       *,
       products(count)
     `)
-    .eq('status', 'ACTIVE')
+    .eq('status', 'APPROVED')
     .order('name')
 
   if (error) {

@@ -14,13 +14,13 @@ The project uses **Supabase Authentication** with the following architecture:
 ## Demo User Credentials
 
 ### Admin Account
-- **Email**: `admin@feenixrepair.com`
+- **Email**: `feenixrepair@gmail.com`
 - **Password**: `Admin@123`
 - **Role**: ADMIN
 - **Access**: Full administrative access to `/admin` routes
 
 ### Dealer Account
-- **Email**: `dealer@feenixrepair.com`
+- **Email**: `feenixrepair@gmail.com`
 - **Password**: `Dealer@123`
 - **Role**: DEALER
 - **Access**: Full dealer access to `/dealer` routes
@@ -67,8 +67,8 @@ The project uses **Supabase Authentication** with the following architecture:
 1. **Create Auth Users**
    - Go to Supabase Dashboard → Authentication → Users
    - Click "Add user" for each account:
-     - **Admin**: Email: `admin@feenixrepair.com`, Password: `Admin@123`, Auto-confirm: ON
-     - **Dealer**: Email: `dealer@feenixrepair.com`, Password: `Dealer@123`, Auto-confirm: ON
+     - **Admin**: Email: `feenixrepair@gmail.com`, Password: `Admin@123`, Auto-confirm: ON
+     - **Dealer**: Email: `feenixrepair@gmail.com`, Password: `Dealer@123`, Auto-confirm: ON
 
 2. **Run SQL Migration**
    - Go to Supabase Dashboard → SQL Editor
@@ -101,7 +101,7 @@ After successful login, users are redirected based on their role:
 2. Navigate to: `http://localhost:3000/auth/login`
 
 3. Login with Dealer credentials:
-   - Email: `dealer@feenixrepair.com`
+   - Email: `feenixrepair@gmail.com`
    - Password: `Dealer@123`
 
 4. You should be redirected to `/dealer` and see:

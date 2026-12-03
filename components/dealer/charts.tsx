@@ -44,21 +44,21 @@ interface DealerChartsProps {
 
 export function DealerCharts({ productStatusData, monthlyUploads, inventoryByCategory }: DealerChartsProps) {
   return (
-    <section className="grid gap-6 xl:grid-cols-3">
+    <section className="grid gap-4 sm:gap-6 grid-cols-1 lg:grid-cols-2 xl:grid-cols-3">
       {/* Monthly Uploads */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, delay: 0.1 }}
-        className="xl:col-span-2"
+        className="lg:col-span-2 xl:col-span-2"
       >
-        <Card className="h-[380px] rounded-2xl border-border/50 bg-card/80 shadow-sm backdrop-blur-sm">
+        <Card className="h-[320px] sm:h-[360px] lg:h-[380px] rounded-2xl border-border/50 bg-card/80 shadow-sm backdrop-blur-sm">
           <CardHeader className="pb-2">
-            <CardTitle className="text-base font-semibold">
+            <CardTitle className="text-sm sm:text-base font-semibold">
               Monthly Product Uploads
             </CardTitle>
           </CardHeader>
-          <CardContent className="h-[calc(100%-4rem)]">
+          <CardContent className="h-[calc(100%-3.5rem)] sm:h-[calc(100%-4rem)]">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={monthlyUploads} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                 <defs>
@@ -72,12 +72,12 @@ export function DealerCharts({ productStatusData, monthlyUploads, inventoryByCat
                   dataKey="month"
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 12 }}
+                  tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 10 }}
                 />
                 <YAxis
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 12 }}
+                  tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 10 }}
                 />
                 <Tooltip contentStyle={tooltipStyle} />
                 <Area
@@ -100,19 +100,19 @@ export function DealerCharts({ productStatusData, monthlyUploads, inventoryByCat
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, delay: 0.2 }}
       >
-        <Card className="h-[380px] rounded-2xl border-border/50 bg-card/80 shadow-sm backdrop-blur-sm">
+        <Card className="h-[320px] sm:h-[360px] lg:h-[380px] rounded-2xl border-border/50 bg-card/80 shadow-sm backdrop-blur-sm">
           <CardHeader className="pb-2">
-            <CardTitle className="text-base font-semibold">Product Status</CardTitle>
+            <CardTitle className="text-sm sm:text-base font-semibold">Product Status</CardTitle>
           </CardHeader>
-          <CardContent className="h-[calc(100%-4rem)]">
+          <CardContent className="h-[calc(100%-3.5rem)] sm:h-[calc(100%-4rem)]">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie
                   data={productStatusData}
                   cx="50%"
                   cy="50%"
-                  innerRadius={60}
-                  outerRadius={90}
+                  innerRadius={45}
+                  outerRadius={70}
                   paddingAngle={4}
                   dataKey="value"
                 >
@@ -123,10 +123,10 @@ export function DealerCharts({ productStatusData, monthlyUploads, inventoryByCat
                 <Tooltip contentStyle={tooltipStyle} />
                 <Legend
                   verticalAlign="bottom"
-                  height={36}
+                  height={32}
                   iconType="circle"
                   formatter={(value) => (
-                    <span className="text-sm text-muted-foreground">{value}</span>
+                    <span className="text-xs sm:text-sm text-muted-foreground">{value}</span>
                   )}
                 />
               </PieChart>
@@ -140,13 +140,13 @@ export function DealerCharts({ productStatusData, monthlyUploads, inventoryByCat
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, delay: 0.3 }}
-        className="xl:col-span-3"
+        className="lg:col-span-2 xl:col-span-3"
       >
-        <Card className="h-[360px] rounded-2xl border-border/50 bg-card/80 shadow-sm backdrop-blur-sm">
+        <Card className="h-[300px] sm:h-[340px] lg:h-[360px] rounded-2xl border-border/50 bg-card/80 shadow-sm backdrop-blur-sm">
           <CardHeader className="pb-2">
-            <CardTitle className="text-base font-semibold">Inventory by Category</CardTitle>
+            <CardTitle className="text-sm sm:text-base font-semibold">Inventory by Category</CardTitle>
           </CardHeader>
-          <CardContent className="h-[calc(100%-4rem)]">
+          <CardContent className="h-[calc(100%-3.5rem)] sm:h-[calc(100%-4rem)]">
             {inventoryByCategory.length > 0 ? (
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={inventoryByCategory} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
@@ -155,12 +155,12 @@ export function DealerCharts({ productStatusData, monthlyUploads, inventoryByCat
                     dataKey="category"
                     axisLine={false}
                     tickLine={false}
-                    tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 12 }}
+                    tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 10 }}
                   />
                   <YAxis
                     axisLine={false}
                     tickLine={false}
-                    tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 12 }}
+                    tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 10 }}
                   />
                   <Tooltip contentStyle={tooltipStyle} />
                   <Bar

@@ -35,8 +35,8 @@ export async function getProducts(params: ProductSearchParams = {}) {
       images:product_images(*)
     `, { count: 'exact' })
 
-  // Filter by status (only active products)
-  query = query.eq('status', 'ACTIVE')
+  // Filter by status (approved and pending approval products are visible on website)
+  query = query.in('status', ['APPROVED', 'PENDING_APPROVAL'])
 
   // Search filter
   if (search) {
@@ -57,7 +57,7 @@ export async function getProducts(params: ProductSearchParams = {}) {
         .from('categories')
         .select('id')
         .eq('slug', category)
-        .eq('status', 'ACTIVE')
+        .eq('status', 'APPROVED')
         .single() as any)
       
       if (categoryData && categoryData.id) {
@@ -165,7 +165,9 @@ export async function getProducts(params: ProductSearchParams = {}) {
 export async function getProductBySlug(slug: string) {
   const supabase = await createServerClient()
 
-  const { data: product, error } = await supabase
+  console.log('Fetching product with slug:', slug)
+
+  const { data: products, error } = await supabase
     .from('products')
     .select(`
       *,
@@ -176,11 +178,13 @@ export async function getProductBySlug(slug: string) {
       images:product_images(*)
     `)
     .eq('slug', slug)
-    .eq('status', 'ACTIVE')
-    .maybeSingle()
+    .in('status', ['APPROVED', 'PENDING_APPROVAL'])
+    .order('created_at', { ascending: false })
+    .limit(1)
 
   if (error) {
-    console.error('Error fetching product:', {
+    console.error('Error fetching product:', error)
+    console.error('Error details:', {
       message: error.message,
       code: error.code,
       details: error.details,
@@ -189,9 +193,13 @@ export async function getProductBySlug(slug: string) {
     return null
   }
 
-  if (!product) {
+  if (!products || products.length === 0) {
+    console.log('Product not found for slug:', slug)
     return null
   }
+
+  const product = products[0]
+  console.log('Product found:', product.id, product.title, product.status)
 
   // Note: Dealer verification check can be added here if needed
   // Currently allowing all active products regardless of dealer status
@@ -200,7 +208,9 @@ export async function getProductBySlug(slug: string) {
   const images = (product as any).images || []
   const transformedProduct = {
     ...(product as any),
-    primary_image: images.find((img: any) => img.display_order === 0)?.image_url || null
+    primary_image: images.find((img: any) => img.display_order === 0)?.image_url || null,
+    // Ensure dealer object exists even if null
+    dealer: (product as any).dealer || null
   }
 
   return transformedProduct
@@ -216,31 +226,32 @@ export async function getFilterOptions(): Promise<FilterOptions> {
   const { data: categories } = await supabase
     .from('categories')
     .select('*')
-    .eq('status', 'ACTIVE')
+    .eq('status', 'APPROVED')
     .order('name')
 
   // Get active brands
   const { data: brands } = await supabase
     .from('brands')
     .select('*')
-    .eq('status', 'ACTIVE')
+    .eq('status', 'APPROVED')
     .order('name')
 
-  // Get price range from active products only
+  // Get price range from approved and pending approval products
   const { data: priceData } = await supabase
     .from('products')
     .select('price')
-    .eq('status', 'ACTIVE')
+    .in('status', ['APPROVED', 'PENDING_APPROVAL'])
 
-  const prices = priceData?.map((p: any) => p.price) || []
-  const minPrice = prices.length > 0 ? Math.min(...prices) : 0
-  const maxPrice = prices.length > 0 ? Math.max(...prices) : 1000
+  // Use fixed range for slider UI (100 to 15000)
+  // Actual filtering still works with real product prices
+  const minPrice = 100
+  const maxPrice = 15000
 
   // Get active models
   const { data: models } = await supabase
     .from('models')
     .select('*')
-    .eq('status', 'ACTIVE')
+    .eq('status', 'APPROVED')
     .order('name')
 
   return {
@@ -268,7 +279,7 @@ export async function getRelatedProducts(productId: string, categoryId: string, 
       images:product_images(*)
     `)
     .eq('category_id', categoryId)
-    .eq('status', 'ACTIVE')
+    .in('status', ['APPROVED', 'PENDING_APPROVAL'])
     .neq('id', productId)
     .limit(limit)
 

@@ -44,9 +44,32 @@ export function FilterSidebar({
     searchParams.get('brand')?.split(',') || []
   )
   const [price, setPrice] = React.useState<number[]>([
-    Number(searchParams.get('minPrice')) || priceRange?.min || 0,
-    Number(searchParams.get('maxPrice')) || priceRange?.max || 1000
+    Number(searchParams.get('minPrice')) || 100,
+    Number(searchParams.get('maxPrice')) || 15000
   ])
+  const [debouncedPrice, setDebouncedPrice] = React.useState<number[]>([
+    Number(searchParams.get('minPrice')) || 100,
+    Number(searchParams.get('maxPrice')) || 15000
+  ])
+
+  // Sync state with URL params when they change
+  React.useEffect(() => {
+    setSelectedCategory(searchParams.get('category') || '')
+    setSelectedBrands(searchParams.get('brand')?.split(',') || [])
+    const minPrice = Number(searchParams.get('minPrice')) || 100
+    const maxPrice = Number(searchParams.get('maxPrice')) || 15000
+    setPrice([minPrice, maxPrice])
+    setDebouncedPrice([minPrice, maxPrice])
+  }, [searchParams])
+
+  // Debounce price updates
+  React.useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedPrice(price)
+      updateURL({ price })
+    }, 500)
+    return () => clearTimeout(timer)
+  }, [price])
 
   const updateURL = (updates: {
     category?: string
@@ -84,12 +107,6 @@ export function FilterSidebar({
       return
     }
     
-    console.log("[FILTER SIDEBAR] URL UPDATE", {
-      source: "filter-change",
-      currentUrl: window.location.search,
-      nextUrl: `?${params.toString()}`
-    })
-    
     router.push(newUrl)
   }
 
@@ -109,13 +126,12 @@ export function FilterSidebar({
 
   const handlePriceChange = (newPrice: number[]) => {
     setPrice(newPrice)
-    updateURL({ price: newPrice })
   }
 
   const handleClearFilters = () => {
     setSelectedCategory('')
     setSelectedBrands([])
-    setPrice([priceRange?.min || 0, priceRange?.max || 1000])
+    setPrice([100, 15000])
     
     const params = new URLSearchParams(searchParams.toString())
     params.delete('category')
@@ -197,16 +213,16 @@ export function FilterSidebar({
             <div className="space-y-3">
               <h3 className="font-semibold">Price Range</h3>
               <Slider
-                min={priceRange.min}
-                max={priceRange.max}
-                step={10}
+                min={100}
+                max={15000}
+                step={100}
                 value={price}
                 onValueChange={handlePriceChange}
                 className="w-full"
               />
               <div className="flex justify-between text-sm text-slate-600">
-                <span>${price[0]}</span>
-                <span>${price[1]}</span>
+                <span>₹{price[0].toLocaleString('en-IN')}</span>
+                <span>₹{price[1].toLocaleString('en-IN')}</span>
               </div>
             </div>
           )}
