@@ -31,11 +31,13 @@ export default function MyProductsPage() {
 
   const loadProducts = React.useCallback(async () => {
     const supabase = createClient()
-    const { data: { user } } = await supabase.auth.getUser()
-    if (!user) {
+    const { data: userData, error: userError } = await supabase.auth.getUser()
+    if (userError || !userData?.user) {
+      console.error("Error getting user:", userError)
       setLoading(false)
       return
     }
+    const user = userData.user
     const { data, error } = await supabase
       .from("products")
       .select(`
@@ -85,10 +87,11 @@ export default function MyProductsPage() {
   const handleDuplicate = async (product: RecentProduct) => {
     try {
       const supabase = createClient()
-      const { data: { user }, error: userError } = await supabase.auth.getUser()
-      if (userError || !user) {
+      const { data: userData, error: userError } = await supabase.auth.getUser()
+      if (userError || !userData?.user) {
         throw new Error("You must be logged in to duplicate a product")
       }
+      const user = userData.user
 
       const { data: original, error: productError }: any = await supabase
         .from("products")
@@ -178,20 +181,20 @@ export default function MyProductsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6">
+    <div className="mx-auto max-w-7xl space-y-4 sm:space-y-6">
       <motion.div
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4 }}
-        className="flex items-center justify-between"
+        className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
       >
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">My Products</h1>
-          <p className="mt-2 text-muted-foreground">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">My Products</h1>
+          <p className="mt-1 sm:mt-2 text-sm sm:text-base text-muted-foreground">
             Manage your product listings and inventory
           </p>
         </div>
-        <Button onClick={() => router.push(ROUTES.DEALER_ADD_PRODUCT)}>
+        <Button onClick={() => router.push(ROUTES.DEALER_ADD_PRODUCT)} className="w-full sm:w-auto">
           <Plus className="mr-2 h-4 w-4" />
           Add Product
         </Button>

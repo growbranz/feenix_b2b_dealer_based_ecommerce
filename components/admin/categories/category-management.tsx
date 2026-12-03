@@ -11,9 +11,11 @@ import { ConfirmationDialog } from "@/components/shared/confirmation-dialog"
 import { AdminDrawer } from "@/components/admin/shared/admin-drawer"
 import { FilterSelect } from "@/components/admin/shared/filter-select"
 import { SearchInput } from "@/components/admin/shared/search-input"
+import { DashboardCard } from "@/components/shared/dashboard-card"
 import { createClient } from "@/lib/supabase/client"
 import { AdminCategory, CategoryStatus, generateSlug } from "./data"
-import { Plus, ChevronLeft, ChevronRight, Pencil, Trash2, Upload } from "lucide-react"
+import { Plus, ChevronLeft, ChevronRight, Pencil, Trash2, Upload, LayoutGrid, List, FolderTree, CheckCircle, XCircle, Layers } from "lucide-react"
+import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, AreaChart, Area } from "recharts"
 import { cn } from "@/lib/utils"
 import { revalidateCategoryPages } from "@/lib/categories/actions"
 
@@ -39,7 +41,7 @@ const emptyCategory: AdminCategory = {
   name: "",
   slug: "",
   description: "",
-  status: "ACTIVE",
+  status: "APPROVED",
   parent_id: null,
   icon_url: null,
   image_url: null,
@@ -49,6 +51,35 @@ const emptyCategory: AdminCategory = {
   created_at: new Date().toISOString(),
 }
 
+function getMonthlyCategoryData(categories: AdminCategory[]) {
+  const now = new Date()
+  const points: { month: string; created: number; active: number }[] = []
+  const created: Record<string, number> = {}
+  const active: Record<string, number> = {}
+
+  for (const c of categories) {
+    const d = new Date(c.created_at)
+    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`
+    created[key] = (created[key] || 0) + 1
+    if (c.status === "APPROVED") {
+      active[key] = (active[key] || 0) + 1
+    }
+  }
+
+  for (let i = 5; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1)
+    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`
+    const label = d.toLocaleString("en-US", { month: "short" })
+    points.push({
+      month: label,
+      created: created[key] || 0,
+      active: active[key] || 0,
+    })
+  }
+
+  return points
+}
+
 export function CategoryManagement() {
   const [categories, setCategories] = React.useState<AdminCategory[]>([])
   const [isLoading, setIsLoading] = React.useState(true)
@@ -56,6 +87,7 @@ export function CategoryManagement() {
   const [search, setSearch] = React.useState("")
   const [statusFilter, setStatusFilter] = React.useState("all")
   const [page, setPage] = React.useState(1)
+  const [viewMode, setViewMode] = React.useState<"list" | "grid">("list")
 
   const [drawerOpen, setDrawerOpen] = React.useState(false)
   const [editing, setEditing] = React.useState<AdminCategory | null>(null)
@@ -121,6 +153,17 @@ export function CategoryManagement() {
       .sort((a, b) => a.display_order - b.display_order)
   }, [categories, search, statusFilter])
 
+  const stats = React.useMemo(() => {
+    return {
+      total: categories.length,
+      active: categories.filter((c) => c.status === "APPROVED").length,
+      inactive: categories.filter((c) => c.status === "INAPPROVED").length,
+      withParent: categories.filter((c) => c.parent_id).length,
+    }
+  }, [categories])
+
+  const monthlyData = React.useMemo(() => getMonthlyCategoryData(categories), [categories])
+
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
   const currentPage = Math.min(page, pageCount)
   const paginated = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
@@ -185,7 +228,7 @@ export function CategoryManagement() {
   const toggleStatus = async (id: string) => {
     const category = categories.find((c) => c.id === id)
     if (!category) return
-    const newStatus = category.status === "ACTIVE" ? "INACTIVE" : "ACTIVE"
+    const newStatus = category.status === "APPROVED" ? "INAPPROVED" : "APPROVED"
     try {
       const supabase = createClient()
       const { error } = await (supabase.from("categories") as any).update({ status: newStatus }).eq("id", id)
@@ -227,18 +270,93 @@ export function CategoryManagement() {
       transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
       className="space-y-6"
     >
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">Categories</h1>
-          <p className="mt-1 text-sm text-slate-500">Manage product categories and subcategories.</p>
+      <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-900 via-blue-900 to-indigo-900 p-8 shadow-lg">
+        <div className="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-blue-500/20 blur-3xl" />
+        <div className="absolute -left-20 -bottom-20 h-64 w-64 rounded-full bg-indigo-500/20 blur-3xl" />
+        <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h1 className="text-3xl font-bold text-white sm:text-4xl bg-gradient-to-r from-white via-blue-100 to-indigo-100 bg-clip-text text-transparent">
+              Categories
+            </h1>
+            <p className="mt-2 text-sm text-blue-200/80 max-w-2xl">
+              Manage product categories and subcategories. Organize your catalog structure for better navigation and searchability.
+            </p>
+          </div>
+          <Button onClick={openAdd} className="rounded-full px-6 bg-white text-blue-900 hover:bg-blue-50">
+            <Plus className="mr-2 h-4 w-4" />
+            Add Category
+          </Button>
         </div>
-        <Button onClick={openAdd} className="rounded-full px-4">
-          <Plus className="mr-2 h-4 w-4" />
-          Add Category
-        </Button>
       </div>
 
-      <div className="flex flex-col gap-3 md:flex-row md:items-center">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <DashboardCard title="Total Categories" value={isLoading ? "—" : stats.total.toString()} icon={FolderTree} iconGradient="blue" />
+        <DashboardCard title="Active" value={isLoading ? "—" : stats.active.toString()} icon={CheckCircle} iconGradient="green" />
+        <DashboardCard title="Inactive" value={isLoading ? "—" : stats.inactive.toString()} icon={XCircle} iconGradient="orange" />
+        <DashboardCard title="Subcategories" value={isLoading ? "—" : stats.withParent.toString()} icon={Layers} iconGradient="purple" />
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-3">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ delay: 0.1 }}
+          className="lg:col-span-2 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+        >
+          <h3 className="text-lg font-semibold text-slate-900">Categories Created</h3>
+          <p className="text-sm text-slate-500">New categories over the last 6 months</p>
+          <div className="mt-4 h-64">
+            {isLoading ? (
+              <div className="flex h-full items-center justify-center text-sm text-slate-400">Loading...</div>
+            ) : (
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={monthlyData}>
+                  <defs>
+                    <linearGradient id="colorCat" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.3} />
+                      <stop offset="95%" stopColor="#3b82f6" stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
+                  <XAxis dataKey="month" tick={{ fontSize: 12 }} stroke="#94a3b8" />
+                  <YAxis tick={{ fontSize: 12 }} stroke="#94a3b8" />
+                  <Tooltip contentStyle={{ borderRadius: 12, border: "1px solid #e2e8f0" }} />
+                  <Area type="monotone" dataKey="created" stroke="#3b82f6" fill="url(#colorCat)" strokeWidth={2} />
+                </AreaChart>
+              </ResponsiveContainer>
+            )}
+          </div>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ delay: 0.2 }}
+          className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+        >
+          <h3 className="text-lg font-semibold text-slate-900">Active Categories</h3>
+          <p className="text-sm text-slate-500">Active categories per month</p>
+          <div className="mt-4 h-64">
+            {isLoading ? (
+              <div className="flex h-full items-center justify-center text-sm text-slate-400">Loading...</div>
+            ) : (
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={monthlyData}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
+                  <XAxis dataKey="month" tick={{ fontSize: 12 }} stroke="#94a3b8" />
+                  <YAxis tick={{ fontSize: 12 }} stroke="#94a3b8" />
+                  <Tooltip contentStyle={{ borderRadius: 12, border: "1px solid #e2e8f0" }} />
+                  <Bar dataKey="active" fill="#10b981" radius={[6, 6, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            )}
+          </div>
+        </motion.div>
+      </div>
+
+      <div className="flex flex-col gap-3 md:flex-row md:items-center rounded-2xl border border-slate-200 bg-gradient-to-br from-white to-slate-50 p-5 shadow-sm">
         <SearchInput
           placeholder="Search categories..."
           value={search}
@@ -249,23 +367,103 @@ export function CategoryManagement() {
           onChange={(e) => setStatusFilter(e.target.value)}
           options={[
             { value: "all", label: "All Status" },
-            { value: "ACTIVE", label: "Active" },
-            { value: "INACTIVE", label: "Inactive" },
+            { value: "APPROVED", label: "Active" },
+            { value: "INAPPROVED", label: "Inactive" },
           ]}
           className="md:w-48"
         />
       </div>
 
+      <div className="flex items-center justify-end">
+        <div className="flex items-center gap-1 p-1 rounded-lg bg-slate-100 border border-slate-200">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setViewMode("list")}
+            className={cn(
+              "h-8 w-8 p-0 rounded-md transition-all",
+              viewMode === "list" ? "bg-white shadow-sm text-slate-900" : "text-slate-500 hover:text-slate-700"
+            )}
+          >
+            <List className="h-4 w-4" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setViewMode("grid")}
+            className={cn(
+              "h-8 w-8 p-0 rounded-md transition-all",
+              viewMode === "grid" ? "bg-white shadow-sm text-slate-900" : "text-slate-500 hover:text-slate-700"
+            )}
+          >
+            <LayoutGrid className="h-4 w-4" />
+          </Button>
+        </div>
+      </div>
+
+      {viewMode === "grid" ? (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {paginated.map((category) => {
+            const parent = categories.find((c) => c.id === category.parent_id)
+            return (
+              <div
+                key={category.id}
+                className="group relative overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-br from-white to-slate-50 p-5 shadow-sm transition-all hover:shadow-xl hover:-translate-y-1 hover:border-slate-300"
+              >
+                <div className="flex items-start justify-between mb-4">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 border border-blue-100">
+                    <FolderTree className="h-5 w-5 text-blue-600" />
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full" onClick={() => openEdit(category)}>
+                      <Pencil className="h-4 w-4" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8 rounded-full text-rose-600 hover:text-rose-700"
+                      onClick={() => setDeleteId(category.id)}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </div>
+                <h3 className="text-base font-semibold text-slate-900 truncate group-hover:text-blue-600 transition-colors">
+                  {category.name}
+                </h3>
+                <p className="mt-1 text-xs text-slate-500 font-mono truncate">/{category.slug}</p>
+                <div className="mt-3 flex items-center justify-between">
+                  <Badge
+                    className={cn(
+                      "cursor-pointer",
+                      category.status === "APPROVED"
+                        ? "bg-emerald-100 text-emerald-700 hover:bg-emerald-200"
+                        : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                    )}
+                    onClick={() => toggleStatus(category.id)}
+                  >
+                    {category.status.toLowerCase()}
+                  </Badge>
+                  <span className="text-xs text-slate-500">Order: {category.display_order}</span>
+                </div>
+                {parent && (
+                  <p className="mt-2 text-xs text-slate-400">Parent: {parent.name}</p>
+                )}
+              </div>
+            )
+          })}
+        </div>
+      ) : (
       <div className="w-full overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
         <table className="w-full min-w-[700px]">
           <thead>
-            <tr className="border-b border-slate-100 bg-slate-50/80">
-              <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Category</th>
-              <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Slug</th>
-              <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Parent</th>
-              <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Status</th>
-              <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Order</th>
-              <th className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-slate-500">Actions</th>
+            <tr className="border-b border-slate-200 bg-gradient-to-r from-slate-50 to-slate-100">
+              <th className="px-4 py-4 text-left text-xs font-semibold uppercase tracking-wider text-slate-600">Category</th>
+              <th className="px-4 py-4 text-left text-xs font-semibold uppercase tracking-wider text-slate-600">Slug</th>
+              <th className="px-4 py-4 text-left text-xs font-semibold uppercase tracking-wider text-slate-600">Parent</th>
+              <th className="px-4 py-4 text-left text-xs font-semibold uppercase tracking-wider text-slate-600">Status</th>
+              <th className="px-4 py-4 text-left text-xs font-semibold uppercase tracking-wider text-slate-600">Order</th>
+              <th className="px-4 py-4 text-right text-xs font-semibold uppercase tracking-wider text-slate-600">Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -280,7 +478,7 @@ export function CategoryManagement() {
                     <Badge
                       className={cn(
                         "cursor-pointer",
-                        category.status === "ACTIVE"
+                        category.status === "APPROVED"
                           ? "bg-emerald-100 text-emerald-700 hover:bg-emerald-200"
                           : "bg-slate-100 text-slate-700 hover:bg-slate-200"
                       )}
@@ -309,6 +507,7 @@ export function CategoryManagement() {
           </tbody>
         </table>
       </div>
+      )}
 
       {filtered.length > 0 && (
         <div className="flex items-center justify-between">
@@ -386,8 +585,8 @@ export function CategoryManagement() {
                 value={form.status}
                 onChange={(e) => updateForm("status", e.target.value as CategoryStatus)}
                 options={[
-                  { value: "ACTIVE", label: "Active" },
-                  { value: "INACTIVE", label: "Inactive" },
+                  { value: "APPROVED", label: "Active" },
+                  { value: "INAPPROVED", label: "Inactive" },
                 ]}
               />
             </div>

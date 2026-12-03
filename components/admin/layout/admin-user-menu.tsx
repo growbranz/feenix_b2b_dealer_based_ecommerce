@@ -62,7 +62,7 @@ export function AdminUserMenu({ profile, className }: AdminUserMenuProps) {
           <div className="flex flex-col space-y-1">
             <p className="text-sm font-medium leading-none">{displayName}</p>
             <p className="text-xs leading-none text-slate-500">
-              {profile?.email || "admin@feenix.com"}
+              {profile?.email || "feenixrepair@gmail.com"}
             </p>
             <p className="text-[10px] font-medium uppercase tracking-wide text-slate-400">
               {profile?.role || "ADMIN"}

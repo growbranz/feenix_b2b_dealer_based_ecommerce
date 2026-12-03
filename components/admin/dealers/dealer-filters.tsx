@@ -3,7 +3,7 @@
 import * as React from "react"
 import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
-import { Search, ChevronDown } from "lucide-react"
+import { Search, ChevronDown, Filter } from "lucide-react"
 
 interface DealerFiltersProps {
   search: string
@@ -24,10 +24,12 @@ function FilterSelect({
   value,
   onChange,
   options,
+  icon,
 }: {
   value: string
   onChange: (value: string) => void
   options: { value: string; label: string }[]
+  icon?: React.ReactNode
 }) {
   return (
     <div className="relative">
@@ -35,7 +37,7 @@ function FilterSelect({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         className={cn(
-          "h-10 w-full appearance-none rounded-md border border-slate-200 bg-white px-3 pr-9 text-sm text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+          "h-10 sm:h-11 w-full appearance-none rounded-xl border border-slate-200 bg-white px-3 sm:px-4 pr-10 text-sm font-medium text-slate-700 outline-none transition-all hover:border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 shadow-sm"
         )}
       >
         {options.map((option) => (
@@ -64,18 +66,23 @@ export function DealerFilters({
   className,
 }: DealerFiltersProps) {
   return (
-    <div className={cn("flex flex-col gap-3 md:flex-row md:items-center", className)}>
-      <div className="relative flex-1 max-w-md">
-        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-        <Input
-          type="search"
-          placeholder="Search by business, owner, city..."
-          value={search}
-          onChange={(e) => onSearchChange(e.target.value)}
-          className="h-10 rounded-md border-slate-200 bg-white pl-9 text-sm"
-        />
+    <div className={cn(
+      "flex flex-col gap-3 sm:gap-4 rounded-2xl border border-slate-200 bg-gradient-to-br from-white to-slate-50 p-3 sm:p-5 shadow-sm",
+      className
+    )}>
+      <div className="flex flex-col gap-2 sm:gap-3 md:flex-row md:items-center">
+        <div className="relative flex-1 max-w-lg w-full">
+          <Search className="absolute left-3 sm:left-4 top-1/2 h-4 w-4 sm:h-5 sm:w-5 -translate-y-1/2 text-slate-400" />
+          <Input
+            type="search"
+            placeholder="Search by business, owner, city..."
+            value={search}
+            onChange={(e) => onSearchChange(e.target.value)}
+            className="h-10 sm:h-11 rounded-xl border-slate-200 bg-white pl-10 sm:pl-11 text-sm font-medium placeholder:text-slate-400 shadow-sm transition-all focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+          />
+        </div>
       </div>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 md:w-auto">
+      <div className="grid grid-cols-1 gap-2 sm:gap-3 sm:grid-cols-3">
         <FilterSelect
           value={status}
           onChange={onStatusChange}

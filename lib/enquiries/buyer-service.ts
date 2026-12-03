@@ -294,7 +294,7 @@ export async function createEnquiry(input: CreateEnquiryInput): Promise<CreateEn
     }
 
     // Check if product is active
-    if ((product as any).status !== "ACTIVE") {
+    if ((product as any).status !== "APPROVED") {
       return { success: false, error: "This product is not available for enquiry" }
     }
 
@@ -338,11 +338,11 @@ export async function createEnquiry(input: CreateEnquiryInput): Promise<CreateEn
     }
 
     // Revalidate product page to show updated state if needed
-    revalidatePath(`/products/${(product as any).dealer_id}`)
+    revalidatePath("/dealer/my-enquiries")
 
-    return { 
-      success: true, 
-      enquiryId: (enquiry as any)?.id 
+    return {
+      success: true,
+      enquiryId: (enquiry as any)?.id
     }
 
   } catch (error) {

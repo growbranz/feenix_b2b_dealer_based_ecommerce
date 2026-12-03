@@ -134,7 +134,7 @@ export const quickActions: QuickActionItem[] = [
   {
     title: "Add Product",
     description: "List a new spare part",
-    href: "/dealer/add-product",
+    href: "/dealer/products/add",
     icon: Plus,
     color: "bg-blue-500/10 text-blue-600",
   },

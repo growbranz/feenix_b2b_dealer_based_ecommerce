@@ -1,36 +1,15 @@
 "use client"
 
 import * as React from "react"
-import { motion, AnimatePresence } from "framer-motion"
 import { useForm, FormProvider } from "react-hook-form"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { Save, ArrowRight, ArrowLeft, Send, FileText } from "lucide-react"
+import { Save, Send, Upload, Package, DollarSign, Box, FileText } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Stepper } from "./stepper"
 import { ImageGalleryUpload } from "./image-gallery-upload"
-import {
-  productBasicInfoSchema,
-  productPricingSchema,
-  productInventorySchema,
-  productImagesSchema,
-  type ProductBasicInfoFormData,
-  type ProductPricingFormData,
-  type ProductInventoryFormData,
-  type ProductImagesFormData,
-} from "@/lib/validations/product.validation"
-
-const STEPS = [
-  { id: "basic", label: "Basic Info" },
-  { id: "pricing", label: "Pricing" },
-  { id: "inventory", label: "Inventory" },
-  { id: "images", label: "Images" },
-  { id: "review", label: "Review" },
-]
 
 interface Option {
   id: string
@@ -46,7 +25,7 @@ interface AddProductFormProps {
   isLoading?: boolean
   initialValues?: any
   mode?: "add" | "edit"
-  productId?: string // For edit mode
+  productId?: string
 }
 
 export function AddProductForm({
@@ -60,10 +39,7 @@ export function AddProductForm({
   productId,
   mode = "add",
 }: AddProductFormProps) {
-  const [currentStep, setCurrentStep] = React.useState(0)
-  const [completedSteps, setCompletedSteps] = React.useState<Set<number>>(new Set())
   const [isSubmitting, setIsSubmitting] = React.useState(false)
-  const [isSavingDraft, setIsSavingDraft] = React.useState(false)
 
   const initialDefaultValues = React.useMemo(
     () => ({
@@ -77,13 +53,9 @@ export function AddProductForm({
       description: "",
       price: 0,
       bulk_price: undefined,
-      discount: 0,
-      tax: 0,
       warranty: "",
       stock: 0,
       minimum_order: 1,
-      warehouse: "",
-      availability: "in_stock",
       images: [],
     }),
     []
@@ -101,35 +73,8 @@ export function AddProductForm({
     }
   }, [initialValues, methods])
 
-  const { watch, trigger } = methods
+  const { watch } = methods
   const formValues = watch()
-
-  const handleNext = async () => {
-    const isStepValid = await validateCurrentStep()
-    if (isStepValid) {
-      setCompletedSteps((prev) => new Set([...prev, currentStep]))
-      setCurrentStep((prev) => Math.min(prev + 1, STEPS.length - 1))
-    }
-  }
-
-  const handlePrevious = () => {
-    setCurrentStep((prev) => Math.max(prev - 1, 0))
-  }
-
-  const validateCurrentStep = async () => {
-    switch (currentStep) {
-      case 0:
-        return await trigger(["category_id", "brand_id", "model_id", "title", "sku", "description"])
-      case 1:
-        return await trigger(["price"])
-      case 2:
-        return await trigger(["stock", "minimum_order", "availability"])
-      case 3:
-        return await trigger(["images"])
-      default:
-        return true
-    }
-  }
 
   const handleSubmit = async (data: any) => {
     setIsSubmitting(true)
@@ -140,234 +85,202 @@ export function AddProductForm({
     }
   }
 
-  const handleSaveDraft = async () => {
-    setIsSavingDraft(true)
-    try {
-      // TODO: Implement draft save
-      await new Promise((resolve) => setTimeout(resolve, 1000))
-      alert("Draft saved!")
-    } finally {
-      setIsSavingDraft(false)
-    }
-  }
+  return (
+    <FormProvider {...methods}>
+      <form onSubmit={methods.handleSubmit(handleSubmit)} className="space-y-6">
+        {/* Header */}
+        <div className="text-center mb-8">
+          <h2 className="text-3xl font-bold text-slate-900 mb-2">
+            {mode === "edit" ? "Edit Product" : "Add New Product"}
+          </h2>
+          <p className="text-slate-600">Fill in the details below to {mode === "edit" ? "update" : "add"} your product</p>
+        </div>
 
-  const renderStep = () => {
-    switch (currentStep) {
-      case 0:
-        return (
-          <motion.div
-            key="step-basic"
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -20 }}
-            className="space-y-6"
-          >
-            <Card className="border-border/50 bg-card/80 shadow-sm backdrop-blur-sm">
-              <CardHeader>
-                <CardTitle className="text-base">Basic Information</CardTitle>
+        <div className="grid gap-6 lg:grid-cols-2">
+          {/* Left Column - Product Details */}
+          <div className="space-y-6">
+            {/* Product Information */}
+            <Card className="border-slate-200 shadow-lg">
+              <CardHeader className="bg-gradient-to-r from-blue-50 to-indigo-50 border-b border-slate-200">
+                <CardTitle className="flex items-center gap-2 text-lg">
+                  <Package className="h-5 w-5 text-blue-600" />
+                  Product Information
+                </CardTitle>
               </CardHeader>
-              <CardContent className="space-y-4">
+              <CardContent className="space-y-4 pt-6">
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div className="space-y-2">
-                    <Label htmlFor="category_id">Category *</Label>
-                    <Select {...methods.register("category_id")} disabled={isLoading}>
-                      <option value="">Select category</option>
-                      {categories.map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {c.name}
-                        </option>
-                      ))}
+                    <Label htmlFor="category_id" className="text-sm font-semibold">Category *</Label>
+                    <Select
+                      value={methods.watch("category_id")}
+                      onValueChange={(value) => methods.setValue("category_id", value)}
+                      disabled={isLoading}
+                    >
+                      <SelectTrigger className="h-11">
+                        <SelectValue placeholder="Select category" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {categories.map((c) => (
+                          <SelectItem key={c.id} value={c.id}>
+                            {c.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="brand_id">Brand *</Label>
-                    <Select {...methods.register("brand_id")} disabled={isLoading}>
-                      <option value="">Select brand</option>
-                      {brands.map((b) => (
-                        <option key={b.id} value={b.id}>
-                          {b.name}
-                        </option>
-                      ))}
+                    <Label htmlFor="brand_id" className="text-sm font-semibold">Brand *</Label>
+                    <Select
+                      value={methods.watch("brand_id")}
+                      onValueChange={(value) => methods.setValue("brand_id", value)}
+                      disabled={isLoading}
+                    >
+                      <SelectTrigger className="h-11">
+                        <SelectValue placeholder="Select brand" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {brands.map((b) => (
+                          <SelectItem key={b.id} value={b.id}>
+                            {b.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
                     </Select>
                   </div>
                 </div>
 
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div className="space-y-2">
-                    <Label htmlFor="model_id">Model *</Label>
-                    <Select {...methods.register("model_id")} disabled={isLoading}>
-                      <option value="">Select model</option>
-                      {models.map((m) => (
-                        <option key={m.id} value={m.id}>
-                          {m.name}
-                        </option>
-                      ))}
+                    <Label htmlFor="model_id" className="text-sm font-semibold">Model *</Label>
+                    <Select
+                      value={methods.watch("model_id")}
+                      onValueChange={(value) => methods.setValue("model_id", value)}
+                      disabled={isLoading}
+                    >
+                      <SelectTrigger className="h-11">
+                        <SelectValue placeholder="Select model" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {models.map((m) => (
+                          <SelectItem key={m.id} value={m.id}>
+                            {m.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="sku">SKU *</Label>
-                    <Input {...methods.register("sku")} placeholder="Enter SKU" />
+                    <Label htmlFor="sku" className="text-sm font-semibold">SKU *</Label>
+                    <Input {...methods.register("sku")} placeholder="Enter SKU" className="h-11" />
                   </div>
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="title">Product Name *</Label>
-                  <Input {...methods.register("title")} placeholder="Enter product name" />
+                  <Label htmlFor="title" className="text-sm font-semibold">Product Name *</Label>
+                  <Input {...methods.register("title")} placeholder="Enter product name" className="h-11" />
                 </div>
 
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div className="space-y-2">
-                    <Label htmlFor="oem_number">OEM Number</Label>
-                    <Input {...methods.register("oem_number")} placeholder="Enter OEM number" />
+                    <Label htmlFor="oem_number" className="text-sm font-semibold">OEM Number</Label>
+                    <Input {...methods.register("oem_number")} placeholder="Enter OEM number" className="h-11" />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="compatible_models">Compatible Models</Label>
-                    <Input {...methods.register("compatible_models")} placeholder="e.g., iPhone 14, 14 Pro" />
+                    <Label htmlFor="compatible_models" className="text-sm font-semibold">Compatible Models</Label>
+                    <Input {...methods.register("compatible_models")} placeholder="e.g., iPhone 14, 14 Pro" className="h-11" />
                   </div>
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="description">Description *</Label>
-                  <Textarea {...methods.register("description")} placeholder="Describe your product..." rows={4} />
+                  <Label htmlFor="description" className="text-sm font-semibold">Description *</Label>
+                  <Textarea {...methods.register("description")} placeholder="Describe your product..." rows={4} className="resize-none" />
                 </div>
               </CardContent>
             </Card>
-          </motion.div>
-        )
 
-      case 1:
-        return (
-          <motion.div
-            key="step-pricing"
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -20 }}
-            className="space-y-6"
-          >
-            <Card className="border-border/50 bg-card/80 shadow-sm backdrop-blur-sm">
-              <CardHeader>
-                <CardTitle className="text-base">Pricing</CardTitle>
+            {/* Pricing */}
+            <Card className="border-slate-200 shadow-lg">
+              <CardHeader className="bg-gradient-to-r from-green-50 to-emerald-50 border-b border-slate-200">
+                <CardTitle className="flex items-center gap-2 text-lg">
+                  <DollarSign className="h-5 w-5 text-green-600" />
+                  Pricing Details
+                </CardTitle>
               </CardHeader>
-              <CardContent className="space-y-4">
+              <CardContent className="space-y-4 pt-6">
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div className="space-y-2">
-                    <Label htmlFor="price">Dealer Price *</Label>
+                    <Label htmlFor="price" className="text-sm font-semibold">Dealer Price (₹) *</Label>
                     <Input
                       {...methods.register("price", { valueAsNumber: true })}
                       type="number"
                       placeholder="0.00"
+                      className="h-11"
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="bulk_price">Bulk Price</Label>
+                    <Label htmlFor="bulk_price" className="text-sm font-semibold">Bulk Price (₹)</Label>
                     <Input
                       {...methods.register("bulk_price", { valueAsNumber: true })}
                       type="number"
                       placeholder="0.00"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div className="space-y-2">
-                    <Label htmlFor="discount">Discount (%)</Label>
-                    <Input
-                      {...methods.register("discount", { valueAsNumber: true })}
-                      type="number"
-                      placeholder="0"
-                      min={0}
-                      max={100}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="tax">Tax (%)</Label>
-                    <Input
-                      {...methods.register("tax", { valueAsNumber: true })}
-                      type="number"
-                      placeholder="18"
-                      min={0}
-                      max={100}
+                      className="h-11"
                     />
                   </div>
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="warranty">Warranty</Label>
-                  <Input {...methods.register("warranty")} placeholder="e.g., 6 Months" />
+                  <Label htmlFor="warranty" className="text-sm font-semibold">Warranty</Label>
+                  <Input {...methods.register("warranty")} placeholder="e.g., 6 Months" className="h-11" />
                 </div>
               </CardContent>
             </Card>
-          </motion.div>
-        )
+          </div>
 
-      case 2:
-        return (
-          <motion.div
-            key="step-inventory"
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -20 }}
-            className="space-y-6"
-          >
-            <Card className="border-border/50 bg-card/80 shadow-sm backdrop-blur-sm">
-              <CardHeader>
-                <CardTitle className="text-base">Inventory</CardTitle>
+          {/* Right Column - Inventory & Images */}
+          <div className="space-y-6">
+            {/* Inventory */}
+            <Card className="border-slate-200 shadow-lg">
+              <CardHeader className="bg-gradient-to-r from-purple-50 to-pink-50 border-b border-slate-200">
+                <CardTitle className="flex items-center gap-2 text-lg">
+                  <Box className="h-5 w-5 text-purple-600" />
+                  Inventory
+                </CardTitle>
               </CardHeader>
-              <CardContent className="space-y-4">
+              <CardContent className="space-y-4 pt-6">
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div className="space-y-2">
-                    <Label htmlFor="stock">Stock *</Label>
+                    <Label htmlFor="stock" className="text-sm font-semibold">Stock Quantity *</Label>
                     <Input
                       {...methods.register("stock", { valueAsNumber: true })}
                       type="number"
                       placeholder="0"
                       min={0}
+                      className="h-11"
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="minimum_order">Minimum Order *</Label>
+                    <Label htmlFor="minimum_order" className="text-sm font-semibold">Minimum Order *</Label>
                     <Input
                       {...methods.register("minimum_order", { valueAsNumber: true })}
                       type="number"
                       placeholder="1"
                       min={1}
+                      className="h-11"
                     />
-                  </div>
-                </div>
-
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div className="space-y-2">
-                    <Label htmlFor="warehouse">Warehouse</Label>
-                    <Input {...methods.register("warehouse")} placeholder="Enter warehouse location" />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="availability">Availability *</Label>
-                    <Select {...methods.register("availability")}>
-                      <option value="in_stock">In Stock</option>
-                      <option value="out_of_stock">Out of Stock</option>
-                      <option value="pre_order">Pre Order</option>
-                    </Select>
                   </div>
                 </div>
               </CardContent>
             </Card>
-          </motion.div>
-        )
 
-      case 3:
-        return (
-          <motion.div
-            key="step-images"
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -20 }}
-            className="space-y-6"
-          >
-            <Card className="border-border/50 bg-card/80 shadow-sm backdrop-blur-sm">
-              <CardHeader>
-                <CardTitle className="text-base">Product Images</CardTitle>
+            {/* Product Images */}
+            <Card className="border-slate-200 shadow-lg">
+              <CardHeader className="bg-gradient-to-r from-orange-50 to-amber-50 border-b border-slate-200">
+                <CardTitle className="flex items-center gap-2 text-lg">
+                  <Upload className="h-5 w-5 text-orange-600" />
+                  Product Images
+                </CardTitle>
               </CardHeader>
-              <CardContent>
+              <CardContent className="pt-6">
                 <ImageGalleryUpload
                   images={formValues.images}
                   onChange={(images) => methods.setValue("images", images)}
@@ -376,119 +289,67 @@ export function AddProductForm({
                 />
               </CardContent>
             </Card>
-          </motion.div>
-        )
 
-      case 4:
-        return (
-          <motion.div
-            key="step-review"
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -20 }}
-            className="space-y-6"
-          >
-            <Card className="border-border/50 bg-card/80 shadow-sm backdrop-blur-sm">
-              <CardHeader>
-                <CardTitle className="text-base">Review & Publish</CardTitle>
+            {/* Quick Summary */}
+            <Card className="border-slate-200 shadow-lg bg-gradient-to-br from-slate-50 to-slate-100">
+              <CardHeader className="border-b border-slate-200">
+                <CardTitle className="flex items-center gap-2 text-lg">
+                  <FileText className="h-5 w-5 text-slate-600" />
+                  Quick Summary
+                </CardTitle>
               </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="space-y-2">
-                  <h3 className="font-semibold">Product Summary</h3>
-                  <div className="rounded-xl border border-border/50 bg-muted/30 p-4 space-y-2 text-sm">
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Name:</span>
-                      <span className="font-medium">{formValues.title || "-"}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">SKU:</span>
-                      <span className="font-medium">{formValues.sku || "-"}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Price:</span>
-                      <span className="font-medium">₹{formValues.price || 0}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Stock:</span>
-                      <span className="font-medium">{formValues.stock || 0}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Images:</span>
-                      <span className="font-medium">{formValues.images.length} uploaded</span>
-                    </div>
+              <CardContent className="pt-6">
+                <div className="space-y-3 text-sm">
+                  <div className="flex justify-between py-2 border-b border-slate-200">
+                    <span className="text-slate-600">Product:</span>
+                    <span className="font-semibold text-slate-900">{formValues.title || "-"}</span>
                   </div>
-                </div>
-
-                <div className="space-y-2">
-                  <h3 className="font-semibold">Description Preview</h3>
-                  <p className="text-sm text-muted-foreground">{formValues.description || "-"}</p>
+                  <div className="flex justify-between py-2 border-b border-slate-200">
+                    <span className="text-slate-600">SKU:</span>
+                    <span className="font-semibold text-slate-900">{formValues.sku || "-"}</span>
+                  </div>
+                  <div className="flex justify-between py-2 border-b border-slate-200">
+                    <span className="text-slate-600">Price:</span>
+                    <span className="font-semibold text-green-600">₹{formValues.price || 0}</span>
+                  </div>
+                  <div className="flex justify-between py-2 border-b border-slate-200">
+                    <span className="text-slate-600">Stock:</span>
+                    <span className="font-semibold text-slate-900">{formValues.stock || 0}</span>
+                  </div>
+                  <div className="flex justify-between py-2">
+                    <span className="text-slate-600">Images:</span>
+                    <span className="font-semibold text-slate-900">{formValues.images.length} uploaded</span>
+                  </div>
                 </div>
               </CardContent>
             </Card>
-          </motion.div>
-        )
-
-      default:
-        return null
-    }
-  }
-
-  return (
-    <FormProvider {...methods}>
-      <form onSubmit={methods.handleSubmit(handleSubmit)} className="space-y-8">
-        <Stepper steps={STEPS} currentStep={currentStep} completedSteps={completedSteps} />
-
-        <div className="min-h-[400px]">
-          <AnimatePresence mode="wait">{renderStep()}</AnimatePresence>
+          </div>
         </div>
 
-        <div className="flex items-center justify-between border-t border-border/50 pt-6">
+        {/* Action Buttons */}
+        <div className="flex items-center justify-between pt-6 border-t border-slate-200">
           <div className="flex gap-3">
             <Button
               type="button"
               variant="outline"
               onClick={onCancel}
               disabled={isSubmitting}
+              className="h-11 px-6"
             >
               Cancel
             </Button>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={handleSaveDraft}
-              disabled={isSavingDraft || isSubmitting}
-            >
-              <Save className="mr-2 h-4 w-4" />
-              {isSavingDraft ? "Saving..." : "Save Draft"}
-            </Button>
           </div>
 
-          <div className="flex gap-3">
-            {currentStep > 0 && (
-              <Button
-                type="button"
-                variant="outline"
-                onClick={handlePrevious}
-                disabled={isSubmitting}
-              >
-                <ArrowLeft className="mr-2 h-4 w-4" />
-                Previous
-              </Button>
-            )}
-            {currentStep < STEPS.length - 1 ? (
-              <Button type="button" onClick={handleNext} disabled={isSubmitting}>
-                Next
-                <ArrowRight className="ml-2 h-4 w-4" />
-              </Button>
-            ) : (
-              <Button type="submit" disabled={isSubmitting}>
-                <Send className="mr-2 h-4 w-4" />
-                {isSubmitting
-                  ? mode === "edit" ? "Saving..." : "Publishing..."
-                  : mode === "edit" ? "Save Changes" : "Publish Product"}
-              </Button>
-            )}
-          </div>
+          <Button
+            type="submit"
+            disabled={isSubmitting}
+            className="h-11 px-8 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 shadow-lg"
+          >
+            <Send className="mr-2 h-4 w-4" />
+            {isSubmitting
+              ? mode === "edit" ? "Saving..." : "Publishing..."
+              : mode === "edit" ? "Save Changes" : "Publish Product"}
+          </Button>
         </div>
       </form>
     </FormProvider>

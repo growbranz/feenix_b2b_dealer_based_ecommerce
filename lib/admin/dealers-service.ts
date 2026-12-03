@@ -118,98 +118,133 @@ export async function getDealers(): Promise<AdminDealer[]> {
 export async function approveDealer(id: string): Promise<void> {
   const { user, profile } = await requireAdmin()
   const { data: dealer } = await supabaseAdmin.from("profiles").select("business_name, email").eq("id", id).single()
-  
+
+  console.log("Approving dealer:", id, dealer)
+
   const { error } = await supabaseAdmin
     .from("profiles")
-    .update({ 
+    .update({
       dealer_status: "VERIFIED",
       is_active: true,
       verified_at: new Date().toISOString(),
       rejection_reason: null,
     })
     .eq("id", id)
-  
-  if (error) throw new Error(error.message || "Failed to approve dealer")
-  
-  await logDealerActivity(
-    "Verified dealer",
-    user.id,
-    profile.name || user.email || "Unknown",
-    profile.role,
-    id,
-    dealer?.business_name || "Unknown"
-  )
-  
-  await notifyDealerVerified(id, dealer?.business_name || "Unknown")
-  
+
+  if (error) {
+    console.error("Error approving dealer:", error)
+    throw new Error(error.message || "Failed to approve dealer")
+  }
+
+  // Log activity (non-critical, don't fail if this errors)
+  try {
+    await logDealerActivity(
+      "Verified dealer",
+      user.id,
+      profile.name || user.email || "Unknown",
+      profile.role,
+      id,
+      dealer?.business_name || "Unknown"
+    )
+  } catch (activityError) {
+    console.error("Failed to log dealer activity:", activityError)
+  }
+
+  // Send notification (non-critical, don't fail if this errors)
+  try {
+    await notifyDealerVerified(id, dealer?.business_name || "Unknown")
+  } catch (notificationError) {
+    console.error("Failed to send dealer notification:", notificationError)
+  }
+
   revalidatePath("/admin/dealers")
 }
 
 export async function rejectDealer(id: string, reason?: string): Promise<void> {
   const { user, profile } = await requireAdmin()
   const { data: dealer } = await supabaseAdmin.from("profiles").select("business_name").eq("id", id).single()
-  
+
   const { error } = await supabaseAdmin
     .from("profiles")
-    .update({ 
+    .update({
       dealer_status: "REJECTED",
       is_active: false,
       rejection_reason: reason || null,
     })
     .eq("id", id)
-  
+
   if (error) throw new Error(error.message || "Failed to reject dealer")
-  
-  await logDealerActivity(
-    "Rejected dealer",
-    user.id,
-    profile.name || user.email || "Unknown",
-    profile.role,
-    id,
-    dealer?.business_name || "Unknown"
-  )
-  
-  await notifyDealerRejected(id, dealer?.business_name || "Unknown", reason)
-  
+
+  // Log activity (non-critical, don't fail if this errors)
+  try {
+    await logDealerActivity(
+      "Rejected dealer",
+      user.id,
+      profile.name || user.email || "Unknown",
+      profile.role,
+      id,
+      dealer?.business_name || "Unknown"
+    )
+  } catch (activityError) {
+    console.error("Failed to log dealer activity:", activityError)
+  }
+
+  // Send notification (non-critical, don't fail if this errors)
+  try {
+    await notifyDealerRejected(id, dealer?.business_name || "Unknown", reason)
+  } catch (notificationError) {
+    console.error("Failed to send dealer notification:", notificationError)
+  }
+
   revalidatePath("/admin/dealers")
 }
 
 export async function suspendDealer(id: string): Promise<void> {
   const { user, profile } = await requireAdmin()
   const { data: dealer } = await supabaseAdmin.from("profiles").select("business_name").eq("id", id).single()
-  
+
   const { error } = await supabaseAdmin
     .from("profiles")
-    .update({ 
+    .update({
       dealer_status: "SUSPENDED",
       is_active: false,
       suspended_at: new Date().toISOString(),
     })
     .eq("id", id)
-  
+
   if (error) throw new Error(error.message || "Failed to suspend dealer")
-  
-  await logDealerActivity(
-    "Suspended dealer",
-    user.id,
-    profile.name || user.email || "Unknown",
-    profile.role,
-    id,
-    dealer?.business_name || "Unknown"
-  )
-  
-  await notifyDealerSuspended(id, dealer?.business_name || "Unknown")
-  
+
+  // Log activity (non-critical, don't fail if this errors)
+  try {
+    await logDealerActivity(
+      "Suspended dealer",
+      user.id,
+      profile.name || user.email || "Unknown",
+      profile.role,
+      id,
+      dealer?.business_name || "Unknown"
+    )
+  } catch (activityError) {
+    console.error("Failed to log dealer activity:", activityError)
+  }
+
+  // Send notification (non-critical, don't fail if this errors)
+  try {
+    await notifyDealerSuspended(id, dealer?.business_name || "Unknown")
+  } catch (notificationError) {
+    console.error("Failed to send dealer notification:", notificationError)
+  }
+
   revalidatePath("/admin/dealers")
 }
 
 export async function activateDealer(id: string): Promise<void> {
   const { user, profile } = await requireAdmin()
   const { data: dealer } = await supabaseAdmin.from("profiles").select("business_name").eq("id", id).single()
-  
+
   const { error } = await supabaseAdmin
     .from("profiles")
-    .update({ 
+    .update({
       dealer_status: "VERIFIED",
       is_active: true,
       verified_at: new Date().toISOString(),
@@ -217,20 +252,30 @@ export async function activateDealer(id: string): Promise<void> {
       rejection_reason: null,
     })
     .eq("id", id)
-  
+
   if (error) throw new Error(error.message || "Failed to activate dealer")
-  
-  await logDealerActivity(
-    "Reactivated dealer",
-    user.id,
-    profile.name || user.email || "Unknown",
-    profile.role,
-    id,
-    dealer?.business_name || "Unknown"
-  )
-  
-  await notifyDealerReactivated(id, dealer?.business_name || "Unknown")
-  
+
+  // Log activity (non-critical, don't fail if this errors)
+  try {
+    await logDealerActivity(
+      "Reactivated dealer",
+      user.id,
+      profile.name || user.email || "Unknown",
+      profile.role,
+      id,
+      dealer?.business_name || "Unknown"
+    )
+  } catch (activityError) {
+    console.error("Failed to log dealer activity:", activityError)
+  }
+
+  // Send notification (non-critical, don't fail if this errors)
+  try {
+    await notifyDealerReactivated(id, dealer?.business_name || "Unknown")
+  } catch (notificationError) {
+    console.error("Failed to send dealer notification:", notificationError)
+  }
+
   revalidatePath("/admin/dealers")
 }
 

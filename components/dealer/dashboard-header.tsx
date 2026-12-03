@@ -30,20 +30,20 @@ export function DashboardHeader() {
             orders, and grow your business from one place.
           </p>
           <div className="flex gap-3 pt-2">
-            <Button
+            {/* <Button
               size="lg"
               className="bg-white text-blue-600 hover:bg-white/90 font-semibold"
             >
               Add Product
               <ArrowRight className="ml-2 h-4 w-4" />
-            </Button>
-            <Button
+            </Button> */}
+            {/* <Button
               size="lg"
               variant="outline"
               className="border-white/30 bg-white/10 text-white hover:bg-white/20 font-semibold"
             >
               View Reports
-            </Button>
+            </Button> */}
           </div>
         </div>
 

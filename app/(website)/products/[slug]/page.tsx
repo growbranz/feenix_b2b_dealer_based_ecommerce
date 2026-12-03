@@ -8,13 +8,13 @@ import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
 import { EmptyState } from "@/components/website/empty-state"
 import { ProductDetailsSkeleton } from "@/components/website/skeletons"
-import { EnquiryDialog } from "@/components/website/enquiry-dialog"
-import { MapPin, MessageSquare, Share2, Heart } from "lucide-react"
+import { MapPin, Share2, Heart } from "lucide-react"
 import Link from "next/link"
 import { getProductBySlug, getRelatedProducts } from "@/services/products"
 import { notFound } from "next/navigation"
 import { Suspense } from "react"
 import { Metadata } from "next"
+import { ProductActions } from "@/components/website/product-actions"
 
 interface ProductDetailsPageProps {
   params: Promise<{
@@ -66,6 +66,7 @@ async function ProductDetailsContent({ params }: ProductDetailsPageProps) {
   }
 
   const isOutOfStock = product.stock === 0
+  const isApproved = product.status === 'APPROVED' // Only show verified badge if approved
   const images = product.images?.map((img: any) => img.image_url) || []
   const primaryImage = product.primary_image || images[0]
 
@@ -99,6 +100,9 @@ async function ProductDetailsContent({ params }: ProductDetailsPageProps) {
             <div className="flex flex-wrap items-center gap-2 mb-3">
               {product.category && (
                 <Badge variant="outline" className="rounded-full px-3 py-1 text-xs font-medium border-slate-200 text-slate-600">{product.category.name}</Badge>
+              )}
+              {isApproved && (
+                <Badge variant="default" className="rounded-full px-3 py-1 text-xs font-medium bg-green-600">Verified</Badge>
               )}
               {product.condition && (
                 <ProductBadge variant={product.condition.toLowerCase() as any} className="rounded-full px-3 py-1 text-xs font-medium">
@@ -171,24 +175,7 @@ async function ProductDetailsContent({ params }: ProductDetailsPageProps) {
           <Separator />
 
           {/* Actions */}
-          <div className="flex gap-3">
-            {product.dealer && (
-              <EnquiryDialog
-                productId={product.id}
-                productTitle={product.title}
-                productDealerId={product.dealer.id}
-                minimumOrder={product.minimum_order}
-                stock={product.stock}
-                isOutOfStock={isOutOfStock}
-              />
-            )}
-            <Button size="lg" variant="outline" className="rounded-full border-slate-200 hover:border-blue-200 hover:bg-blue-50/50 transition-all">
-              <Heart className="h-4 w-4 text-slate-600" />
-            </Button>
-            <Button size="lg" variant="outline" className="rounded-full border-slate-200 hover:border-blue-200 hover:bg-blue-50/50 transition-all">
-              <Share2 className="h-4 w-4 text-slate-600" />
-            </Button>
-          </div>
+          <ProductActions product={product} isOutOfStock={isOutOfStock} isApproved={isApproved} />
         </div>
       </div>
 
@@ -206,6 +193,9 @@ async function ProductDetailsContent({ params }: ProductDetailsPageProps) {
                     <h3 className="font-semibold text-lg">{product.dealer.business_name || product.dealer.name}</h3>
                     {product.dealer.is_active && (
                       <Badge variant="secondary" className="text-xs">Active</Badge>
+                    )}
+                    {isApproved && (
+                      <Badge variant="default" className="text-xs bg-green-600">Verified Dealer</Badge>
                     )}
                   </div>
                   {product.dealer.city && (

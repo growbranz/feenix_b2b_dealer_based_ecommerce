@@ -22,7 +22,7 @@ function statusToAvailability(status: string): string {
 
 function availabilityToStatus(availability: string): string {
   if (availability === "out_of_stock") return "OUT_OF_STOCK"
-  return "ACTIVE"
+  return "APPROVED"
 }
 
 function productToFormDefaults(product: any): any {
@@ -76,9 +76,9 @@ export default function ProductDetailPage() {
       const [{ data: { user } }, productResult, categories, brands, models]: any[] = await Promise.all([
         supabase.auth.getUser(),
         supabase.from("products").select("*, images:product_images(image_url, display_order)").eq("id", productId).single(),
-        supabase.from("categories").select("id, name").eq("status", "ACTIVE"),
-        supabase.from("brands").select("id, name").eq("status", "ACTIVE"),
-        supabase.from("models").select("id, name").eq("status", "ACTIVE"),
+        supabase.from("categories").select("id, name").eq("status", "APPROVED"),
+        supabase.from("brands").select("id, name").eq("status", "APPROVED"),
+        supabase.from("models").select("id, name").eq("status", "APPROVED"),
       ])
 
       if (productResult.error || !productResult.data) {

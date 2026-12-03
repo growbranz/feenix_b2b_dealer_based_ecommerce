@@ -1,7 +1,7 @@
 import type { EmailTemplate } from "@/types/notifications"
 
 const RESEND_API_KEY = process.env.RESEND_API_KEY
-const RESEND_FROM = process.env.RESEND_FROM_EMAIL || "Feenix Repair <noreply@feenixrepair.com>"
+const RESEND_FROM = process.env.RESEND_FROM_EMAIL || "Feenix Repair <feenixrepair@gmail.com>"
 
 export interface SendEmailOptions {
   to: string | string[]

@@ -68,7 +68,7 @@ export function DealerDashboardPage({ stats, recentProducts, productStatusData, 
     <div className="mx-auto max-w-7xl space-y-8">
       <DashboardHeader />
 
-      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <section className="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
         {dashboardStats.map((stat, index) => (
           <DealerDashboardCard key={stat.title} {...stat} index={index} />
         ))}

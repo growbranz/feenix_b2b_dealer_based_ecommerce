@@ -138,9 +138,17 @@ export function EnquiryDashboard() {
       transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
       className="space-y-6"
     >
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">Enquiries</h1>
-        <p className="mt-1 text-sm text-slate-500">Review, assign, and manage customer enquiries.</p>
+      <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-900 via-blue-900 to-indigo-900 p-8 shadow-lg">
+        <div className="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-blue-500/20 blur-3xl" />
+        <div className="absolute -left-20 -bottom-20 h-64 w-64 rounded-full bg-indigo-500/20 blur-3xl" />
+        <div className="relative">
+          <h1 className="text-3xl font-bold text-white sm:text-4xl bg-gradient-to-r from-white via-blue-100 to-indigo-100 bg-clip-text text-transparent">
+            Enquiries
+          </h1>
+          <p className="mt-2 text-sm text-blue-200/80 max-w-2xl">
+            Review, assign, and manage customer enquiries. Track response times, monitor dealer performance, and ensure excellent customer service across the platform.
+          </p>
+        </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -162,27 +170,63 @@ export function EnquiryDashboard() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ delay: 0.1 }}
-          className="lg:col-span-2 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+          className="lg:col-span-2 rounded-2xl border border-slate-200 bg-gradient-to-br from-white to-slate-50 p-6 shadow-sm"
         >
-          <h3 className="text-lg font-semibold text-slate-900">Monthly Enquiries</h3>
-          <p className="text-sm text-slate-500">Enquiry volume over the last 6 months</p>
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h3 className="text-lg font-semibold text-slate-900">Monthly Enquiries</h3>
+              <p className="text-sm text-slate-500">Enquiry volume over the last 6 months</p>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 border border-blue-100">
+                <div className="h-2 w-2 rounded-full bg-blue-500" />
+                <span className="text-xs font-medium text-blue-700">Total: {monthlyData.reduce((sum, item) => sum + item.enquiries, 0)}</span>
+              </div>
+            </div>
+          </div>
           <div className="mt-4 h-64">
             {isLoading ? (
               <div className="flex h-full items-center justify-center text-sm text-slate-400">Loading...</div>
             ) : (
               <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={monthlyData}>
+                <AreaChart data={monthlyData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                   <defs>
                     <linearGradient id="colorEnq" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.3} />
-                      <stop offset="95%" stopColor="#3b82f6" stopOpacity={0} />
+                      <stop offset="0%" stopColor="#3b82f6" stopOpacity={0.4} />
+                      <stop offset="100%" stopColor="#3b82f6" stopOpacity={0} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
-                  <XAxis dataKey="month" tick={{ fontSize: 12 }} stroke="#94a3b8" />
-                  <YAxis tick={{ fontSize: 12 }} stroke="#94a3b8" />
-                  <Tooltip contentStyle={{ borderRadius: 12, border: "1px solid #e2e8f0" }} />
-                  <Area type="monotone" dataKey="enquiries" stroke="#3b82f6" fillOpacity={1} fill="url(#colorEnq)" strokeWidth={2} />
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" opacity={0.5} />
+                  <XAxis
+                    dataKey="month"
+                    axisLine={false}
+                    tickLine={false}
+                    tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 11, fontWeight: 500 }}
+                  />
+                  <YAxis
+                    axisLine={false}
+                    tickLine={false}
+                    tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 11 }}
+                  />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: "hsl(var(--card))",
+                      border: "1px solid hsl(var(--border))",
+                      borderRadius: "0.75rem",
+                      color: "hsl(var(--card-foreground))",
+                      boxShadow: "0 4px 12px rgba(0, 0, 0, 0.1)",
+                    }}
+                    cursor={{ fill: "rgba(59, 130, 246, 0.1)" }}
+                  />
+                  <Area
+                    type="monotone"
+                    dataKey="enquiries"
+                    stroke="#3b82f6"
+                    strokeWidth={2.5}
+                    fill="url(#colorEnq)"
+                    animationDuration={800}
+                    animationEasing="ease-out"
+                  />
                 </AreaChart>
               </ResponsiveContainer>
             )}
@@ -194,10 +238,14 @@ export function EnquiryDashboard() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ delay: 0.2 }}
-          className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+          className="rounded-2xl border border-slate-200 bg-gradient-to-br from-white to-slate-50 p-6 shadow-sm"
         >
-          <h3 className="text-lg font-semibold text-slate-900">Dealer Response Time</h3>
-          <p className="text-sm text-slate-500">Average hours to first response</p>
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h3 className="text-lg font-semibold text-slate-900">Dealer Response Time</h3>
+              <p className="text-sm text-slate-500">Average hours to first response</p>
+            </div>
+          </div>
           <div className="mt-4 h-64">
             {isLoading ? (
               <div className="flex h-full items-center justify-center text-sm text-slate-400">Loading...</div>
@@ -208,12 +256,42 @@ export function EnquiryDashboard() {
               </div>
             ) : (
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={responseTimeData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
-                  <XAxis dataKey="dealer" tick={{ fontSize: 12 }} stroke="#94a3b8" />
-                  <YAxis tick={{ fontSize: 12 }} stroke="#94a3b8" />
-                  <Tooltip contentStyle={{ borderRadius: 12, border: "1px solid #e2e8f0" }} />
-                  <Bar dataKey="hours" fill="#8b5cf6" radius={[6, 6, 0, 0]} />
+                <BarChart data={responseTimeData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                  <defs>
+                    <linearGradient id="responseGradient" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#8b5cf6" stopOpacity={0.9} />
+                      <stop offset="100%" stopColor="#8b5cf6" stopOpacity={0.3} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" opacity={0.5} />
+                  <XAxis
+                    dataKey="dealer"
+                    axisLine={false}
+                    tickLine={false}
+                    tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 11, fontWeight: 500 }}
+                  />
+                  <YAxis
+                    axisLine={false}
+                    tickLine={false}
+                    tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 11 }}
+                  />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: "hsl(var(--card))",
+                      border: "1px solid hsl(var(--border))",
+                      borderRadius: "0.75rem",
+                      color: "hsl(var(--card-foreground))",
+                      boxShadow: "0 4px 12px rgba(0, 0, 0, 0.1)",
+                    }}
+                    cursor={{ fill: "rgba(139, 92, 246, 0.1)" }}
+                  />
+                  <Bar
+                    dataKey="hours"
+                    fill="url(#responseGradient)"
+                    radius={[6, 6, 0, 0]}
+                    animationDuration={800}
+                    animationEasing="ease-out"
+                  />
                 </BarChart>
               </ResponsiveContainer>
             )}

@@ -14,7 +14,7 @@ import { FilterSelect } from "@/components/admin/shared/filter-select"
 import { SearchInput } from "@/components/admin/shared/search-input"
 import { createClient } from "@/lib/supabase/client"
 import { AdminBrand, BrandStatus, generateSlug } from "./data"
-import { Plus, ChevronLeft, ChevronRight, Pencil, Trash2, Upload, Star } from "lucide-react"
+import { Plus, ChevronLeft, ChevronRight, Pencil, Trash2, Upload, Star, LayoutGrid, List, Tag } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 const PAGE_SIZE = 5
@@ -27,7 +27,7 @@ const emptyBrand: AdminBrand = {
   description: "",
   country: "",
   website: "",
-  status: "ACTIVE",
+  status: "APPROVED",
   featured: false,
   logo_url: null,
   created_at: new Date().toISOString(),
@@ -41,6 +41,7 @@ export function BrandManagement() {
   const [search, setSearch] = React.useState("")
   const [statusFilter, setStatusFilter] = React.useState("all")
   const [page, setPage] = React.useState(1)
+  const [viewMode, setViewMode] = React.useState<"list" | "grid">("list")
 
   const [drawerOpen, setDrawerOpen] = React.useState(false)
   const [editing, setEditing] = React.useState<AdminBrand | null>(null)
@@ -82,7 +83,7 @@ export function BrandManagement() {
     const { data, error } = await supabase
       .from("categories")
       .select("id, name")
-      .eq("status", "ACTIVE")
+      .eq("status", "APPROVED")
       .order("name", { ascending: true })
     if (error) {
       console.error("Error loading categories:", error)
@@ -164,7 +165,7 @@ export function BrandManagement() {
   const toggleStatus = async (id: string) => {
     const brand = brands.find((b) => b.id === id)
     if (!brand) return
-    const newStatus = brand.status === "ACTIVE" ? "INACTIVE" : "ACTIVE"
+    const newStatus = brand.status === "APPROVED" ? "INAPPROVED" : "APPROVED"
     try {
       const supabase = createClient()
       const { error } = await (supabase.from("brands") as any).update({ status: newStatus }).eq("id", id)
@@ -208,18 +209,26 @@ export function BrandManagement() {
       transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
       className="space-y-6"
     >
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">Brands</h1>
-          <p className="mt-1 text-sm text-slate-500">Manage device brands and manufacturers.</p>
+      <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-900 via-blue-900 to-indigo-900 p-8 shadow-lg">
+        <div className="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-blue-500/20 blur-3xl" />
+        <div className="absolute -left-20 -bottom-20 h-64 w-64 rounded-full bg-indigo-500/20 blur-3xl" />
+        <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h1 className="text-3xl font-bold text-white sm:text-4xl bg-gradient-to-r from-white via-blue-100 to-indigo-100 bg-clip-text text-transparent">
+              Brands
+            </h1>
+            <p className="mt-2 text-sm text-blue-200/80 max-w-2xl">
+              Manage device brands and manufacturers. Add logos, set featured brands, and organize your product catalog by brand.
+            </p>
+          </div>
+          <Button onClick={openAdd} className="rounded-full px-6 bg-white text-blue-900 hover:bg-blue-50">
+            <Plus className="mr-2 h-4 w-4" />
+            Add Brand
+          </Button>
         </div>
-        <Button onClick={openAdd} className="rounded-full px-4">
-          <Plus className="mr-2 h-4 w-4" />
-          Add Brand
-        </Button>
       </div>
 
-      <div className="flex flex-col gap-3 md:flex-row md:items-center">
+      <div className="flex flex-col gap-3 md:flex-row md:items-center rounded-2xl border border-slate-200 bg-gradient-to-br from-white to-slate-50 p-5 shadow-sm">
         <SearchInput
           placeholder="Search brands..."
           value={search}
@@ -230,22 +239,103 @@ export function BrandManagement() {
           onChange={(e) => setStatusFilter(e.target.value)}
           options={[
             { value: "all", label: "All Status" },
-            { value: "ACTIVE", label: "Active" },
-            { value: "INACTIVE", label: "Inactive" },
+            { value: "APPROVED", label: "Active" },
+            { value: "INAPPROVED", label: "Inactive" },
           ]}
           className="md:w-48"
         />
       </div>
 
+      <div className="flex items-center justify-end">
+        <div className="flex items-center gap-1 p-1 rounded-lg bg-slate-100 border border-slate-200">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setViewMode("list")}
+            className={cn(
+              "h-8 w-8 p-0 rounded-md transition-all",
+              viewMode === "list" ? "bg-white shadow-sm text-slate-900" : "text-slate-500 hover:text-slate-700"
+            )}
+          >
+            <List className="h-4 w-4" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setViewMode("grid")}
+            className={cn(
+              "h-8 w-8 p-0 rounded-md transition-all",
+              viewMode === "grid" ? "bg-white shadow-sm text-slate-900" : "text-slate-500 hover:text-slate-700"
+            )}
+          >
+            <LayoutGrid className="h-4 w-4" />
+          </Button>
+        </div>
+      </div>
+
+      {viewMode === "grid" ? (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {paginated.map((brand) => (
+            <div
+              key={brand.id}
+              className="group relative overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-br from-white to-slate-50 p-5 shadow-sm transition-all hover:shadow-xl hover:-translate-y-1 hover:border-slate-300"
+            >
+              <div className="flex items-start justify-between mb-4">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-50 border border-amber-100">
+                  <Tag className="h-5 w-5 text-amber-600" />
+                </div>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className={cn("h-8 w-8 rounded-full", brand.featured ? "text-amber-500" : "text-slate-300")}
+                  onClick={() => toggleFeatured(brand.id)}
+                >
+                  <Star className={cn("h-4 w-4", brand.featured && "fill-current")} />
+                </Button>
+              </div>
+              <h3 className="text-base font-semibold text-slate-900 truncate group-hover:text-blue-600 transition-colors">
+                {brand.name}
+              </h3>
+              <p className="mt-1 text-xs text-slate-500">{brand.country || "—"}</p>
+              <div className="mt-3 flex items-center justify-between">
+                <Badge
+                  className={cn(
+                    "cursor-pointer",
+                    brand.status === "APPROVED"
+                      ? "bg-emerald-100 text-emerald-700 hover:bg-emerald-200"
+                      : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                  )}
+                  onClick={() => toggleStatus(brand.id)}
+                >
+                  {brand.status.toLowerCase()}
+                </Badge>
+                <div className="flex items-center gap-1">
+                  <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full" onClick={() => openEdit(brand)}>
+                    <Pencil className="h-4 w-4" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8 rounded-full text-rose-600 hover:text-rose-700"
+                    onClick={() => setDeleteId(brand.id)}
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : (
       <div className="w-full overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
         <table className="w-full min-w-[700px]">
           <thead>
-            <tr className="border-b border-slate-100 bg-slate-50/80">
-              <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Brand</th>
-              <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Country</th>
-              <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Status</th>
-              <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Featured</th>
-              <th className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-slate-500">Actions</th>
+            <tr className="border-b border-slate-200 bg-gradient-to-r from-slate-50 to-slate-100">
+              <th className="px-4 py-4 text-left text-xs font-semibold uppercase tracking-wider text-slate-600">Brand</th>
+              <th className="px-4 py-4 text-left text-xs font-semibold uppercase tracking-wider text-slate-600">Country</th>
+              <th className="px-4 py-4 text-left text-xs font-semibold uppercase tracking-wider text-slate-600">Status</th>
+              <th className="px-4 py-4 text-left text-xs font-semibold uppercase tracking-wider text-slate-600">Featured</th>
+              <th className="px-4 py-4 text-right text-xs font-semibold uppercase tracking-wider text-slate-600">Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -257,7 +347,7 @@ export function BrandManagement() {
                   <Badge
                     className={cn(
                       "cursor-pointer",
-                      brand.status === "ACTIVE"
+                      brand.status === "APPROVED"
                         ? "bg-emerald-100 text-emerald-700 hover:bg-emerald-200"
                         : "bg-slate-100 text-slate-700 hover:bg-slate-200"
                     )}
@@ -294,6 +384,7 @@ export function BrandManagement() {
           </tbody>
         </table>
       </div>
+      )}
 
       {filtered.length > 0 && (
         <div className="flex items-center justify-between">
@@ -375,8 +466,8 @@ export function BrandManagement() {
                 value={form.status}
                 onChange={(e) => updateForm("status", e.target.value as BrandStatus)}
                 options={[
-                  { value: "ACTIVE", label: "Active" },
-                  { value: "INACTIVE", label: "Inactive" },
+                  { value: "APPROVED", label: "Active" },
+                  { value: "INAPPROVED", label: "Inactive" },
                 ]}
               />
             </div>

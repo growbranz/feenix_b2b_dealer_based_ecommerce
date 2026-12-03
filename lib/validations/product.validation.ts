@@ -14,16 +14,12 @@ export const productBasicInfoSchema = z.object({
 export const productPricingSchema = z.object({
   price: z.number().min(1, "Price must be greater than 0"),
   bulk_price: z.number().optional(),
-  discount: z.number().min(0).max(100).optional(),
-  tax: z.number().min(0).max(100).optional(),
   warranty: z.string().optional(),
 })
 
 export const productInventorySchema = z.object({
   stock: z.number().min(0, "Stock cannot be negative"),
   minimum_order: z.number().min(1, "Minimum order must be at least 1"),
-  warehouse: z.string().optional(),
-  availability: z.enum(["in_stock", "out_of_stock", "pre_order"]),
 })
 
 export const productImagesSchema = z.object({

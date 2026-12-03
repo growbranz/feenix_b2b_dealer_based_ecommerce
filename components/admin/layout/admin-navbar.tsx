@@ -6,8 +6,9 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { AdminBreadcrumb } from "./admin-breadcrumb"
 import { AdminUserMenu } from "./admin-user-menu"
+import { NotificationDropdown } from "@/components/notifications/notification-dropdown"
 import type { Profile } from "@/types"
-import { Menu, Search, Bell } from "lucide-react"
+import { Menu, Search } from "lucide-react"
 
 interface AdminNavbarProps {
   profile: Profile | null
@@ -50,15 +51,7 @@ export function AdminNavbar({
           />
         </div>
 
-        <Button
-          variant="ghost"
-          size="icon"
-          className="relative rounded-full text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900"
-          aria-label="Notifications"
-        >
-          <Bell className="h-5 w-5" />
-          <span className="absolute right-1.5 top-1.5 flex h-2 w-2 rounded-full bg-red-500" />
-        </Button>
+        {profile?.id && <NotificationDropdown userId={profile.id} />}
 
         <AdminUserMenu profile={profile} />
       </div>

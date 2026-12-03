@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { motion, useReducedMotion } from "framer-motion"
+import { motion } from "framer-motion"
 import Link from "next/link"
 import { ChevronLeft, ChevronRight, ArrowRight } from "lucide-react"
 import { Swiper, SwiperSlide } from "swiper/react"
@@ -16,7 +16,6 @@ import "swiper/css/pagination"
 export function BannerCarousel() {
   const [banners, setBanners] = React.useState<Banner[]>([])
   const [loading, setLoading] = React.useState(true)
-  const reduced = useReducedMotion() ?? false
 
   React.useEffect(() => {
     async function loadBanners() {
@@ -46,8 +45,8 @@ export function BannerCarousel() {
     <section className="relative bg-slate-50">
       <Swiper
         modules={[Autoplay, Navigation, Pagination]}
-        autoplay={reduced ? false : { delay: 5000, disableOnInteraction: false, pauseOnMouseEnter: true }}
-        speed={reduced ? 0 : 800}
+        autoplay={{ delay: 5000, disableOnInteraction: false, pauseOnMouseEnter: true }}
+        speed={800}
         loop={banners.length > 1}
         grabCursor={true}
         navigation={{
@@ -63,7 +62,7 @@ export function BannerCarousel() {
       >
         {banners.map((banner) => (
           <SwiperSlide key={banner.id}>
-            <BannerSlide banner={banner} reduced={reduced} />
+            <BannerSlide banner={banner} />
           </SwiperSlide>
         ))}
       </Swiper>
@@ -88,7 +87,7 @@ export function BannerCarousel() {
   )
 }
 
-function BannerSlide({ banner, reduced }: { banner: Banner; reduced: boolean }) {
+function BannerSlide({ banner }: { banner: Banner }) {
   const hasContent = banner.title || banner.subtitle || banner.cta_label
   const link = banner.cta_link || banner.link || "#"
 
@@ -110,7 +109,7 @@ function BannerSlide({ banner, reduced }: { banner: Banner; reduced: boolean }) 
       {/* Content */}
       {hasContent && (
         <motion.div
-          initial={reduced ? false : { opacity: 0, x: -30 }}
+          initial={{ opacity: 0, x: -30 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.6, delay: 0.2 }}
           className="relative z-10 flex h-full items-center"
@@ -119,7 +118,7 @@ function BannerSlide({ banner, reduced }: { banner: Banner; reduced: boolean }) 
             <div className="max-w-2xl space-y-4 md:space-y-6">
               {banner.subtitle && (
                 <motion.p
-                  initial={reduced ? false : { opacity: 0, y: 20 }}
+                  initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.6, delay: 0.3 }}
                   className="text-sm md:text-base font-medium text-blue-200 uppercase tracking-wider"
@@ -129,7 +128,7 @@ function BannerSlide({ banner, reduced }: { banner: Banner; reduced: boolean }) 
               )}
               {banner.title && (
                 <motion.h1
-                  initial={reduced ? false : { opacity: 0, y: 20 }}
+                  initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.6, delay: 0.4 }}
                   className="text-3xl md:text-4xl lg:text-5xl font-bold text-white leading-tight"
@@ -139,7 +138,7 @@ function BannerSlide({ banner, reduced }: { banner: Banner; reduced: boolean }) 
               )}
               {banner.cta_label && (
                 <motion.div
-                  initial={reduced ? false : { opacity: 0, y: 20 }}
+                  initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.6, delay: 0.5 }}
                 >

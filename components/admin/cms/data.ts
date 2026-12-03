@@ -77,10 +77,10 @@ export const initialSiteContent: SiteContent = {
     { id: "2", question: "What is the minimum order?", answer: "Minimum order values are set per product." },
   ],
   contact: {
-    phone: "+91 1800 123 4567",
-    email: "support@feenix.com",
+    phone: "8608991445",
+    email: "feenixrepair@gmail.com",
     address: "123 Industrial Area, New Delhi",
-    whatsapp: "+91 98765 43210",
+    whatsapp: "918608991445",
   },
   footer: {
     copyright: "© 2026 Feenix Repair. All rights reserved.",

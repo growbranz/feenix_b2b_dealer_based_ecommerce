@@ -46,18 +46,23 @@ export function CategoriesClient({ categories }: CategoriesClientProps) {
   }
 
   return (
-    <section className="py-24 bg-slate-50">
+    <section className="py-16 lg:py-24 bg-white">
       <div className="max-w-7xl mx-auto px-6 lg:px-8">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="text-center mb-12"
+          className="mb-10"
         >
-          <h2 className="text-4xl font-bold font-poppins mb-4">Popular Categories</h2>
-          <p className="text-slate-600 max-w-2xl mx-auto">
-            Browse through our extensive collection of mobile spare parts
-          </p>
+          <div className="flex items-center gap-3 mb-4">
+            <div className="px-4 py-1.5 bg-gradient-to-r from-blue-600 to-blue-400 text-white text-xs font-bold uppercase tracking-wider rounded-full">
+              Categories
+            </div>
+          </div>
+          <div>
+            <h2 className="text-3xl md:text-4xl font-bold text-slate-900 mb-2">Browse Categories</h2>
+            <p className="text-slate-600 text-lg">Find the perfect spare parts for every mobile repair need</p>
+          </div>
         </motion.div>
 
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
@@ -75,30 +80,39 @@ export function CategoriesClient({ categories }: CategoriesClientProps) {
                 whileHover={{ y: -8 }}
               >
                 <Link href={`/categories/${category.slug}`}>
-                  <div className="bg-white rounded-2xl p-6 border-2 border-slate-200 hover:border-blue-600/50 transition-all duration-300 hover:shadow-xl hover:shadow-blue-600/10 group h-full">
-                    {Icon ? (
-                      <motion.div
-                        whileHover={{ scale: 1.1, rotate: 5 }}
-                        className={`w-14 h-14 rounded-xl bg-gradient-to-br ${color} flex items-center justify-center mb-4 shadow-lg group-hover:shadow-xl transition-shadow`}
-                      >
-                        <Icon className="h-7 w-7 text-white" />
-                      </motion.div>
-                    ) : category.image ? (
-                      <div className="w-14 h-14 rounded-xl bg-slate-100 mb-4 flex items-center justify-center overflow-hidden">
-                        <img src={category.image} alt={category.name} className="w-full h-full object-cover" />
+                  <div className="relative bg-gradient-to-b from-slate-50 to-white rounded-3xl p-6 border border-slate-100 hover:border-blue-300 transition-all duration-300 hover:shadow-2xl group h-full overflow-hidden">
+                    {/* Background Gradient Blob */}
+                    <div className={`absolute -top-10 -right-10 w-32 h-32 bg-gradient-to-br ${color} rounded-full blur-3xl opacity-10 group-hover:opacity-20 transition-opacity duration-300`} />
+                    
+                    <div className="relative">
+                      {Icon ? (
+                        <motion.div
+                          whileHover={{ scale: 1.1, rotate: 5 }}
+                          className={`w-16 h-16 rounded-2xl bg-gradient-to-br ${color} flex items-center justify-center mb-5 shadow-lg group-hover:shadow-xl transition-all duration-300`}
+                        >
+                          <Icon className="h-8 w-8 text-white" />
+                        </motion.div>
+                      ) : category.image ? (
+                        <div className="w-16 h-16 rounded-2xl bg-slate-100 mb-5 flex items-center justify-center overflow-hidden shadow-lg">
+                          <img src={category.image} alt={category.name} className="w-full h-full object-cover" />
+                        </div>
+                      ) : (
+                        <motion.div
+                          whileHover={{ scale: 1.1, rotate: 5 }}
+                          className={`w-16 h-16 rounded-2xl bg-gradient-to-br ${color} flex items-center justify-center mb-5 shadow-lg group-hover:shadow-xl transition-all duration-300`}
+                        >
+                          <Package className="h-8 w-8 text-white" />
+                        </motion.div>
+                      )}
+                      <h3 className="font-semibold text-slate-900 text-lg mb-2 group-hover:text-blue-600 transition-colors">
+                        {category.name}
+                      </h3>
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm text-slate-500">{category.product_count.toLocaleString()} Products</span>
+                        <div className="flex-1 h-px bg-slate-200" />
+                        <ArrowRight className="h-4 w-4 text-slate-400 group-hover:text-blue-600 group-hover:translate-x-1 transition-all duration-300" />
                       </div>
-                    ) : (
-                      <motion.div
-                        whileHover={{ scale: 1.1, rotate: 5 }}
-                        className={`w-14 h-14 rounded-xl bg-gradient-to-br ${color} flex items-center justify-center mb-4 shadow-lg group-hover:shadow-xl transition-shadow`}
-                      >
-                        <Package className="h-7 w-7 text-white" />
-                      </motion.div>
-                    )}
-                    <h3 className="font-semibold font-poppins text-lg mb-2 group-hover:text-blue-600 transition-colors">
-                      {category.name}
-                    </h3>
-                    <p className="text-sm text-slate-600">{category.product_count.toLocaleString()} Products</p>
+                    </div>
                   </div>
                 </Link>
               </motion.div>
@@ -114,7 +128,7 @@ export function CategoriesClient({ categories }: CategoriesClientProps) {
           className="text-center mt-12"
         >
           <Link href="/categories">
-            <button className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-xl transition-colors shadow-lg shadow-blue-600/25">
+            <button className="inline-flex items-center gap-2 px-8 py-3 bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-700 hover:to-blue-600 text-white font-medium rounded-full transition-all duration-300 shadow-lg shadow-blue-600/25 hover:shadow-blue-600/40">
               View All Categories
               <ArrowRight className="h-4 w-4" />
             </button>

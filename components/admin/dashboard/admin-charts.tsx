@@ -91,20 +91,29 @@ export function AdminCharts() {
   }
 
   return (
-    <section className="grid gap-6 xl:grid-cols-3">
+    <section className="grid gap-4 sm:gap-6 grid-cols-1 lg:grid-cols-2 xl:grid-cols-3">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, delay: 0.2, ease: [0.4, 0, 0.2, 1] }}
-        className="xl:col-span-2"
+        className="lg:col-span-2 xl:col-span-2"
       >
-        <Card className="h-[380px] rounded-2xl border-slate-200 shadow-sm">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-base font-semibold">
-              Monthly Dealer Registrations
-            </CardTitle>
+        <Card className="h-[320px] sm:h-[360px] lg:h-[380px] rounded-2xl border-slate-200 shadow-sm bg-gradient-to-br from-white to-slate-50">
+          <CardHeader className="pb-2 sm:pb-3">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <div>
+                <CardTitle className="text-sm sm:text-base font-semibold">Monthly Dealer Registrations</CardTitle>
+                <p className="text-[10px] sm:text-xs text-slate-500 mt-0.5 sm:mt-1">New dealer signups over time</p>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5 px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg bg-emerald-50 border border-emerald-100">
+                  <div className="h-2 w-2 rounded-full bg-emerald-500" />
+                  <span className="text-[10px] sm:text-xs font-medium text-emerald-700">Total: {monthlyRegistrations.reduce((sum, item) => sum + (item.registrations || 0), 0)}</span>
+                </div>
+              </div>
+            </div>
           </CardHeader>
-          <CardContent className="h-[calc(100%-4rem)]">
+          <CardContent className="h-[calc(100%-4rem)] sm:h-[calc(100%-5rem)]">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart
                 data={monthlyRegistrations}
@@ -112,30 +121,41 @@ export function AdminCharts() {
               >
                 <defs>
                   <linearGradient id="registrationsGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor={ADMIN_CHART_COLORS.primary} stopOpacity={0.3} />
-                    <stop offset="95%" stopColor={ADMIN_CHART_COLORS.primary} stopOpacity={0} />
+                    <stop offset="0%" stopColor="#10b981" stopOpacity={0.4} />
+                    <stop offset="100%" stopColor="#10b981" stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" opacity={0.5} />
                 <XAxis
                   dataKey="month"
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 12 }}
+                  tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 10, fontWeight: 500 }}
                 />
                 <YAxis
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 12 }}
+                  tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 10 }}
                 />
-                <Tooltip contentStyle={tooltipStyle} />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: "hsl(var(--card))",
+                    border: "1px solid hsl(var(--border))",
+                    borderRadius: "0.75rem",
+                    color: "hsl(var(--card-foreground))",
+                    boxShadow: "0 4px 12px rgba(0, 0, 0, 0.1)",
+                  }}
+                  cursor={{ fill: "rgba(16, 185, 129, 0.1)" }}
+                />
                 <Area
                   type="monotone"
                   dataKey="registrations"
-                  stroke={ADMIN_CHART_COLORS.primary}
-                  strokeWidth={2}
+                  stroke="#10b981"
+                  strokeWidth={2.5}
                   fill="url(#registrationsGradient)"
                   name="Registrations"
+                  animationDuration={800}
+                  animationEasing="ease-out"
                 />
               </AreaChart>
             </ResponsiveContainer>
@@ -148,34 +168,68 @@ export function AdminCharts() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, delay: 0.3, ease: [0.4, 0, 0.2, 1] }}
       >
-        <Card className="h-[380px] rounded-2xl border-slate-200 shadow-sm">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-base font-semibold">Product Approval</CardTitle>
+        <Card className="h-[320px] sm:h-[360px] lg:h-[380px] rounded-2xl border-slate-200 shadow-sm bg-gradient-to-br from-white to-slate-50">
+          <CardHeader className="pb-2 sm:pb-3">
+            <div className="flex items-center justify-between">
+              <div>
+                <CardTitle className="text-sm sm:text-base font-semibold">Product Approval</CardTitle>
+                <p className="text-[10px] sm:text-xs text-slate-500 mt-0.5 sm:mt-1">Distribution by status</p>
+              </div>
+            </div>
           </CardHeader>
-          <CardContent className="h-[calc(100%-4rem)]">
+          <CardContent className="h-[calc(100%-4rem)] sm:h-[calc(100%-5rem)]">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
+                <defs>
+                  <linearGradient id="activeGradient" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#3b82f6" stopOpacity={1} />
+                    <stop offset="100%" stopColor="#2563eb" stopOpacity={1} />
+                  </linearGradient>
+                  <linearGradient id="inactiveGradient" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#f59e0b" stopOpacity={1} />
+                    <stop offset="100%" stopColor="#d97706" stopOpacity={1} />
+                  </linearGradient>
+                  <linearGradient id="rejectedGradient" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#ef4444" stopOpacity={1} />
+                    <stop offset="100%" stopColor="#dc2626" stopOpacity={1} />
+                  </linearGradient>
+                </defs>
                 <Pie
                   data={productApproval}
                   cx="50%"
-                  cy="45%"
-                  innerRadius={60}
-                  outerRadius={90}
-                  paddingAngle={4}
+                  cy="42%"
+                  innerRadius={45}
+                  outerRadius={70}
+                  paddingAngle={6}
                   dataKey="value"
+                  strokeWidth={0}
                 >
-                  {productApproval.map((entry, index) => (
-                    <Cell key={`cell-${entry.name}`} fill={colors[index % colors.length]} />
-                  ))}
+                  {productApproval.map((entry, index) => {
+                    const gradientId = index === 0 ? "activeGradient" : index === 1 ? "inactiveGradient" : "rejectedGradient"
+                    return <Cell key={`cell-${entry.name}`} fill={`url(#${gradientId})`} />
+                  })}
                 </Pie>
-                <Tooltip contentStyle={tooltipStyle} />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: "hsl(var(--card))",
+                    border: "1px solid hsl(var(--border))",
+                    borderRadius: "0.75rem",
+                    color: "hsl(var(--card-foreground))",
+                    boxShadow: "0 4px 12px rgba(0, 0, 0, 0.1)",
+                  }}
+                />
                 <Legend
                   verticalAlign="bottom"
-                  height={36}
+                  height={40}
                   iconType="circle"
-                  formatter={(value) => (
-                    <span className="text-sm text-muted-foreground">{value}</span>
-                  )}
+                  formatter={(value, entry) => {
+                    const color = entry.color
+                    return (
+                      <span className="text-xs sm:text-sm font-medium" style={{ color }}>
+                        {value} ({entry.payload?.value || 0})
+                      </span>
+                    )
+                  }}
                 />
               </PieChart>
             </ResponsiveContainer>
@@ -187,33 +241,61 @@ export function AdminCharts() {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, delay: 0.4, ease: [0.4, 0, 0.2, 1] }}
-        className="xl:col-span-3"
+        className="lg:col-span-2 xl:col-span-3"
       >
-        <Card className="h-[360px] rounded-2xl border-slate-200 shadow-sm">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-base font-semibold">Orders Overview</CardTitle>
+        <Card className="h-[300px] sm:h-[340px] lg:h-[360px] rounded-2xl border-slate-200 shadow-sm bg-gradient-to-br from-white to-slate-50">
+          <CardHeader className="pb-2 sm:pb-3">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <div>
+                <CardTitle className="text-sm sm:text-base font-semibold">Orders Overview</CardTitle>
+                <p className="text-[10px] sm:text-xs text-slate-500 mt-0.5 sm:mt-1">Monthly order trends</p>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5 px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg bg-blue-50 border border-blue-100">
+                  <div className="h-2 w-2 rounded-full bg-blue-500" />
+                  <span className="text-[10px] sm:text-xs font-medium text-blue-700">Total: {ordersOverview.reduce((sum, item) => sum + (item.orders || 0), 0)}</span>
+                </div>
+              </div>
+            </div>
           </CardHeader>
-          <CardContent className="h-[calc(100%-4rem)]">
+          <CardContent className="h-[calc(100%-4rem)] sm:h-[calc(100%-5rem)]">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={ordersOverview} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
+                <defs>
+                  <linearGradient id="ordersGradient" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#3b82f6" stopOpacity={0.9} />
+                    <stop offset="100%" stopColor="#3b82f6" stopOpacity={0.3} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" opacity={0.5} />
                 <XAxis
                   dataKey="month"
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 12 }}
+                  tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 10, fontWeight: 500 }}
                 />
                 <YAxis
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 12 }}
+                  tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 10 }}
                 />
-                <Tooltip contentStyle={tooltipStyle} />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: "hsl(var(--card))",
+                    border: "1px solid hsl(var(--border))",
+                    borderRadius: "0.75rem",
+                    color: "hsl(var(--card-foreground))",
+                    boxShadow: "0 4px 12px rgba(0, 0, 0, 0.1)",
+                  }}
+                  cursor={{ fill: "rgba(59, 130, 246, 0.1)" }}
+                />
                 <Bar
                   dataKey="orders"
-                  fill={ADMIN_CHART_COLORS.primary}
-                  radius={[8, 8, 0, 0]}
+                  fill="url(#ordersGradient)"
+                  radius={[6, 6, 0, 0]}
                   name="Orders"
+                  animationDuration={800}
+                  animationEasing="ease-out"
                 />
               </BarChart>
             </ResponsiveContainer>

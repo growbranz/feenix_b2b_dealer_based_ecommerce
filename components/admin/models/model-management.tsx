@@ -13,7 +13,7 @@ import { FilterSelect } from "@/components/admin/shared/filter-select"
 import { SearchInput } from "@/components/admin/shared/search-input"
 import { createClient } from "@/lib/supabase/client"
 import { AdminModel, ModelStatus, generateSlug } from "./data"
-import { Plus, ChevronLeft, ChevronRight, Pencil, Trash2 } from "lucide-react"
+import { Plus, ChevronLeft, ChevronRight, Pencil, Trash2, LayoutGrid, List, Box } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 const PAGE_SIZE = 5
@@ -26,7 +26,7 @@ const emptyModel: AdminModel = {
   category_id: "",
   description: "",
   compatible_products: "",
-  status: "ACTIVE",
+  status: "APPROVED",
   created_at: new Date().toISOString(),
 }
 
@@ -41,6 +41,7 @@ export function ModelManagement() {
   const [categoryFilter, setCategoryFilter] = React.useState("all")
   const [statusFilter, setStatusFilter] = React.useState("all")
   const [page, setPage] = React.useState(1)
+  const [viewMode, setViewMode] = React.useState<"list" | "grid">("list")
 
   const [drawerOpen, setDrawerOpen] = React.useState(false)
   const [editing, setEditing] = React.useState<AdminModel | null>(null)
@@ -79,7 +80,7 @@ export function ModelManagement() {
     const { data, error } = await supabase
       .from("brands")
       .select("id, name, category_id")
-      .eq("status", "ACTIVE")
+      .eq("status", "APPROVED")
       .order("name", { ascending: true })
     if (error) {
       console.error("Error loading brands:", error)
@@ -93,7 +94,7 @@ export function ModelManagement() {
     const { data, error } = await supabase
       .from("categories")
       .select("id, name")
-      .eq("status", "ACTIVE")
+      .eq("status", "APPROVED")
       .order("name", { ascending: true })
     if (error) {
       console.error("Error loading categories:", error)
@@ -182,7 +183,7 @@ export function ModelManagement() {
   const toggleStatus = async (id: string) => {
     const model = models.find((m) => m.id === id)
     if (!model) return
-    const newStatus = model.status === "ACTIVE" ? "INACTIVE" : "ACTIVE"
+    const newStatus = model.status === "APPROVED" ? "INAPPROVED" : "APPROVED"
     try {
       const supabase = createClient()
       const { error } = await (supabase.from("models") as any).update({ status: newStatus }).eq("id", id)
@@ -222,38 +223,124 @@ export function ModelManagement() {
       transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
       className="space-y-6"
     >
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">Models</h1>
-          <p className="mt-1 text-sm text-slate-500">Manage device models and compatibility.</p>
+      <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-900 via-blue-900 to-indigo-900 p-8 shadow-lg">
+        <div className="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-blue-500/20 blur-3xl" />
+        <div className="absolute -left-20 -bottom-20 h-64 w-64 rounded-full bg-indigo-500/20 blur-3xl" />
+        <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h1 className="text-3xl font-bold text-white sm:text-4xl bg-gradient-to-r from-white via-blue-100 to-indigo-100 bg-clip-text text-transparent">
+              Models
+            </h1>
+            <p className="mt-2 text-sm text-blue-200/80 max-w-2xl">
+              Manage device models and compatibility. Define device models and associate them with brands and categories for accurate product listings.
+            </p>
+          </div>
+          <Button onClick={openAdd} className="rounded-full px-6 bg-white text-blue-900 hover:bg-blue-50">
+            <Plus className="mr-2 h-4 w-4" />
+            Add Model
+          </Button>
         </div>
-        <Button onClick={openAdd} className="rounded-full px-4">
-          <Plus className="mr-2 h-4 w-4" />
-          Add Model
-        </Button>
       </div>
 
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:flex-wrap">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:flex-wrap rounded-2xl border border-slate-200 bg-gradient-to-br from-white to-slate-50 p-5 shadow-sm">
         <SearchInput placeholder="Search models..." value={search} onChange={(e) => setSearch(e.target.value)} />
         <FilterSelect value={brandFilter} onChange={(e) => setBrandFilter(e.target.value)} options={brandOptions} className="lg:w-48" />
         <FilterSelect value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)} options={categoryOptions} className="lg:w-48" />
         <FilterSelect
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          options={[{ value: "all", label: "All Status" }, { value: "ACTIVE", label: "Active" }, { value: "INACTIVE", label: "Inactive" }]}
+          options={[{ value: "all", label: "All Status" }, { value: "APPROVED", label: "Active" }, { value: "INAPPROVED", label: "Inactive" }]}
           className="lg:w-48"
         />
       </div>
 
+      <div className="flex items-center justify-end">
+        <div className="flex items-center gap-1 p-1 rounded-lg bg-slate-100 border border-slate-200">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setViewMode("list")}
+            className={cn(
+              "h-8 w-8 p-0 rounded-md transition-all",
+              viewMode === "list" ? "bg-white shadow-sm text-slate-900" : "text-slate-500 hover:text-slate-700"
+            )}
+          >
+            <List className="h-4 w-4" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setViewMode("grid")}
+            className={cn(
+              "h-8 w-8 p-0 rounded-md transition-all",
+              viewMode === "grid" ? "bg-white shadow-sm text-slate-900" : "text-slate-500 hover:text-slate-700"
+            )}
+          >
+            <LayoutGrid className="h-4 w-4" />
+          </Button>
+        </div>
+      </div>
+
+      {viewMode === "grid" ? (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {paginated.map((model) => {
+            const brand = brands.find((b) => b.id === model.brand_id)
+            const category = categories.find((c) => c.id === brand?.category_id)
+            return (
+              <div
+                key={model.id}
+                className="group relative overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-br from-white to-slate-50 p-5 shadow-sm transition-all hover:shadow-xl hover:-translate-y-1 hover:border-slate-300"
+              >
+                <div className="flex items-start justify-between mb-4">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-50 border border-indigo-100">
+                    <Box className="h-5 w-5 text-indigo-600" />
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full" onClick={() => openEdit(model)}>
+                      <Pencil className="h-4 w-4" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8 rounded-full text-rose-600 hover:text-rose-700"
+                      onClick={() => setDeleteId(model.id)}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </div>
+                <h3 className="text-base font-semibold text-slate-900 truncate group-hover:text-blue-600 transition-colors">
+                  {model.name}
+                </h3>
+                <p className="mt-1 text-xs text-slate-500">{brand?.name || "—"}</p>
+                <div className="mt-3 flex items-center justify-between">
+                  <Badge
+                    className={cn(
+                      "cursor-pointer",
+                      model.status === "APPROVED"
+                        ? "bg-emerald-100 text-emerald-700 hover:bg-emerald-200"
+                        : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                    )}
+                    onClick={() => toggleStatus(model.id)}
+                  >
+                    {model.status.toLowerCase()}
+                  </Badge>
+                  <span className="text-xs text-slate-400">{category?.name || "—"}</span>
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      ) : (
       <div className="w-full overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
         <table className="w-full min-w-[700px]">
           <thead>
-            <tr className="border-b border-slate-100 bg-slate-50/80">
-              <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Model</th>
-              <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Brand</th>
-              <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Category</th>
-              <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Status</th>
-              <th className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-slate-500">Actions</th>
+            <tr className="border-b border-slate-200 bg-gradient-to-r from-slate-50 to-slate-100">
+              <th className="px-4 py-4 text-left text-xs font-semibold uppercase tracking-wider text-slate-600">Model</th>
+              <th className="px-4 py-4 text-left text-xs font-semibold uppercase tracking-wider text-slate-600">Brand</th>
+              <th className="px-4 py-4 text-left text-xs font-semibold uppercase tracking-wider text-slate-600">Category</th>
+              <th className="px-4 py-4 text-left text-xs font-semibold uppercase tracking-wider text-slate-600">Status</th>
+              <th className="px-4 py-4 text-right text-xs font-semibold uppercase tracking-wider text-slate-600">Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -269,7 +356,7 @@ export function ModelManagement() {
                     <Badge
                       className={cn(
                         "cursor-pointer",
-                        model.status === "ACTIVE"
+                        model.status === "APPROVED"
                           ? "bg-emerald-100 text-emerald-700 hover:bg-emerald-200"
                           : "bg-slate-100 text-slate-700 hover:bg-slate-200"
                       )}
@@ -297,6 +384,7 @@ export function ModelManagement() {
           </tbody>
         </table>
       </div>
+      )}
 
       {filtered.length > 0 && (
         <div className="flex items-center justify-between">
@@ -373,7 +461,7 @@ export function ModelManagement() {
               id="status"
               value={form.status}
               onChange={(e) => updateForm("status", e.target.value as ModelStatus)}
-              options={[{ value: "ACTIVE", label: "Active" }, { value: "INACTIVE", label: "Inactive" }]}
+              options={[{ value: "APPROVED", label: "Active" }, { value: "INAPPROVED", label: "Inactive" }]}
             />
           </div>
           <div className="space-y-2">

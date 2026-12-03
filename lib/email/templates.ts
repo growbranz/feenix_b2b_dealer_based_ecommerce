@@ -1,286 +1,324 @@
-const colors = {
-  primary: "#f97316",
-  secondary: "#1e293b",
-  bg: "#f8fafc",
-  surface: "#ffffff",
-  text: "#334155",
-  muted: "#64748b",
-  border: "#e2e8f0",
+export const emailTemplates = {
+  dealerRegistration: (businessName: string, email: string) => `
+    <!DOCTYPE html>
+    <html>
+      <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Welcome to Feenix Repair</title>
+        <style>
+          body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px; }
+          .header { background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%); padding: 30px; text-align: center; border-radius: 10px 10px 0 0; }
+          .header h1 { color: white; margin: 0; font-size: 28px; }
+          .content { background: #f9fafb; padding: 30px; border-radius: 0 0 10px 10px; }
+          .status-box { background: #fffbeb; border-left: 4px solid #f59e0b; padding: 15px; margin: 20px 0; border-radius: 4px; }
+          .status-box h3 { color: #92400e; margin: 0 0 10px 0; }
+          .button { display: inline-block; background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%); color: white; padding: 12px 30px; text-decoration: none; border-radius: 25px; margin: 20px 0; }
+          .footer { text-align: center; margin-top: 30px; padding-top: 20px; border-top: 1px solid #e5e7eb; color: #6b7280; font-size: 14px; }
+        </style>
+      </head>
+      <body>
+        <div class="header">
+          <h1>🔧 Feenix Repair</h1>
+        </div>
+        <div class="content">
+          <h2>Welcome to Feenix Repair!</h2>
+          <p>Dear ${businessName},</p>
+          <p>Thank you for registering your dealer account with Feenix Repair. We're excited to have you join our B2B marketplace for genuine mobile spare parts.</p>
+          
+          <div class="status-box">
+            <h3>⏳ Account Status: Pending Approval</h3>
+            <p>Your account is currently under review by our admin team. This process typically takes 1-2 business days.</p>
+            <p>You will receive a notification email once your account is approved and ready to use.</p>
+          </div>
+
+          <p><strong>What happens next?</strong></p>
+          <ul>
+            <li>Our team will review your business details</li>
+            <li>You'll receive an approval notification email</li>
+            <li>Once approved, you can start listing products and receiving orders</li>
+          </ul>
+
+          <a href="${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/auth/login" class="button">Login to Check Status</a>
+
+          <p>If you have any questions, feel free to contact our support team.</p>
+
+          <div class="footer">
+            <p>© 2024 Feenix Repair. All rights reserved.</p>
+            <p>This email was sent to ${email}</p>
+          </div>
+        </div>
+      </body>
+    </html>
+  `,
+
+  dealerApproved: (businessName: string, email: string) => `
+    <!DOCTYPE html>
+    <html>
+      <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Your Account is Approved!</title>
+        <style>
+          body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px; }
+          .header { background: linear-gradient(135deg, #059669 0%, #10b981 100%); padding: 30px; text-align: center; border-radius: 10px 10px 0 0; }
+          .header h1 { color: white; margin: 0; font-size: 28px; }
+          .content { background: #f9fafb; padding: 30px; border-radius: 0 0 10px 10px; }
+          .status-box { background: #ecfdf5; border-left: 4px solid #10b981; padding: 15px; margin: 20px 0; border-radius: 4px; }
+          .status-box h3 { color: #065f46; margin: 0 0 10px 0; }
+          .button { display: inline-block; background: linear-gradient(135deg, #059669 0%, #10b981 100%); color: white; padding: 12px 30px; text-decoration: none; border-radius: 25px; margin: 20px 0; }
+          .footer { text-align: center; margin-top: 30px; padding-top: 20px; border-top: 1px solid #e5e7eb; color: #6b7280; font-size: 14px; }
+        </style>
+      </head>
+      <body>
+        <div class="header">
+          <h1>🎉 Account Approved!</h1>
+        </div>
+        <div class="content">
+          <h2>Great News, ${businessName}!</h2>
+          <p>Your dealer account has been approved and is now active.</p>
+          
+          <div class="status-box">
+            <h3>✅ Account Status: Active</h3>
+            <p>You can now access all dealer features and start trading on Feenix Repair.</p>
+          </div>
+
+          <p><strong>What you can do now:</strong></p>
+          <ul>
+            <li>List your products in the marketplace</li>
+            <li>Receive and manage orders from buyers</li>
+            <li>Track your inventory and sales</li>
+            <li>Access dealer dashboard and analytics</li>
+          </ul>
+
+          <a href="${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/auth/login" class="button">Login to Your Dashboard</a>
+
+          <p>If you need any assistance, our support team is here to help.</p>
+
+          <div class="footer">
+            <p>© 2024 Feenix Repair. All rights reserved.</p>
+            <p>This email was sent to ${email}</p>
+          </div>
+        </div>
+      </body>
+    </html>
+  `,
+
+  dealerRejected: (businessName: string, reason?: string) => `
+    <!DOCTYPE html>
+    <html>
+      <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Account Registration Update</title>
+        <style>
+          body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px; }
+          .header { background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%); padding: 30px; text-align: center; border-radius: 10px 10px 0 0; }
+          .header h1 { color: white; margin: 0; font-size: 28px; }
+          .content { background: #f9fafb; padding: 30px; border-radius: 0 0 10px 10px; }
+          .status-box { background: #fef2f2; border-left: 4px solid #ef4444; padding: 15px; margin: 20px 0; border-radius: 4px; }
+          .status-box h3 { color: #991b1b; margin: 0 0 10px 0; }
+          .footer { text-align: center; margin-top: 30px; padding-top: 20px; border-top: 1px solid #e5e7eb; color: #6b7280; font-size: 14px; }
+        </style>
+      </head>
+      <body>
+        <div class="header">
+          <h1>⚠️ Registration Update</h1>
+        </div>
+        <div class="content">
+          <h2>Regarding Your Registration</h2>
+          <p>Dear ${businessName},</p>
+          
+          <div class="status-box">
+            <h3>❌ Account Status: Rejected</h3>
+            <p>We regret to inform you that your dealer account registration could not be approved at this time.</p>
+          </div>
+
+          ${reason ? `
+          <p><strong>Reason:</strong></p>
+          <p>${reason}</p>
+          ` : ''}
+
+          <p>If you believe this is an error or would like to provide additional information, please contact our support team.</p>
+
+          <div class="footer">
+            <p>© 2024 Feenix Repair. All rights reserved.</p>
+          </div>
+        </div>
+      </body>
+    </html>
+  `,
+
+  passwordReset: (resetUrl: string) => `
+    <!DOCTYPE html>
+    <html>
+      <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Reset Your Password</title>
+        <style>
+          body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px; }
+          .header { background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%); padding: 30px; text-align: center; border-radius: 10px 10px 0 0; }
+          .header h1 { color: white; margin: 0; font-size: 28px; }
+          .content { background: #f9fafb; padding: 30px; border-radius: 0 0 10px 10px; }
+          .info-box { background: #eff6ff; border-left: 4px solid #3b82f6; padding: 15px; margin: 20px 0; border-radius: 4px; }
+          .button { display: inline-block; background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%); color: white; padding: 12px 30px; text-decoration: none; border-radius: 25px; margin: 20px 0; }
+          .footer { text-align: center; margin-top: 30px; padding-top: 20px; border-top: 1px solid #e5e7eb; color: #6b7280; font-size: 14px; }
+        </style>
+      </head>
+      <body>
+        <div class="header">
+          <h1>🔐 Password Reset</h1>
+        </div>
+        <div class="content">
+          <h2>Reset Your Password</h2>
+          <p>We received a request to reset your password for your Feenix Repair account.</p>
+
+          <div class="info-box">
+            <p><strong>This link will expire in 1 hour.</strong></p>
+            <p>If you didn't request this change, you can safely ignore this email.</p>
+          </div>
+
+          <a href="${resetUrl}" class="button">Reset Password</a>
+
+          <p>Or copy and paste this link into your browser:</p>
+          <p style="word-break: break-all; color: #3b82f6; font-size: 12px;">${resetUrl}</p>
+
+          <div class="footer">
+            <p>© 2024 Feenix Repair. All rights reserved.</p>
+            <p>If you have any issues, contact our support team.</p>
+          </div>
+        </div>
+      </body>
+    </html>
+  `,
+
+  otpVerification: (otp: string, email: string) => `
+    <!DOCTYPE html>
+    <html>
+      <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Verify Your Email</title>
+        <style>
+          body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px; }
+          .header { background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%); padding: 30px; text-align: center; border-radius: 10px 10px 0 0; }
+          .header h1 { color: white; margin: 0; font-size: 28px; }
+          .content { background: #f9fafb; padding: 30px; border-radius: 0 0 10px 10px; }
+          .otp-box { background: #eff6ff; border: 2px solid #3b82f6; padding: 20px; margin: 20px 0; border-radius: 8px; text-align: center; }
+          .otp-code { font-size: 36px; font-weight: bold; color: #1e40af; letter-spacing: 8px; margin: 10px 0; }
+          .info-box { background: #fffbeb; border-left: 4px solid #f59e0b; padding: 15px; margin: 20px 0; border-radius: 4px; }
+          .footer { text-align: center; margin-top: 30px; padding-top: 20px; border-top: 1px solid #e5e7eb; color: #6b7280; font-size: 14px; }
+        </style>
+      </head>
+      <body>
+        <div class="header">
+          <h1>🔧 Verify Your Email</h1>
+        </div>
+        <div class="content">
+          <h2>Email Verification</h2>
+          <p>Thank you for registering with Feenix Repair. Please use the following OTP code to verify your email address.</p>
+
+          <div class="otp-box">
+            <p style="margin: 0 0 10px 0; color: #6b7280;">Your verification code is:</p>
+            <div class="otp-code">${otp}</div>
+          </div>
+
+          <div class="info-box">
+            <p><strong>This code will expire in 10 minutes.</strong></p>
+            <p>If you didn't request this verification, you can safely ignore this email.</p>
+          </div>
+
+          <p>Enter this code on the verification page to complete your registration.</p>
+
+          <div class="footer">
+            <p>© 2024 Feenix Repair. All rights reserved.</p>
+            <p>This email was sent to ${email}</p>
+          </div>
+        </div>
+      </body>
+    </html>
+  `,
+
+  otpPasswordReset: (otp: string, email: string) => `
+    <!DOCTYPE html>
+    <html>
+      <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Reset Your Password</title>
+        <style>
+          body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px; }
+          .header { background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%); padding: 30px; text-align: center; border-radius: 10px 10px 0 0; }
+          .header h1 { color: white; margin: 0; font-size: 28px; }
+          .content { background: #f9fafb; padding: 30px; border-radius: 0 0 10px 10px; }
+          .otp-box { background: #eff6ff; border: 2px solid #3b82f6; padding: 20px; margin: 20px 0; border-radius: 8px; text-align: center; }
+          .otp-code { font-size: 36px; font-weight: bold; color: #1e40af; letter-spacing: 8px; margin: 10px 0; }
+          .info-box { background: #fffbeb; border-left: 4px solid #f59e0b; padding: 15px; margin: 20px 0; border-radius: 4px; }
+          .footer { text-align: center; margin-top: 30px; padding-top: 20px; border-top: 1px solid #e5e7eb; color: #6b7280; font-size: 14px; }
+        </style>
+      </head>
+      <body>
+        <div class="header">
+          <h1>🔐 Password Reset</h1>
+        </div>
+        <div class="content">
+          <h2>Reset Your Password</h2>
+          <p>We received a request to reset your password for your Feenix Repair account. Please use the following OTP code to proceed.</p>
+
+          <div class="otp-box">
+            <p style="margin: 0 0 10px 0; color: #6b7280;">Your password reset code is:</p>
+            <div class="otp-code">${otp}</div>
+          </div>
+
+          <div class="info-box">
+            <p><strong>This code will expire in 10 minutes.</strong></p>
+            <p>If you didn't request this change, you can safely ignore this email.</p>
+          </div>
+
+          <p>Enter this code on the password reset page to set your new password.</p>
+
+          <div class="footer">
+            <p>© 2024 Feenix Repair. All rights reserved.</p>
+            <p>This email was sent to ${email}</p>
+          </div>
+        </div>
+      </body>
+    </html>
+  `,
 }
 
-export interface EmailTemplateData {
-  subject: string
-  html: string
-  preheader?: string
-}
+import type { EmailTemplateKey, EmailSettings } from "@/types/email"
 
-function baseTemplate(title: string, bodyHtml: string, settings?: any): string {
-  const brandName = settings?.sender_name || "Feenix Repair"
-  const logo = settings?.company_logo
-  const primary = settings?.primary_color || colors.primary
-  const footer = settings?.footer_content || `© ${new Date().getFullYear()} Feenix Repair. All rights reserved.`
+export function compileTemplate(template: EmailTemplateKey, data: Record<string, any>, settings?: EmailSettings): { subject: string; html: string } {
+  const templateMap: Record<EmailTemplateKey, (data: any) => string> = {
+    'otp-verification': (d) => emailTemplates.otpVerification(d.otp, d.email),
+    'otp-password-reset': (d) => emailTemplates.otpPasswordReset(d.otp, d.email),
+    'dealer-approved': (d) => emailTemplates.dealerApproved(d.businessName || d.name, d.email),
+    'dealer-rejected': (d) => emailTemplates.dealerRejected(d.businessName || d.name, d.reason),
+    'password-reset': (d) => emailTemplates.passwordReset(d.link),
+  }
 
-  return `<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>${escapeHtml(title)}</title>
-  <style>
-    body { margin: 0; padding: 0; background-color: ${colors.bg}; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: ${colors.text}; }
-    .wrapper { max-width: 640px; margin: 0 auto; padding: 24px; }
-    .card { background: ${colors.surface}; border-radius: 12px; overflow: hidden; border: 1px solid ${colors.border}; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
-    .header { background: ${colors.secondary}; padding: 24px; text-align: center; }
-    .header a { color: #fff; font-size: 20px; font-weight: 700; text-decoration: none; }
-    .content { padding: 32px; }
-    .footer { padding: 24px; text-align: center; font-size: 12px; color: ${colors.muted}; }
-    .btn { display: inline-block; background: ${primary}; color: #fff; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: 600; }
-    table { width: 100%; border-collapse: collapse; margin-top: 16px; }
-    th, td { padding: 10px; border-bottom: 1px solid ${colors.border}; text-align: left; font-size: 14px; }
-    th { font-weight: 600; color: ${colors.secondary}; }
-  </style>
-</head>
-<body>
-  <div class="wrapper">
-    <div class="card">
-      <div class="header">
-        ${logo ? `<img src="${logo}" alt="${escapeHtml(brandName)}" height="32" />` : `<a href="#">${escapeHtml(brandName)}</a>`}
-      </div>
-      <div class="content">
-        ${bodyHtml}
-      </div>
-      <div class="footer">
-        ${footer}
-      </div>
-    </div>
-  </div>
-</body>
-</html>`
-}
+  const templateFn = templateMap[template]
+  if (!templateFn) {
+    return {
+      subject: 'Notification',
+      html: `<p>${data.message || 'No content'}</p>`,
+    }
+  }
 
-export function escapeHtml(text: string): string {
-  if (!text) return ""
-  return String(text)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#039;")
-}
+  const html = templateFn(data)
 
-export function section(title: string, body: string): string {
-  return `<h2 style="color:${colors.secondary};font-size:18px;margin-bottom:8px;">${escapeHtml(title)}</h2><p style="line-height:1.6;">${body}</p>`
-}
+  const subjectMap: Record<EmailTemplateKey, string> = {
+    'otp-verification': 'Verify Your Email',
+    'otp-password-reset': 'Reset Your Password',
+    'dealer-approved': 'Your Account is Approved',
+    'dealer-rejected': 'Account Registration Update',
+    'password-reset': 'Reset Your Password',
+  }
 
-export function button(label: string, href: string): string {
-  return `<a class="btn" href="${href}" style="margin-top:16px;display:inline-block;">${escapeHtml(label)}</a>`
-}
-
-function orderItemsTable(items: any[]): string {
-  if (!items?.length) return ""
-  const rows = items
-    .map(
-      (i: any) =>
-        `<tr><td>${escapeHtml(i.name || i.product?.title || i.title || "Product")}</td><td>${i.quantity || 1}</td><td>₹${i.price || i.unit_price || 0}</td><td>₹${(i.quantity || 1) * (i.price || i.unit_price || 0)}</td></tr>`
-    )
-    .join("")
-  return `<table><thead><tr><th>Product</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead><tbody>${rows}</tbody></table>`
-}
-
-function summaryRow(label: string, value: string): string {
-  return `<tr><td style="color:${colors.muted};">${escapeHtml(label)}</td><td style="text-align:right;font-weight:600;">${value}</td></tr>`
-}
-
-export function compileTemplate(key: string, data: Record<string, any>, settings?: any): EmailTemplateData {
-  const brand = settings?.sender_name || "Feenix Repair"
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"
-
-  switch (key) {
-    case "welcome":
-      return {
-        subject: `Welcome to ${brand}`,
-        html: baseTemplate(
-          "Welcome",
-          section(`Hi ${data.name || "there"},`, `Welcome to ${escapeHtml(brand)}. We're excited to have you on board.`)
-            + `<p style="line-height:1.6;">Get started by exploring your dashboard.</p>`
-            + button("Go to Dashboard", `${baseUrl}/dealer`),
-          settings
-        ),
-      }
-    case "email-verification":
-      return {
-        subject: "Verify your email",
-        html: baseTemplate(
-          "Verify Email",
-          section("Verify your email address", `Click the button below to verify your email address. This link expires in 24 hours.`)
-            + button("Verify Email", data.link || "#"),
-          settings
-        ),
-      }
-    case "password-reset":
-      return {
-        subject: "Reset your password",
-        html: baseTemplate(
-          "Password Reset",
-          section("Reset your password", `You requested a password reset. Click the button below to set a new password. This link expires in 1 hour.`)
-            + button("Reset Password", data.link || "#"),
-          settings
-        ),
-      }
-    case "dealer-approved":
-      return {
-        subject: "Your dealer application is approved",
-        html: baseTemplate(
-          "Dealer Approved",
-          section(`Hi ${data.name || ""},`, `Congratulations! Your dealer application has been approved. You can now list products and manage orders.`)
-            + button("Open Dealer Panel", `${baseUrl}/dealer`),
-          settings
-        ),
-      }
-    case "dealer-rejected":
-      return {
-        subject: "Update on your dealer application",
-        html: baseTemplate(
-          "Dealer Application",
-          section(`Hi ${data.name || ""},`, `We regret to inform you that your dealer application could not be approved at this time. Reason: ${escapeHtml(data.reason || "does not meet current criteria")}.`),
-          settings
-        ),
-      }
-    case "customer-registration":
-      return {
-        subject: `Welcome to ${brand}`,
-        html: baseTemplate(
-          "Welcome",
-          section(`Hi ${data.name || "there"},`, `Your account has been created successfully. Start browsing spare parts and place your first order.`)
-            + button("Browse Products", `${baseUrl}/products`),
-          settings
-        ),
-      }
-    case "order-created":
-      return {
-        subject: `Order received - ${data.orderNumber || data.order_number || ""}`,
-        html: baseTemplate(
-          "Order Created",
-          section(`Hi ${data.name || ""},`, `We have received your order ${escapeHtml(data.orderNumber || data.order_number || "")}. You will be notified once it is confirmed.`)
-            + `<table>${summaryRow("Order", data.orderNumber || data.order_number || "")}${summaryRow("Total", `₹${data.total || 0}`)}${summaryRow("Status", data.status || "PENDING")}</table>`
-            + button("View Order", data.link || `${baseUrl}/dealer/orders`),
-          settings
-        ),
-      }
-    case "order-confirmed":
-      return {
-        subject: `Order confirmed - ${data.orderNumber || data.order_number || ""}`,
-        html: baseTemplate(
-          "Order Confirmed",
-          section(`Hi ${data.name || ""},`, `Your order ${escapeHtml(data.orderNumber || data.order_number || "")} has been confirmed and is being processed.`)
-            + `<table>${summaryRow("Order", data.orderNumber || data.order_number || "")}${summaryRow("Total", `₹${data.total || 0}`)}</table>`
-            + button("View Order", data.link || `${baseUrl}/dealer/orders`),
-          settings
-        ),
-      }
-    case "order-shipped":
-      return {
-        subject: `Order shipped - ${data.orderNumber || data.order_number || ""}`,
-        html: baseTemplate(
-          "Order Shipped",
-          section(`Hi ${data.name || ""},`, `Great news! Your order ${escapeHtml(data.orderNumber || data.order_number || "")} has been shipped.`)
-            + (data.tracking ? `<p>Tracking: ${escapeHtml(data.tracking)}</p>` : "")
-            + button("Track Order", data.link || `${baseUrl}/dealer/orders`),
-          settings
-        ),
-      }
-    case "order-delivered":
-      return {
-        subject: `Order delivered - ${data.orderNumber || data.order_number || ""}`,
-        html: baseTemplate(
-          "Order Delivered",
-          section(`Hi ${data.name || ""},`, `Your order ${escapeHtml(data.orderNumber || data.order_number || "")} has been delivered. We hope you are satisfied with your purchase.`)
-            + button("View Order", data.link || `${baseUrl}/dealer/orders`),
-          settings
-        ),
-      }
-    case "invoice-generated":
-      return {
-        subject: `Invoice for order ${data.orderNumber || data.order_number || ""}`,
-        html: baseTemplate(
-          "Invoice Generated",
-          section(`Hi ${data.name || ""},`, `Your invoice for order ${escapeHtml(data.orderNumber || data.order_number || "")} is ready.`)
-            + `<table>${summaryRow("Invoice", data.invoiceNumber || "")}${summaryRow("Amount", `₹${data.total || 0}`)}</table>`
-            + button("Download Invoice", data.link || `${baseUrl}/admin/payments`),
-          settings
-        ),
-      }
-    case "payment-success":
-      return {
-        subject: "Payment successful",
-        html: baseTemplate(
-          "Payment Successful",
-          section(`Hi ${data.name || ""},`, `We received your payment of ₹${data.amount || 0} for order ${escapeHtml(data.orderNumber || data.order_number || "")}.`)
-            + `<table>${summaryRow("Transaction ID", data.transactionId || "")}${summaryRow("Amount", `₹${data.amount || 0}`)}</table>`
-            + button("View Receipt", data.link || `${baseUrl}/dealer/payments`),
-          settings
-        ),
-      }
-    case "payment-failed":
-      return {
-        subject: "Payment failed",
-        html: baseTemplate(
-          "Payment Failed",
-          section(`Hi ${data.name || ""},`, `Your payment of ₹${data.amount || 0} for order ${escapeHtml(data.orderNumber || data.order_number || "")} could not be processed. Reason: ${escapeHtml(data.reason || "transaction declined")}.`)
-            + button("Retry Payment", data.link || `${baseUrl}/dealer/orders`),
-          settings
-        ),
-      }
-    case "refund-completed":
-      return {
-        subject: "Refund completed",
-        html: baseTemplate(
-          "Refund Completed",
-          section(`Hi ${data.name || ""},`, `A refund of ₹${data.amount || 0} has been processed for order ${escapeHtml(data.orderNumber || data.order_number || "")}. It may take 5-10 business days to reflect.`)
-            + `<table>${summaryRow("Refund Amount", `₹${data.amount || 0}`)}${summaryRow("Order", data.orderNumber || data.order_number || "")}</table>`,
-          settings
-        ),
-      }
-    case "enquiry-assigned":
-      return {
-        subject: "Enquiry assigned",
-        html: baseTemplate(
-          "Enquiry Assigned",
-          section(`Hi ${data.name || ""},`, `You have been assigned a new enquiry: ${escapeHtml(data.title || data.subject || "")}.`)
-            + button("View Enquiry", data.link || `${baseUrl}/dealer/enquiries`),
-          settings
-        ),
-      }
-    case "quotation-sent":
-      return {
-        subject: "Quotation sent",
-        html: baseTemplate(
-          "Quotation Sent",
-          section(`Hi ${data.name || ""},`, `Your quotation has been sent for enquiry ${escapeHtml(data.title || "")}.`)
-            + button("View Quotation", data.link || "#"),
-          settings
-        ),
-      }
-    case "inventory-low":
-      return {
-        subject: "Low stock alert",
-        html: baseTemplate(
-          "Low Stock Alert",
-          section("Inventory Alert", `The product <strong>${escapeHtml(data.product || data.productName || "")}</strong> is running low. Current stock: ${data.availableStock || data.available_stock || 0}.`)
-            + button("Manage Inventory", data.link || `${baseUrl}/admin/inventory`),
-          settings
-        ),
-      }
-    case "notification":
-    default:
-      return {
-        subject: data.subject || "Notification",
-        html: baseTemplate(
-          data.subject || "Notification",
-          `<p style="line-height:1.6;">${escapeHtml(data.message || "")}</p>`
-            + (data.link ? button("View", data.link) : ""),
-          settings
-        ),
-      }
+  return {
+    subject: data.subject || subjectMap[template] || 'Notification',
+    html,
   }
 }

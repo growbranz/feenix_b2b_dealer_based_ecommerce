@@ -53,28 +53,28 @@ export const adminQuickActions: AdminQuickAction[] = [
     description: "Review pending registrations",
     href: "/admin/dealers",
     icon: UserCheck,
-    color: "bg-blue-500/10 text-blue-600",
+    color: "bg-blue-50 border-blue-200 text-blue-600",
   },
   {
     title: "Moderate Products",
     description: "Approve or reject listings",
     href: "/admin/products",
     icon: PackageCheck,
-    color: "bg-emerald-500/10 text-emerald-600",
+    color: "bg-emerald-50 border-emerald-200 text-emerald-600",
   },
   {
     title: "View Orders",
     description: "Check latest order activity",
     href: "/admin/orders",
     icon: ShoppingCart,
-    color: "bg-amber-500/10 text-amber-600",
+    color: "bg-amber-50 border-amber-200 text-amber-600",
   },
   {
     title: "Platform Settings",
     description: "Configure global settings",
     href: "/admin/settings",
     icon: Settings,
-    color: "bg-violet-500/10 text-violet-600",
+    color: "bg-violet-50 border-violet-200 text-violet-600",
   },
 ]
 

@@ -39,7 +39,7 @@ export function DealerShell({ profile, children }: DealerShellProps) {
         <div className="flex flex-1 flex-col overflow-hidden">
           <DealerNavbar onMenuClick={() => setMobileOpen(true)} />
           <main className="flex-1 min-w-0 overflow-y-auto">
-            <div className="mx-auto max-w-7xl px-8 py-8">
+            <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-7 md:px-8 md:py-8">
               {children}
             </div>
           </main>

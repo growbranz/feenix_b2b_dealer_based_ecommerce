@@ -55,7 +55,7 @@ export function UserMenu() {
           <div className="flex flex-col space-y-1">
             <p className="text-sm font-medium leading-none">{displayName}</p>
             <p className="text-xs leading-none text-slate-500">
-              {dealer?.email || "dealer@feenix.com"}
+              {dealer?.email || "feenixrepair@gmail.com"}
             </p>
           </div>
         </DropdownMenuLabel>

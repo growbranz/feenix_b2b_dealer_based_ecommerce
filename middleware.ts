@@ -38,12 +38,12 @@ export async function middleware(req: NextRequest) {
   // Define protected routes
   const protectedRoutes = ['/admin', '/dealer']
   const authRoutes = ['/auth/login', '/auth/register', '/auth/forgot-password', '/auth/reset-password']
-  const publicRoutes = ['/']
+  const publicRoutes = ['/', '/categories', '/products', '/about', '/contact']
 
   // Check if current path is protected or auth route
   const isProtectedRoute = protectedRoutes.some(route => pathname.startsWith(route))
   const isAuthRoute = authRoutes.some(route => pathname.startsWith(route))
-  const isPublicRoute = publicRoutes.includes(pathname)
+  const isPublicRoute = publicRoutes.some(route => pathname.startsWith(route))
 
   // Skip auth check for public routes to avoid Supabase connectivity issues
   if (isPublicRoute) {
@@ -67,12 +67,12 @@ export async function middleware(req: NextRequest) {
 
   // Redirect authenticated users from auth routes to appropriate dashboard
   if (isAuthRoute && session) {
-    // Fetch user profile to determine role
+    // Fetch user profile to determine role and dealer status
     let profile = null
     try {
       const { data: profileData } = await supabase
         .from('profiles')
-        .select('role')
+        .select('role, dealer_status')
         .eq('id', session.user.id)
         .maybeSingle()
       profile = profileData
@@ -81,12 +81,18 @@ export async function middleware(req: NextRequest) {
     }
 
     if (profile) {
-      const profileData = profile as { role: string }
-      // Redirect based on user role
+      const profileData = profile as { role: string; dealer_status?: string }
+      // Redirect based on user role and dealer status
       if (profileData.role === 'ADMIN' && pathname.startsWith('/auth')) {
         return NextResponse.redirect(new URL('/admin', req.url))
       } else if (profileData.role === 'DEALER' && pathname.startsWith('/auth')) {
-        return NextResponse.redirect(new URL('/dealer', req.url))
+        // Check dealer status before allowing access
+        if (profileData.dealer_status === 'VERIFIED') {
+          return NextResponse.redirect(new URL('/dealer', req.url))
+        } else {
+          // Redirect to approval status page for PENDING/REJECTED/SUSPENDED dealers
+          return NextResponse.redirect(new URL('/auth/approval-status', req.url))
+        }
       }
     }
   }
@@ -97,25 +103,42 @@ export async function middleware(req: NextRequest) {
     try {
       const { data: profileData } = await supabase
         .from('profiles')
-        .select('role')
+        .select('role, dealer_status')
         .eq('id', session.user.id)
         .maybeSingle()
       profile = profileData
+      console.log('Middleware - Profile data:', JSON.stringify(profile))
     } catch (error) {
       console.error('Middleware role check error:', error instanceof Error ? error.message : error)
     }
 
     if (profile) {
-      const profileData = profile as { role: string }
+      const profileData = profile as { role: string; dealer_status?: string }
+      console.log('Middleware - Role:', profileData.role, 'Dealer Status:', profileData.dealer_status, 'Pathname:', pathname)
+
       // Admin routes - only ADMIN role allowed
       if (pathname.startsWith('/admin') && profileData.role !== 'ADMIN') {
+        console.log('Middleware - Redirecting to unauthorized (not admin)')
         return NextResponse.redirect(new URL('/unauthorized', req.url))
       }
 
-      // Dealer routes - only DEALER role allowed
-      if (pathname.startsWith('/dealer') && profileData.role !== 'DEALER') {
-        return NextResponse.redirect(new URL('/unauthorized', req.url))
+      // Dealer routes - only VERIFIED DEALER role allowed
+      if (pathname.startsWith('/dealer')) {
+        console.log('Middleware - Checking dealer route access...')
+        if (profileData.role !== 'DEALER') {
+          console.log('Middleware - Not a dealer, redirecting to unauthorized')
+          return NextResponse.redirect(new URL('/unauthorized', req.url))
+        }
+        // Check dealer status - only VERIFIED dealers can access dealer dashboard
+        // If dealer_status is null or not VERIFIED, redirect to approval status
+        if (!profileData.dealer_status || profileData.dealer_status !== 'VERIFIED') {
+          console.log('Middleware - Dealer not verified (status:', profileData.dealer_status, '), redirecting to approval status')
+          return NextResponse.redirect(new URL('/auth/approval-status', req.url))
+        }
+        console.log('Middleware - Dealer verified, allowing access')
       }
+    } else {
+      console.log('Middleware - No profile found for user:', session.user.id)
     }
   }
 

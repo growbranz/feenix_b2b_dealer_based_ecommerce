@@ -114,8 +114,8 @@ export function DealerSidebar({
         </Button>
       </div>
 
-      <nav className="flex-1 min-h-0 overflow-y-auto p-3 pt-5 scrollbar-hide" aria-label="Dealer sidebar">
-        <ul className="space-y-1">
+      <nav className="flex-1 min-h-0 overflow-y-auto p-2 sm:p-3 pt-4 sm:pt-5 scrollbar-hide" aria-label="Dealer sidebar">
+        <ul className="space-y-0.5 sm:space-y-1">
           {navItems.map((item) => {
             const Icon = item.icon
             const active = isActive(item.href)
@@ -123,7 +123,7 @@ export function DealerSidebar({
               <>
                 <span
                   className={cn(
-                    "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-colors",
+                    "flex h-9 w-9 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-lg transition-colors",
                     active
                       ? "bg-blue-600 text-white"
                       : "text-slate-400 group-hover:bg-slate-800 group-hover:text-white"
@@ -133,7 +133,7 @@ export function DealerSidebar({
                 </span>
                 <span
                   className={cn(
-                    "ml-3 whitespace-nowrap text-slate-200 group-hover:text-white transition-all duration-200",
+                    "ml-3 whitespace-nowrap text-slate-200 group-hover:text-white transition-all duration-200 text-sm",
                     collapsed ? "w-0 overflow-hidden opacity-0" : "flex-1 opacity-100"
                   )}
                 >
@@ -158,7 +158,7 @@ export function DealerSidebar({
                       active
                         ? "bg-blue-600 text-white shadow-lg shadow-blue-600/20"
                         : "text-slate-400 hover:bg-slate-800 hover:text-white",
-                      collapsed ? "justify-center px-2 py-2.5" : "gap-3 px-3 py-2.5"
+                      collapsed ? "justify-center px-2 py-2.5" : "gap-3 px-2 sm:px-3 py-2.5"
                     )}
                     aria-current={active ? "page" : undefined}
                     title={collapsed ? item.title : undefined}
@@ -170,7 +170,7 @@ export function DealerSidebar({
                     disabled
                     className={cn(
                       "flex w-full cursor-not-allowed items-center rounded-xl text-sm font-medium text-slate-600 opacity-50",
-                      collapsed ? "justify-center px-2 py-2.5" : "gap-3 px-3 py-2.5"
+                      collapsed ? "justify-center px-2 py-2.5" : "gap-3 px-2 sm:px-3 py-2.5"
                     )}
                     title={collapsed ? item.title : undefined}
                   >

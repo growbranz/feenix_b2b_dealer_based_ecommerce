@@ -3,10 +3,10 @@ import type { Banner } from "@/types"
 
 const db = supabaseAdmin as any
 
-export type BannerStatus = "ACTIVE" | "INACTIVE" | "SCHEDULED" | "EXPIRED"
+export type BannerStatus = "APPROVED" | "INAPPROVED" | "SCHEDULED" | "EXPIRED"
 
 export function getBannerStatus(banner: Banner): BannerStatus {
-  if (banner.status !== "ACTIVE") return "INACTIVE"
+  if (banner.status !== "APPROVED") return "INAPPROVED"
   
   const now = new Date()
   const today = now.toISOString().split("T")[0]
@@ -14,7 +14,7 @@ export function getBannerStatus(banner: Banner): BannerStatus {
   if (banner.start_date && banner.start_date > today) return "SCHEDULED"
   if (banner.end_date && banner.end_date < today) return "EXPIRED"
   
-  return "ACTIVE"
+  return "APPROVED"
 }
 
 export async function getBanners() {
@@ -31,7 +31,7 @@ export async function getActiveBanners() {
   const { data, error } = await db
     .from("banners")
     .select("*")
-    .eq("status", "ACTIVE")
+    .eq("status", "APPROVED")
     .order("display_order", { ascending: true })
   
   if (error) throw error
@@ -105,7 +105,7 @@ export async function reorderBanners(bannerIds: string[]) {
 
 export async function toggleBannerStatus(id: string) {
   const banner = await getBannerById(id)
-  const newStatus = banner.status === "ACTIVE" ? "INACTIVE" : "ACTIVE"
+  const newStatus = banner.status === "APPROVED" ? "INAPPROVED" : "APPROVED"
   
   return updateBanner(id, { status: newStatus })
 }

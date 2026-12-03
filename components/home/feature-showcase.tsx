@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { motion, useInView, useReducedMotion } from "framer-motion"
+import { motion, useInView } from "framer-motion"
 import Link from "next/link"
 import {
   PackageCheck,
@@ -33,15 +33,14 @@ interface FeatureCardProps {
   className?: string
   variant?: "light" | "dark"
   delay?: number
-  reduced: boolean
 }
 
-function FeatureCard({ children, className, variant = "light", delay = 0, reduced }: FeatureCardProps) {
+function FeatureCard({ children, className, variant = "light", delay = 0 }: FeatureCardProps) {
   const glowRef = React.useRef<HTMLDivElement>(null)
 
   const handleMouseMove = React.useCallback(
     (event: React.MouseEvent<HTMLDivElement>) => {
-      if (reduced || !glowRef.current) return
+      if (!glowRef.current) return
       const rect = event.currentTarget.getBoundingClientRect()
       const x = event.clientX - rect.left
       const y = event.clientY - rect.top
@@ -49,7 +48,7 @@ function FeatureCard({ children, className, variant = "light", delay = 0, reduce
       glowRef.current.style.top = `${y}px`
       glowRef.current.style.opacity = "1"
     },
-    [reduced]
+    []
   )
 
   const handleMouseLeave = React.useCallback(() => {
@@ -58,15 +57,15 @@ function FeatureCard({ children, className, variant = "light", delay = 0, reduce
 
   return (
     <motion.div
-      initial={reduced ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
+      initial={{ opacity: 0, y: 30 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-60px" }}
       transition={{
-        duration: reduced ? 0 : 0.7,
-        delay: reduced ? 0 : delay,
+        duration: 0.7,
+        delay: delay,
         ease: [0.22, 1, 0.36, 1],
       }}
-      whileHover={reduced ? undefined : { y: -6, transition: { duration: 0.25, ease: "easeOut" } }}
+      whileHover={{ y: -6, transition: { duration: 0.25, ease: "easeOut" } }}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       className={cn(
@@ -77,13 +76,11 @@ function FeatureCard({ children, className, variant = "light", delay = 0, reduce
         className
       )}
     >
-      {!reduced && (
-        <div
-          ref={glowRef}
-          className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 w-44 h-44 rounded-full bg-blue-500/[0.18] blur-3xl opacity-0 transition-opacity duration-300 will-change-transform"
-          style={{ left: "50%", top: "50%" }}
-        />
-      )}
+      <div
+        ref={glowRef}
+        className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 w-44 h-44 rounded-full bg-blue-500/[0.18] blur-3xl opacity-0 transition-opacity duration-300 will-change-transform"
+        style={{ left: "50%", top: "50%" }}
+      />
       {children}
     </motion.div>
   )
@@ -103,20 +100,20 @@ const floatingParts: FloatingChip[] = [
   { icon: Cable, label: "Charging", position: "bottom-0 right-0", delay: 0.6 },
 ]
 
-function FloatingParts({ reduced }: { reduced: boolean }) {
+function FloatingParts() {
   return (
     <div className="relative h-24 mt-auto w-full max-w-sm">
       {floatingParts.map((part, index) => (
         <motion.div
           key={part.label}
-          initial={reduced ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
+          initial={{ opacity: 0, y: 12 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.5, delay: 0.4 + index * 0.1 }}
           className={cn("absolute", part.position)}
         >
           <motion.div
-            animate={reduced ? undefined : { y: [0, -7, 0] }}
+            animate={{ y: [0, -7, 0] }}
             transition={{
               duration: 3 + index * 0.3,
               repeat: Infinity,
@@ -134,7 +131,7 @@ function FloatingParts({ reduced }: { reduced: boolean }) {
   )
 }
 
-function DeliveryRoute({ reduced }: { reduced: boolean }) {
+function DeliveryRoute() {
   return (
     <div className="mt-auto pt-6 w-full">
       <div className="relative h-10 w-full">
@@ -144,8 +141,8 @@ function DeliveryRoute({ reduced }: { reduced: boolean }) {
         <div className="absolute top-1/2 right-0 -translate-y-1/2 w-2.5 h-2.5 bg-blue-400 rounded-full" />
         <motion.div
           className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3 h-3 bg-blue-300 rounded-full shadow-[0_0_14px_rgba(96,165,250,0.9)] z-10"
-          style={{ left: reduced ? "50%" : "0%" }}
-          animate={reduced ? undefined : { left: ["0%", "100%"] }}
+          style={{ left: "0%" }}
+          animate={{ left: ["0%", "100%"] }}
           transition={{ duration: 2.8, repeat: Infinity, ease: "linear" }}
         />
       </div>
@@ -158,14 +155,14 @@ function DeliveryRoute({ reduced }: { reduced: boolean }) {
   )
 }
 
-function PaymentVisual({ reduced }: { reduced: boolean }) {
+function PaymentVisual() {
   return (
     <div className="mt-auto pt-6 w-full">
       <div className="relative rounded-2xl bg-gradient-to-br from-slate-900 to-slate-800 p-5 text-white shadow-lg overflow-hidden">
         <div className="absolute -top-10 -right-10 w-24 h-24 bg-white/10 rounded-full blur-2xl" />
         <div className="relative z-10 flex items-start justify-between">
           <motion.div
-            animate={reduced ? undefined : { scale: [1, 1.04, 1] }}
+            animate={{ scale: [1, 1.04, 1] }}
             transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
           >
             <CreditCard className="h-8 w-8 text-blue-300" />
@@ -211,14 +208,14 @@ const dealerAvatars: DealerAvatar[] = [
   { initial: "+", className: "bg-blue-400" },
 ]
 
-function DealerAvatars({ reduced }: { reduced: boolean }) {
+function DealerAvatars() {
   return (
     <div className="mt-auto pt-8 flex flex-col sm:flex-row sm:items-center gap-5">
       <div className="flex -space-x-3">
         {dealerAvatars.map((dealer, index) => (
           <motion.div
             key={index}
-            initial={reduced ? false : { opacity: 0, x: -12, scale: 0.8 }}
+            initial={{ opacity: 0, x: -12, scale: 0.8 }}
             whileInView={{ opacity: 1, x: 0, scale: 1 }}
             viewport={{ once: true }}
             transition={{ duration: 0.4, delay: 0.4 + index * 0.08, ease: "easeOut" }}
@@ -243,11 +240,11 @@ function DealerAvatars({ reduced }: { reduced: boolean }) {
   )
 }
 
-function useCountUp(target: number, inView: boolean, reduced: boolean, duration = 1800) {
+function useCountUp(target: number, inView: boolean, duration = 1800) {
   const [time, setTime] = React.useState(1)
 
   React.useEffect(() => {
-    if (!inView || reduced) return
+    if (!inView) return
     const start = performance.now()
     let raf: number
 
@@ -261,9 +258,8 @@ function useCountUp(target: number, inView: boolean, reduced: boolean, duration 
 
     raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)
-  }, [inView, reduced, duration])
+  }, [inView, duration])
 
-  if (reduced) return target
   const progress = Math.min(time / duration, 1)
   const eased = 1 - Math.pow(1 - progress, 4)
   return Number.isInteger(target)
@@ -277,22 +273,21 @@ interface AnimatedStatProps {
   label: string
   icon: React.ElementType
   delay: number
-  reduced: boolean
 }
 
-function AnimatedStat({ value, suffix, label, icon: Icon, delay, reduced }: AnimatedStatProps) {
+function AnimatedStat({ value, suffix, label, icon: Icon, delay }: AnimatedStatProps) {
   const ref = React.useRef<HTMLDivElement>(null)
   const isInView = useInView(ref, { once: true, margin: "-50px" })
-  const count = useCountUp(value, isInView, reduced)
+  const count = useCountUp(value, isInView)
   const display = Number.isInteger(value) ? count.toLocaleString() : count.toFixed(1)
 
   return (
     <motion.div
       ref={ref}
-      initial={reduced ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
-      transition={{ duration: 0.5, delay: reduced ? 0 : delay * 0.1, ease: "easeOut" }}
+      transition={{ duration: 0.5, delay: delay * 0.1, ease: "easeOut" }}
       className="flex flex-col items-center text-center"
     >
       <Icon className="h-5 w-5 text-blue-600 mb-2" aria-hidden="true" />
@@ -315,10 +310,9 @@ const trustMetrics = [
 interface DynamicAnimatedStatProps {
   stat: MarketplaceStat
   delay: number
-  reduced: boolean
 }
 
-function DynamicAnimatedStat({ stat, delay, reduced }: DynamicAnimatedStatProps) {
+function DynamicAnimatedStat({ stat, delay }: DynamicAnimatedStatProps) {
   const ref = React.useRef<HTMLDivElement>(null)
   const isInView = useInView(ref, { once: true, margin: "-50px" })
   
@@ -334,7 +328,7 @@ function DynamicAnimatedStat({ stat, delay, reduced }: DynamicAnimatedStatProps)
   }
   
   const { num: target, suffix } = parseValue(stat.value)
-  const count = useCountUp(target, isInView, reduced)
+  const count = useCountUp(target, isInView)
   const display = Number.isInteger(target) ? count.toLocaleString() : count.toFixed(1)
   
   const IconComponent = (LucideIcons as any)[getIconComponent(stat.icon)] || Package
@@ -342,10 +336,10 @@ function DynamicAnimatedStat({ stat, delay, reduced }: DynamicAnimatedStatProps)
   return (
     <motion.div
       ref={ref}
-      initial={reduced ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
-      transition={{ duration: 0.5, delay: reduced ? 0 : delay * 0.1, ease: "easeOut" }}
+      transition={{ duration: 0.5, delay: delay * 0.1, ease: "easeOut" }}
       className="flex flex-col items-center text-center"
     >
       <IconComponent className="h-5 w-5 text-blue-600 mb-2" aria-hidden="true" />
@@ -362,11 +356,9 @@ interface FeatureShowcaseProps {
 }
 
 export function FeatureShowcase({ marketplaceStats }: FeatureShowcaseProps) {
-  const reduced = useReducedMotion() ?? false
-  
   // Use dynamic stats if provided, otherwise fall back to hardcoded
-  const statsToDisplay = marketplaceStats && marketplaceStats.length > 0 
-    ? marketplaceStats 
+  const statsToDisplay = marketplaceStats && marketplaceStats.length > 0
+    ? marketplaceStats
     : trustMetrics
 
   return (
@@ -389,14 +381,14 @@ export function FeatureShowcase({ marketplaceStats }: FeatureShowcaseProps) {
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-12 lg:mb-14">
           <motion.div
-            initial={reduced ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
+            initial={{ opacity: 0, y: 10 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5 }}
             className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-600/10 border border-blue-600/20 text-blue-700 text-sm font-semibold mb-5"
           >
             <motion.span
-              animate={reduced ? undefined : { rotate: [0, 15, -10, 0], scale: [1, 1.15, 1, 1.15, 1] }}
+              animate={{ rotate: [0, 15, -10, 0], scale: [1, 1.15, 1, 1.15, 1] }}
               transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
               aria-hidden="true"
             >
@@ -406,7 +398,7 @@ export function FeatureShowcase({ marketplaceStats }: FeatureShowcaseProps) {
           </motion.div>
 
           <motion.h2
-            initial={reduced ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6, delay: 0.1 }}
@@ -419,7 +411,7 @@ export function FeatureShowcase({ marketplaceStats }: FeatureShowcaseProps) {
           </motion.h2>
 
           <motion.p
-            initial={reduced ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6, delay: 0.2 }}
@@ -432,7 +424,7 @@ export function FeatureShowcase({ marketplaceStats }: FeatureShowcaseProps) {
         {/* Asymmetric Bento Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 auto-rows-fr">
           {/* Genuine Spare Parts — Large */}
-          <FeatureCard variant="light" className="lg:col-span-2 min-h-[320px]" reduced={reduced} delay={0}>
+          <FeatureCard variant="light" className="lg:col-span-2 min-h-[320px]" delay={0}>
             <div className="absolute top-0 right-0 w-64 h-64 bg-blue-500/[0.10] rounded-full blur-[80px] -translate-y-1/4 translate-x-1/4 pointer-events-none" aria-hidden="true" />
             <div className="relative z-10 h-full flex flex-col">
               <div className="flex items-start justify-between">
@@ -452,12 +444,12 @@ export function FeatureShowcase({ marketplaceStats }: FeatureShowcaseProps) {
                   Source quality-verified components from trusted suppliers and approved dealers.
                 </p>
               </div>
-              <FloatingParts reduced={reduced} />
+              <FloatingParts />
             </div>
           </FeatureCard>
 
           {/* Lightning Fast Delivery — Medium */}
-          <FeatureCard variant="dark" className="lg:col-span-1 min-h-[300px]" reduced={reduced} delay={0.1}>
+          <FeatureCard variant="dark" className="lg:col-span-1 min-h-[300px]" delay={0.1}>
             <div className="absolute top-0 left-0 w-48 h-48 bg-blue-600/[0.15] rounded-full blur-[80px] -translate-x-1/4 -translate-y-1/4 pointer-events-none" aria-hidden="true" />
             <div className="relative z-10 h-full flex flex-col">
               <div className="flex items-start justify-between">
@@ -476,17 +468,17 @@ export function FeatureShowcase({ marketplaceStats }: FeatureShowcaseProps) {
                   A nationwide dealer network designed for faster sourcing and fulfilment.
                 </p>
               </div>
-              <DeliveryRoute reduced={reduced} />
+              <DeliveryRoute />
             </div>
           </FeatureCard>
 
           {/* Secure Payments — Medium */}
-          <FeatureCard variant="light" className="lg:col-span-1 min-h-[300px]" reduced={reduced} delay={0.2}>
+          <FeatureCard variant="light" className="lg:col-span-1 min-h-[300px]" delay={0.2}>
             <div className="relative z-10 h-full flex flex-col">
               <div className="flex items-start justify-between">
                 <div className="p-3 rounded-2xl bg-emerald-600/10 text-emerald-600 border border-emerald-500/10">
                   <motion.div
-                    animate={reduced ? undefined : { scale: [1, 1.05, 1] }}
+                    animate={{ scale: [1, 1.05, 1] }}
                     transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
                     whileHover={{ scale: 1.1 }}
                   >
@@ -504,12 +496,12 @@ export function FeatureShowcase({ marketplaceStats }: FeatureShowcaseProps) {
                   Protected transactions with secure payment processing powered by Razorpay.
                 </p>
               </div>
-              <PaymentVisual reduced={reduced} />
+              <PaymentVisual />
             </div>
           </FeatureCard>
 
           {/* Verified Dealer Network — Large */}
-          <FeatureCard variant="dark" className="lg:col-span-2 min-h-[320px]" reduced={reduced} delay={0.3}>
+          <FeatureCard variant="dark" className="lg:col-span-2 min-h-[320px]" delay={0.3}>
             <div className="absolute bottom-0 right-0 w-64 h-64 bg-blue-600/[0.15] rounded-full blur-[80px] translate-x-1/4 translate-y-1/4 pointer-events-none" aria-hidden="true" />
             <div className="relative z-10 h-full flex flex-col">
               <div className="flex items-start justify-between">
@@ -529,14 +521,14 @@ export function FeatureShowcase({ marketplaceStats }: FeatureShowcaseProps) {
                   Trade confidently with approved businesses across the Feenix Repair marketplace.
                 </p>
               </div>
-              <DealerAvatars reduced={reduced} />
+              <DealerAvatars />
             </div>
           </FeatureCard>
         </div>
 
         {/* Trust Metrics Bar */}
         <motion.div
-          initial={reduced ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
+          initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.7, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
@@ -551,7 +543,6 @@ export function FeatureShowcase({ marketplaceStats }: FeatureShowcaseProps) {
                     key={stat.id}
                     stat={stat as MarketplaceStat}
                     delay={index}
-                    reduced={reduced}
                   />
                 )
               } else {
@@ -565,7 +556,6 @@ export function FeatureShowcase({ marketplaceStats }: FeatureShowcaseProps) {
                     label={metric.label}
                     icon={metric.icon}
                     delay={index}
-                    reduced={reduced}
                   />
                 )
               }
@@ -575,7 +565,7 @@ export function FeatureShowcase({ marketplaceStats }: FeatureShowcaseProps) {
 
         {/* Bottom CTA */}
         <motion.div
-          initial={reduced ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
+          initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.7, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}

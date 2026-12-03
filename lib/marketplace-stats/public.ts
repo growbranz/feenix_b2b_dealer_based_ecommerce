@@ -17,6 +17,11 @@ export async function getActiveMarketplaceStats(): Promise<MarketplaceStat[]> {
         details: error.details,
         hint: error.hint,
       })
+      // If auth error, return empty array instead of throwing
+      if (error.message?.includes('Invalid Refresh Token') || error.message?.includes('Auth')) {
+        console.warn("Auth error fetching marketplace stats, returning empty array")
+        return []
+      }
       throw error
     }
 

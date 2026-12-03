@@ -38,8 +38,7 @@ export function Contact() {
                 </div>
                 <div>
                   <h3 className="font-semibold font-poppins text-lg mb-1">Phone</h3>
-                  <p className="text-slate-600">+91 98765 43210</p>
-                  <p className="text-slate-600">+91 98765 43211</p>
+                  <p className="text-slate-600">8608991445</p>
                 </div>
               </div>
             </div>
@@ -51,8 +50,7 @@ export function Contact() {
                 </div>
                 <div>
                   <h3 className="font-semibold font-poppins text-lg mb-1">Email</h3>
-                  <p className="text-slate-600">support@feenixrepair.com</p>
-                  <p className="text-slate-600">sales@feenixrepair.com</p>
+                  <p className="text-slate-600">feenixrepair@gmail.com</p>
                 </div>
               </div>
             </div>
@@ -124,7 +122,7 @@ export function Contact() {
 
                 <div className="space-y-2">
                   <label className="text-sm font-medium">Phone</label>
-                  <Input type="tel" placeholder="+91 98765 43210" className="border-slate-200 focus:border-blue-600" />
+                  <Input type="tel" placeholder="8608991445" className="border-slate-200 focus:border-blue-600" />
                 </div>
 
                 <div className="space-y-2">

@@ -11,14 +11,19 @@ async function getSettings() {
   const { data, error } = await db.from("email_settings").select("*").single()
   if (error || !data) {
     return {
-      sender_name: "Fenix Repair",
-      sender_email: "noreply@feenixrepair.com",
-      reply_to: "support@feenixrepair.com",
+      sender_name: "Feenix Repair",
+      sender_email: "onboarding@resend.dev", // Use Resend's free testing domain
+      reply_to: "onboarding@resend.dev",
       provider: "resend",
       enabled: true,
     }
   }
-  return data
+  // Override sender email to use Resend's free domain even if settings exist
+  return {
+    ...data,
+    sender_email: "onboarding@resend.dev",
+    reply_to: "onboarding@resend.dev",
+  }
 }
 
 async function logEmail(
@@ -73,7 +78,7 @@ export async function sendEmail(options: SendEmailOptions): Promise<{ success: b
     return { success: false, error: "Email sending is disabled" }
   }
 
-  const fromEmail = options.from || settings.sender_email || "noreply@feenixrepair.com"
+  const fromEmail = options.from || settings.sender_email || "feenixrepair@gmail.com"
   const fromName = settings.sender_name || "Feenix Repair"
 
   const toList = Array.isArray(options.to) ? options.to : [options.to]
@@ -132,7 +137,7 @@ export async function sendQueuedEmails(limit = 50): Promise<{ processed: number;
   for (const item of items || []) {
     const result = await provider.send({
       to: item.recipient,
-      from: { email: "noreply@feenixrepair.com", name: "Feenix Repair" },
+      from: { email: "feenixrepair@gmail.com", name: "Feenix Repair" },
       subject: item.subject,
       html: item.html,
     })
