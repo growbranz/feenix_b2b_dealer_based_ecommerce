@@ -6,7 +6,6 @@ import { motion } from "framer-motion"
 import { ArrowRight } from "lucide-react"
 import Link from "next/link"
 import Image from "next/image"
-import { GlobalSearch } from "@/components/website/global-search"
 
 export function Hero() {
   return (
@@ -26,33 +25,23 @@ export function Hero() {
             transition={{ duration: 0.7, ease: "easeOut" }}
             className="space-y-8"
           >
-            {/* Global Search Bar */}
+            {/* Eyebrow */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.05, duration: 0.6 }}
-              className="w-full"
-            >
-              <GlobalSearch />
-            </motion.div>
-
-            {/* Eyebrow */}
-            {/* <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.15, duration: 0.6 }}
               className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-600/10 border border-blue-600/20"
             >
               <span className="text-sm font-semibold text-blue-600 tracking-wide uppercase">
-                India's Trusted B2B Marketplace
+                India's Largest B2B Marketplace
               </span>
-            </motion.div> */}
+            </motion.div>
 
             {/* Headline */}
             <motion.h1
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.25, duration: 0.6 }}
+              transition={{ delay: 0.15, duration: 0.6 }}
               className="text-4xl md:text-5xl lg:text-6xl font-bold leading-tight text-slate-900"
             >
               India's Largest{" "}
@@ -66,7 +55,7 @@ export function Hero() {
             <motion.p
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.35, duration: 0.6 }}
+              transition={{ delay: 0.25, duration: 0.6 }}
               className="text-lg text-slate-600 max-w-xl leading-relaxed"
             >
               Connect with verified dealers and source genuine mobile spare parts across India with fast delivery and secure payments.
@@ -76,7 +65,7 @@ export function Hero() {
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.45, duration: 0.6 }}
+              transition={{ delay: 0.35, duration: 0.6 }}
               className="flex flex-wrap gap-4"
             >
               <motion.div whileHover={{ y: -2 }} transition={{ duration: 0.2 }}>

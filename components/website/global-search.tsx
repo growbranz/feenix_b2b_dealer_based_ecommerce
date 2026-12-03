@@ -135,7 +135,7 @@ export function GlobalSearch() {
   const categoryResults = results.filter((r) => r.type === "category") as CategoryResult[]
 
   return (
-    <div ref={searchRef} className="w-full max-w-4xl mx-auto relative z-50">
+    <div ref={searchRef} className="w-full relative z-50">
       <form onSubmit={handleSearch} className="flex items-center gap-2">
         {/* Category Dropdown */}
         <div className="relative">

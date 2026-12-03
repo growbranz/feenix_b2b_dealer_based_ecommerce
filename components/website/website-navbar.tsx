@@ -4,84 +4,11 @@ import * as React from "react"
 import Link from "next/link"
 import { useRouter, usePathname } from "next/navigation"
 import { Button } from "@/components/ui/button"
-import { Menu, X, ChevronDown, User, LogIn, UserPlus, Sparkles, Home, Layers, Package, Info, Mail, Settings, LogOut, FileText, ChevronRight, ArrowRight, Camera, Battery, Monitor, Speaker, Zap, Cpu, Fingerprint, Smartphone, Mic, ShoppingCart, Smartphone as SmartphoneIcon, Plug, CircuitBoard, LucideIcon } from "lucide-react"
+import { Menu, X, ChevronDown, User, LogIn, UserPlus, Sparkles, Home, Layers, Package, Info, Mail, Settings, LogOut, FileText, ChevronRight, ArrowRight, ShoppingCart } from "lucide-react"
 import { motion, AnimatePresence } from "framer-motion"
 import { useAuth } from "@/contexts/AuthProvider"
 import { ChatAvatar } from "@/components/chat/chat-avatar"
-
-const categoryIconMap: Record<string, LucideIcon> = {
-  camera: Camera,
-  battery: Battery,
-  monitor: Monitor,
-  speaker: Speaker,
-  zap: Zap,
-  cpu: Cpu,
-  fingerprint: Fingerprint,
-  smartphone: Smartphone,
-  mic: Mic,
-}
-
-const megaMenuCategories = [
-  { id: 'display', name: 'Display', icon: SmartphoneIcon, description: 'Mobile phone displays, touch screens and assemblies.' },
-  { id: 'camera', name: 'Camera', icon: Camera, description: 'Front and rear camera modules and lenses.' },
-  { id: 'battery', name: 'Battery', icon: Battery, description: 'Lithium-ion batteries and power components.' },
-  { id: 'speaker', name: 'Speaker', icon: Speaker, description: 'Speakers, microphones and audio components.' },
-  { id: 'charging', name: 'Charging Port', icon: Plug, description: 'Charging ports, flex cables and connectors.' },
-  { id: 'motherboard', name: 'Motherboard', icon: CircuitBoard, description: 'Logic boards, ICs and electronic components.' },
-  { id: 'fingerprint', name: 'Fingerprint', icon: Fingerprint, description: 'Fingerprint sensors and flex cables.' },
-  { id: 'back-panel', name: 'Back Panel', icon: Smartphone, description: 'Back covers, frames and chassis parts.' },
-]
-
-const subcategoryProducts = {
-  display: [
-    { id: 1, name: 'Display Assembly', image: '/images/products/display-assembly.jpg' },
-    { id: 2, name: 'Touch Screen', image: '/images/products/touch-screen.jpg' },
-    { id: 3, name: 'LCD Display', image: '/images/products/lcd-display.jpg' },
-    { id: 4, name: 'Display Glass', image: '/images/products/display-glass.jpg' },
-  ],
-  camera: [
-    { id: 1, name: 'Front Camera', image: '/images/products/front-camera.jpg' },
-    { id: 2, name: 'Rear Camera', image: '/images/products/rear-camera.jpg' },
-    { id: 3, name: 'Camera Module', image: '/images/products/camera-module.jpg' },
-    { id: 4, name: 'Camera Lens', image: '/images/products/camera-lens.jpg' },
-  ],
-  battery: [
-    { id: 1, name: 'Lithium Battery', image: '/images/products/lithium-battery.jpg' },
-    { id: 2, name: 'Battery Connector', image: '/images/products/battery-connector.jpg' },
-    { id: 3, name: 'Battery Flex', image: '/images/products/battery-flex.jpg' },
-    { id: 4, name: 'Power IC', image: '/images/products/power-ic.jpg' },
-  ],
-  speaker: [
-    { id: 1, name: 'Speaker Module', image: '/images/products/speaker-module.jpg' },
-    { id: 2, name: 'Microphone', image: '/images/products/microphone.jpg' },
-    { id: 3, name: 'Ear Speaker', image: '/images/products/ear-speaker.jpg' },
-    { id: 4, name: 'Vibration Motor', image: '/images/products/vibration-motor.jpg' },
-  ],
-  charging: [
-    { id: 1, name: 'Charging Port', image: '/images/products/charging-port.jpg' },
-    { id: 2, name: 'Flex Cable', image: '/images/products/flex-cable.jpg' },
-    { id: 3, name: 'USB Connector', image: '/images/products/usb-connector.jpg' },
-    { id: 4, name: 'Charging IC', image: '/images/products/charging-ic.jpg' },
-  ],
-  motherboard: [
-    { id: 1, name: 'Logic Board', image: '/images/products/logic-board.jpg' },
-    { id: 2, name: 'IC Chip', image: '/images/products/ic-chip.jpg' },
-    { id: 3, name: 'Capacitor', image: '/images/products/capacitor.jpg' },
-    { id: 4, name: 'Connector', image: '/images/products/connector.jpg' },
-  ],
-  fingerprint: [
-    { id: 1, name: 'Fingerprint Sensor', image: '/images/products/fingerprint-sensor.jpg' },
-    { id: 2, name: 'Flex Cable', image: '/images/products/fingerprint-flex.jpg' },
-    { id: 3, name: 'Home Button', image: '/images/products/home-button.jpg' },
-    { id: 4, name: 'Sensor IC', image: '/images/products/sensor-ic.jpg' },
-  ],
-  'back-panel': [
-    { id: 1, name: 'Back Cover', image: '/images/products/back-cover.jpg' },
-    { id: 2, name: 'Frame', image: '/images/products/frame.jpg' },
-    { id: 3, name: 'Chassis', image: '/images/products/chassis.jpg' },
-    { id: 4, name: 'Side Panel', image: '/images/products/side-panel.jpg' },
-  ],
-}
+import { GlobalSearch } from "@/components/website/global-search"
 
 interface NavbarCategory {
   name: string
@@ -99,10 +26,8 @@ export function WebsiteNavbar({ categories }: WebsiteNavbarProps) {
   const pathname = usePathname()
   const { user, profile, loading, logout } = useAuth()
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false)
-  const [categoriesOpen, setCategoriesOpen] = React.useState(false)
   const [profileDropdownOpen, setProfileDropdownOpen] = React.useState(false)
   const [hoveredLink, setHoveredLink] = React.useState<string | null>(null)
-  const [selectedCategory, setSelectedCategory] = React.useState('display')
 
   const handleLogout = async () => {
     await logout()
@@ -183,128 +108,18 @@ export function WebsiteNavbar({ categories }: WebsiteNavbarProps) {
                 <div className="h-0.5 w-full bg-[#1765F5] rounded-full" />
               )}
               
-              {/* Categories with Dropdown */}
-              <div
-                className="relative"
-                onMouseEnter={() => setCategoriesOpen(true)}
-                onMouseLeave={() => setCategoriesOpen(false)}
+              {/* Categories */}
+              <Link
+                href="/categories"
+                className={`flex items-center gap-2 px-5 py-2.5 rounded-full text-base font-semibold transition-all ${
+                  isActiveLink('/categories')
+                    ? 'text-[#1765F5]'
+                    : 'text-[#101D3A] hover:text-[#1765F5]'
+                }`}
               >
-                <button
-                  className={`flex items-center gap-2 px-5 py-2.5 rounded-full text-base font-semibold transition-all ${
-                    categoriesOpen || isActiveLink('/categories')
-                      ? 'text-[#1765F5]'
-                      : 'text-[#101D3A] hover:text-[#1765F5]'
-                  }`}
-                >
-                  <Layers className="h-5 w-5" />
-                  <span>Categories</span>
-                  <ChevronDown className={`h-4 w-4 transition-transform ${categoriesOpen ? 'rotate-180' : ''}`} />
-                </button>
-
-                <AnimatePresence>
-                  {categoriesOpen && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: 10 }}
-                      className="absolute top-full left-1/2 -translate-x-1/2 mt-4 w-[900px] bg-white rounded-[30px] shadow-2xl shadow-[#1765F5]/15 border border-[#DFE8F7] overflow-hidden"
-                    >
-                      <div className="flex">
-                        {/* Left Section - Category Navigation */}
-                        <div className="w-[320px] bg-white border-r border-[#DFE8F7] p-4">
-                          <div className="space-y-1">
-                            {megaMenuCategories.map((category) => {
-                              const Icon = category.icon
-                              const isSelected = selectedCategory === category.id
-                              return (
-                                <button
-                                  key={category.id}
-                                  onClick={() => setSelectedCategory(category.id)}
-                                  className={`w-full flex items-center justify-between px-4 py-3.5 rounded-xl transition-all ${
-                                    isSelected
-                                      ? 'bg-[#EAF2FF] text-[#1765F5]'
-                                      : 'text-[#101D3A] hover:bg-[#F4F8FF]'
-                                  }`}
-                                >
-                                  <div className="flex items-center gap-3">
-                                    <Icon className={`h-5 w-5 ${isSelected ? 'text-[#1765F5]' : 'text-[#64748B]'}`} />
-                                    <span className={`font-semibold ${isSelected ? 'text-[#1765F5]' : 'text-[#101D3A]'}`}>{category.name}</span>
-                                  </div>
-                                  <ChevronRight className={`h-4 w-4 ${isSelected ? 'text-[#1765F5]' : 'text-[#64748B]'}`} />
-                                </button>
-                              )
-                            })}
-                          </div>
-                        </div>
-
-                        {/* Right Section - Selected Category Content */}
-                        <div className="flex-1 p-6">
-                          {(() => {
-                            const category = megaMenuCategories.find(c => c.id === selectedCategory)
-                            const products = subcategoryProducts[selectedCategory as keyof typeof subcategoryProducts] || []
-                            const CategoryIcon = category?.icon
-                            
-                            return (
-                              <div className="space-y-6">
-                                {/* Category Header */}
-                                <div className="flex items-center gap-4">
-                                  <div className="p-3 rounded-2xl bg-[#EAF2FF]">
-                                    {CategoryIcon && <CategoryIcon className="h-8 w-8 text-[#1765F5]" />}
-                                  </div>
-                                  <div>
-                                    <h3 className="text-2xl font-bold text-[#101D3A]">{category?.name}</h3>
-                                    <p className="text-[#64748B]">{category?.description}</p>
-                                  </div>
-                                </div>
-
-                                {/* Subcategory Product Cards */}
-                                <div className="grid grid-cols-4 gap-4">
-                                  {products.map((product) => (
-                                    <Link
-                                      key={product.id}
-                                      href={`/products?category=${selectedCategory}&subcategory=${product.id}`}
-                                      className="group"
-                                    >
-                                      <div className="bg-white border border-[#DFE8F7] rounded-[14px] p-3 hover:shadow-lg hover:shadow-[#1765F5]/10 hover:border-[#1765F5]/30 transition-all duration-300">
-                                        <div className="aspect-square bg-[#F4F8FF] rounded-xl mb-3 flex items-center justify-center overflow-hidden">
-                                          {/* Placeholder for product image */}
-                                          <div className="w-full h-full bg-gradient-to-br from-[#EAF2FF] to-[#F4F8FF] flex items-center justify-center">
-                                            <Package className="h-12 w-12 text-[#1765F5]/30" />
-                                          </div>
-                                        </div>
-                                        <p className="text-sm font-medium text-[#101D3A] text-center group-hover:text-[#1765F5] transition-colors">{product.name}</p>
-                                      </div>
-                                    </Link>
-                                  ))}
-                                </div>
-
-                                {/* Bottom CTA Section */}
-                                <Link href={`/products?category=${selectedCategory}`}>
-                                  <div className="relative overflow-hidden bg-gradient-to-r from-[#EAF2FF] to-[#F4F8FF] rounded-2xl p-5 border border-[#DFE8F7] hover:border-[#1765F5]/30 transition-all duration-300">
-                                    {/* Background Wave Pattern */}
-                                    <svg className="absolute inset-0 w-full h-full opacity-20" viewBox="0 0 400 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                      <path d="M0 50C100 30 200 70 300 50C350 40 380 50 400 50V100H0V50Z" fill="#1765F5"/>
-                                    </svg>
-                                    <div className="relative flex items-center justify-between">
-                                      <div className="flex items-center gap-3">
-                                        <Layers className="h-6 w-6 text-[#1765F5]" />
-                                        <span className="text-base font-semibold text-[#101D3A]">Explore All {category?.name} Parts</span>
-                                      </div>
-                                      <div className="p-2 rounded-full bg-[#1765F5] text-white">
-                                        <ArrowRight className="h-5 w-5" />
-                                      </div>
-                                    </div>
-                                  </div>
-                                </Link>
-                              </div>
-                            )
-                          })()}
-                        </div>
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
+                <Layers className="h-5 w-5" />
+                <span>Categories</span>
+              </Link>
 
               {/* Products */}
               <Link
@@ -345,6 +160,11 @@ export function WebsiteNavbar({ categories }: WebsiteNavbarProps) {
                 <span>Contact</span>
               </Link>
             </nav>
+
+            {/* Global Search */}
+            <div className="flex-1 max-w-xl mx-8">
+              <GlobalSearch />
+            </div>
 
             {/* Right Actions */}
             <div className="flex items-center space-x-4">
@@ -552,6 +372,11 @@ export function WebsiteNavbar({ categories }: WebsiteNavbarProps) {
                   </button>
                 </div>
 
+                {/* Global Search */}
+                <div className="px-4 py-4">
+                  <GlobalSearch />
+                </div>
+
                 {/* Navigation */}
                 <nav className="flex-1 overflow-y-auto px-4 py-6 space-y-2">
                   {navItems.map((item, index) => {
@@ -576,9 +401,6 @@ export function WebsiteNavbar({ categories }: WebsiteNavbarProps) {
                         >
                           <Icon className="h-5 w-5" />
                           <span className="font-medium">{item.label}</span>
-                          {item.label === 'Categories' && (
-                            <ChevronDown className="h-4 w-4 ml-auto" />
-                          )}
                         </Link>
                       </motion.div>
                     )
