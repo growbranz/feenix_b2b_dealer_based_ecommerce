@@ -12,7 +12,6 @@
  * 2. Add your Supabase URL and SERVICE ROLE KEY (not anon key)
  * 3. Run: npx tsx scripts/setup-demo-users.ts
  */
-
 import { createClient } from '@supabase/supabase-js'
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
