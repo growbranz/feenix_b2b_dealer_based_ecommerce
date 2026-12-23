@@ -10,7 +10,7 @@ import { AdminEnquiry } from "@/lib/admin/enquiries-service"
 import { priorityOptions, statusOptions } from "@/lib/enquiry/data"
 import { dateFormatter } from "@/lib/utils"
 import { cn } from "@/lib/utils"
-import { ArrowUpDown, Eye, Users, XCircle } from "lucide-react"
+import { ArrowUpDown, Eye, XCircle } from "lucide-react"
 
 const PAGE_SIZE = 5
 
@@ -19,7 +19,7 @@ type SortDir = "asc" | "desc"
 
 interface EnquiryDataTableProps {
   enquiries: AdminEnquiry[]
-  onAssign: (enquiry: AdminEnquiry) => void
+  onAssign?: (id: string) => void
   onCancel: (id: string) => void
   statusStyles: Record<string, string>
 }
@@ -152,7 +152,6 @@ export function EnquiryDataTable({ enquiries, onAssign, onCancel, statusStyles }
         <table className="w-full min-w-[1000px]">
           <thead>
             <tr className="border-b border-slate-100 bg-slate-50/80">
-              <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">ID</th>
               <th className="cursor-pointer px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500" onClick={() => toggleSort("customer_name")}>
                 <span className="flex items-center gap-1">Customer <ArrowUpDown className="h-3 w-3" /></span>
               </th>
@@ -160,7 +159,7 @@ export function EnquiryDataTable({ enquiries, onAssign, onCancel, statusStyles }
               <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Brand/Category</th>
               <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Priority</th>
               <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Status</th>
-              <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Assigned</th>
+              <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Seller/Supplier</th>
               <th className="cursor-pointer px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500" onClick={() => toggleSort("created_at")}>
                 <span className="flex items-center gap-1">Date <ArrowUpDown className="h-3 w-3" /></span>
               </th>
@@ -170,7 +169,6 @@ export function EnquiryDataTable({ enquiries, onAssign, onCancel, statusStyles }
           <tbody>
             {paginated.map((e) => (
               <tr key={e.id} className="border-b border-slate-100 transition-colors hover:bg-slate-50/60">
-                <td className="px-4 py-3 text-sm font-medium text-slate-900">{e.id}</td>
                 <td className="px-4 py-3 text-sm text-slate-700">{customerName(e)}</td>
                 <td className="px-4 py-3 text-sm text-slate-700">{e.product?.title || "—"}</td>
                 <td className="px-4 py-3 text-sm text-slate-600">{e.product?.brand || "—"} / {e.product?.category || "—"}</td>
@@ -189,9 +187,6 @@ export function EnquiryDataTable({ enquiries, onAssign, onCancel, statusStyles }
                         <Eye className="h-4 w-4" />
                       </Button>
                     </Link>
-                    <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full text-violet-600" onClick={() => onAssign(e)}>
-                      <Users className="h-4 w-4" />
-                    </Button>
                     <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full text-rose-600" onClick={() => onCancel(e.id)}>
                       <XCircle className="h-4 w-4" />
                     </Button>

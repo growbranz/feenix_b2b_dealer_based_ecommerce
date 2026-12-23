@@ -1,7 +1,8 @@
 'use server'
 
-import { generateOTP, verifyOTP, resendOTP, canResendOTP, type OTPType } from './otp.service'
+import { generateOTP, verifyOTP, resendOTP, canResendOTP } from './otp.service'
 import type { OTPResponse } from './otp.service'
+import type { OTPType } from '@/types'
 
 /**
  * Server action to generate OTP

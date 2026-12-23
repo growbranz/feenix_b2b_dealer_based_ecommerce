@@ -28,7 +28,6 @@ export interface InventoryItem extends Inventory {
   total_stock: number
   minimum_stock: number
   inventory_value: number
-  reserved_value: number
   category_name: string
   brand_name: string
   model_name: string
@@ -58,11 +57,9 @@ export interface InventoryListItem {
 export interface InventoryStats {
   total_stock: number
   available_stock: number
-  reserved_stock: number
   low_stock: number
   out_of_stock: number
   inventory_value: number
-  reserved_value: number
   todays_movement: number
 }
 

@@ -12,7 +12,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { EmptyState } from "@/components/shared/empty-state"
 import type { DealerEnquiryDetail as DealerEnquiryDetailType, EnquiryStatus } from "@/types/enquiries"
 import {
-  createOrderFromEnquiry,
   getOrCreateEnquiryConversation,
   sendEnquiryQuotation,
   updateDealerEnquiryStatus,
@@ -28,7 +27,6 @@ import {
   XCircle,
   Send,
   MessageSquare,
-  ShoppingCart,
   Inbox,
 } from "lucide-react"
 
@@ -82,7 +80,6 @@ export function DealerEnquiryDetail({ initialEnquiry }: DealerEnquiryDetailProps
 
   const handleAccept = () => runAction(() => updateDealerEnquiryStatus(enquiry.id, "ACCEPTED"))
   const handleReject = () => runAction(() => updateDealerEnquiryStatus(enquiry.id, "REJECTED"))
-  const handleCreateOrder = () => runAction(() => createOrderFromEnquiry(enquiry.id))
 
   const handleOpenChat = () =>
     runAction(async () => {
@@ -109,7 +106,7 @@ export function DealerEnquiryDetail({ initialEnquiry }: DealerEnquiryDetailProps
     )
 
   const canDecide = enquiry.status === "PENDING" || enquiry.status === "ASSIGNED"
-  const canCreateOrder = enquiry.status === "ACCEPTED" && !enquiry.order
+  const isGuestEnquiry = !enquiry.buyer.id || enquiry.buyer.id === ""
 
   return (
     <div className="space-y-6">
@@ -126,19 +123,6 @@ export function DealerEnquiryDetail({ initialEnquiry }: DealerEnquiryDetailProps
 
       {error && (
         <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</div>
-      )}
-
-      {enquiry.order && (
-        <div className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
-          <span>
-            This enquiry was converted to order <span className="font-semibold">{enquiry.order.order_number}</span>
-          </span>
-          <Link href={`/dealer/orders/${enquiry.order.id}`}>
-            <Button size="sm" variant="outline" className="border-emerald-300 text-emerald-800 hover:bg-emerald-100">
-              View Order
-            </Button>
-          </Link>
-        </div>
       )}
 
       <div className="grid gap-6 lg:grid-cols-2">
@@ -196,18 +180,10 @@ export function DealerEnquiryDetail({ initialEnquiry }: DealerEnquiryDetailProps
                 </Button>
               </>
             )}
-            <Button variant="outline" onClick={handleOpenChat} disabled={isPending}>
-              <MessageSquare className="mr-2 h-4 w-4" />
-              Open Chat
-            </Button>
-            <Button variant="outline" onClick={() => setActiveForm("quote")} disabled={isPending}>
-              <Send className="mr-2 h-4 w-4" />
-              Send Quotation
-            </Button>
-            {canCreateOrder && (
-              <Button onClick={handleCreateOrder} disabled={isPending} className="bg-blue-600 hover:bg-blue-700">
-                <ShoppingCart className="mr-2 h-4 w-4" />
-                Create Order
+            {!isGuestEnquiry && (
+              <Button variant="outline" onClick={handleOpenChat} disabled={isPending}>
+                <MessageSquare className="mr-2 h-4 w-4" />
+                Open Chat
               </Button>
             )}
           </div>

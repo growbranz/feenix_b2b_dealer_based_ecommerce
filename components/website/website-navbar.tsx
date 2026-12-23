@@ -220,8 +220,28 @@ export function WebsiteNavbar({ categories }: WebsiteNavbarProps) {
                                 </Link>
                               </>
                             )}
+                            {profile?.role === 'ADMIN' && (
+                              <>
+                                <Link
+                                  href="/admin/profile"
+                                  className="flex items-center space-x-3 px-4 py-3 text-base text-[#101D3A] rounded-xl hover:bg-[#EAF2FF] transition-colors"
+                                  onClick={() => setProfileDropdownOpen(false)}
+                                >
+                                  <User className="h-5 w-5 text-[#1765F5]" />
+                                  <span className="font-medium">Profile</span>
+                                </Link>
+                                <Link
+                                  href="/admin"
+                                  className="flex items-center space-x-3 px-4 py-3 text-base text-[#101D3A] rounded-xl hover:bg-[#EAF2FF] transition-colors"
+                                  onClick={() => setProfileDropdownOpen(false)}
+                                >
+                                  <Package className="h-5 w-5 text-[#1765F5]" />
+                                  <span className="font-medium">Admin Dashboard</span>
+                                </Link>
+                              </>
+                            )}
                             <Link
-                              href="/dealer/settings"
+                              href={profile?.role === 'ADMIN' ? '/admin/settings' : '/dealer/settings'}
                               className="flex items-center space-x-3 px-4 py-3 text-base text-[#101D3A] rounded-xl hover:bg-[#EAF2FF] transition-colors"
                               onClick={() => setProfileDropdownOpen(false)}
                             >
@@ -444,8 +464,28 @@ export function WebsiteNavbar({ categories }: WebsiteNavbarProps) {
                           </Link>
                         </>
                       )}
+                      {profile?.role === 'ADMIN' && (
+                        <>
+                          <Link
+                            href="/admin/profile"
+                            className="flex items-center space-x-3 px-4 py-3 text-sm text-slate-700 hover:bg-slate-50 transition-colors"
+                            onClick={() => setMobileMenuOpen(false)}
+                          >
+                            <User className="h-5 w-5" />
+                            <span>Profile</span>
+                          </Link>
+                          <Link
+                            href="/admin"
+                            className="flex items-center space-x-3 px-4 py-3 text-sm text-slate-700 hover:bg-slate-50 transition-colors"
+                            onClick={() => setMobileMenuOpen(false)}
+                          >
+                            <Package className="h-5 w-5" />
+                            <span>Admin Dashboard</span>
+                          </Link>
+                        </>
+                      )}
                       <Link
-                        href="/dealer/settings"
+                        href={profile?.role === 'ADMIN' ? '/admin/settings' : '/dealer/settings'}
                         className="flex items-center space-x-3 px-4 py-3 text-sm text-slate-700 hover:bg-slate-50 transition-colors"
                         onClick={() => setMobileMenuOpen(false)}
                       >

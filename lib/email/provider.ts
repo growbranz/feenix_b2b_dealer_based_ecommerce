@@ -25,7 +25,11 @@ class ResendProvider implements EmailProvider {
   }
 
   async send(payload: any): Promise<ProviderSendResult> {
+    console.log('[ResendProvider] Sending email to:', payload.to)
+    console.log('[ResendProvider] API Key configured:', !!this.apiKey)
+
     if (!this.apiKey) {
+      console.error('[ResendProvider] API key not configured')
       return { success: false, error: "Resend API key not configured" }
     }
 
@@ -46,6 +50,7 @@ class ResendProvider implements EmailProvider {
     }
 
     try {
+      console.log('[ResendProvider] Sending to Resend API...')
       const response = await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: {
@@ -56,11 +61,16 @@ class ResendProvider implements EmailProvider {
       })
 
       const data = await response.json().catch(() => ({}))
+      console.log('[ResendProvider] Response status:', response.status)
+      console.log('[ResendProvider] Response data:', JSON.stringify(data))
+
       if (!response.ok) {
         return { success: false, error: data.message || `Resend error ${response.status}` }
       }
+      console.log('[ResendProvider] Email sent successfully, ID:', data.id)
       return { success: true, id: data.id }
     } catch (err: any) {
+      console.error('[ResendProvider] Error:', err.message)
       return { success: false, error: err.message || "Resend request failed" }
     }
   }

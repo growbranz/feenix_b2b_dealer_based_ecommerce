@@ -72,11 +72,14 @@ export interface AdminEnquiry {
 
 const ENQUIRY_SELECT = `
   id,
+  buyer_id,
   quantity,
   remarks,
   status,
   priority,
   order_id,
+  guest_name,
+  guest_phone,
   created_at,
   updated_at,
   buyer:profiles!enquiries_buyer_id_fkey(id, name, business_name, email, phone, city, state, address),
@@ -113,9 +116,23 @@ function mapProduct(row: any): AdminProduct {
 }
 
 function mapListItem(row: any): AdminEnquiry {
+  // Use guest_name and guest_phone if buyer_id is null (guest enquiry)
+  const isGuest = !row.buyer_id
+  const guestName = isGuest ? row.guest_name : null
+  const guestPhone = isGuest ? row.guest_phone : null
+
   return {
     id: row.id,
-    buyer: mapProfile(row.buyer),
+    buyer: {
+      id: row.buyer?.id || "",
+      name: guestName || row.buyer?.name || (row.buyer_id ? "Unknown" : "Guest"),
+      business_name: row.buyer?.business_name || null,
+      email: row.buyer?.email || "",
+      phone: guestPhone || row.buyer?.phone || null,
+      city: row.buyer?.city || null,
+      state: row.buyer?.state || null,
+      address: row.buyer?.address || null,
+    },
     seller: mapProfile(row.seller),
     product: mapProduct(row.product),
     assigned_by: row.assigned_by_profile

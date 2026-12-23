@@ -49,19 +49,7 @@ async function getProductCount(dealerId: string): Promise<number> {
   return count || 0
 }
 
-async function getOrderCount(dealerId: string): Promise<number> {
-  const { count, error } = await supabaseAdmin
-    .from("orders")
-    .select("id", { count: "exact", head: true })
-    .or(`buyer_id.eq.${dealerId},seller_id.eq.${dealerId}`)
 
-  if (error) {
-    console.error("Dealer Service - Failed to count orders:", error)
-    return 0
-  }
-
-  return count || 0
-}
 
 function toAdminDealer(profile: Profile, productsCount: number, ordersCount: number): AdminDealer {
   return {
@@ -104,11 +92,8 @@ export async function getDealers(): Promise<AdminDealer[]> {
 
   const dealers = await Promise.all(
     profiles.map(async (profile) => {
-      const [productsCount, ordersCount] = await Promise.all([
-        getProductCount(profile.id),
-        getOrderCount(profile.id),
-      ])
-      return toAdminDealer(profile, productsCount, ordersCount)
+      const productsCount = await getProductCount(profile.id)
+      return toAdminDealer(profile, productsCount, 0)
     })
   )
 

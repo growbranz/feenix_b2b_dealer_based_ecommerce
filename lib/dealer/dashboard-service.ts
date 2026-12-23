@@ -77,41 +77,9 @@ export async function getDealerDashboardStats(): Promise<DashboardStats> {
     const outOfStockProducts = products?.filter((p: any) => p.stock === 0).length || 0
     const pendingApprovalProducts = products?.filter((p: any) => p.status === "PENDING_APPROVAL").length || 0
 
-    // Get order statistics
-    const { count: totalOrders, error: ordersError } = await supabase
-      .from("orders")
-      .select("id, status, total", { count: "exact", head: true })
-      .eq("seller_id", dealerId)
-
-    const { count: pendingOrders } = await supabase
-      .from("orders")
-      .select("id", { count: "exact", head: true })
-      .eq("seller_id", dealerId)
-      .eq("status", "PENDING")
-
-    // Get revenue from completed orders with paid status
-    const { data: paidOrders } = await supabase
-      .from("orders")
-      .select("total")
-      .eq("seller_id", dealerId)
-      .in("status", ["COMPLETED", "DELIVERED"])
-
-    // Check payment status for completed orders (if payments table exists)
-    let totalRevenue = 0
-    if (paidOrders && paidOrders.length > 0) {
-      try {
-        const { data: payments } = await supabase
-          .from("payments")
-          .select("amount")
-          .in("order_id", paidOrders.map((o: any) => o.id))
-          .eq("status", "COMPLETED")
-
-        totalRevenue = payments?.reduce((sum: number, p: any) => sum + (p.amount || 0), 0) || 0
-      } catch (e) {
-        // If payments table doesn't exist or has RLS issues, use order totals
-        totalRevenue = paidOrders.reduce((sum: number, o: any) => sum + (o.total || 0), 0)
-      }
-    }
+    const totalOrders = 0
+    const pendingOrders = 0
+    const totalRevenue = 0
 
     // Get enquiry statistics
     const { count: totalEnquiries } = await supabase

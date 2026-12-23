@@ -5,7 +5,7 @@ import { ProductBadge } from "@/components/website/product-badge"
 import Link from "next/link"
 import Image from "next/image"
 import type { ProductWithDetails } from "@/types/website"
-import { Heart, Eye, Shield, MapPin, Check } from "lucide-react"
+import { Heart, Shield, MapPin, Check } from "lucide-react"
 
 export interface ProductCardProps {
   product: ProductWithDetails
@@ -114,16 +114,11 @@ export function ProductCard({ product }: ProductCardProps) {
             )}
           </div>
           {/* Action Buttons */}
-          <div className="flex gap-2">
-            <Link href={`/products/${product.slug}`} className="flex-1">
-              <Button className="w-full bg-[#1765F5] hover:bg-[#0D47C1] text-white rounded-xl font-semibold shadow-lg shadow-[#1765F5]/20 transition-all">
-                View Details
-              </Button>
-            </Link>
-            <Button variant="outline" className="px-3 rounded-xl border-[#E2EAF5] hover:border-[#1765F5] hover:text-[#1765F5] transition-all">
-              <Eye className="h-4 w-4" />
+          <Link href={`/products/${product.slug}`} className="flex-1">
+            <Button className="w-full bg-[#1765F5] hover:bg-[#0D47C1] text-white rounded-xl font-semibold shadow-lg shadow-[#1765F5]/20 transition-all">
+              View Details
             </Button>
-          </div>
+          </Link>
         </CardFooter>
       </Card>
     </div>

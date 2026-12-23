@@ -8,14 +8,16 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
-import { Loader2, ArrowLeft, RefreshCw } from 'lucide-react'
+import { Loader2, ArrowLeft, RefreshCw, ShieldCheck, Lock, MessageSquare, Eye, EyeOff } from 'lucide-react'
 import { generateOTPAction, verifyOTPAction, canResendOTPAction } from '@/lib/otp/otp.actions'
-import { updatePasswordByEmailAction } from '@/app/auth/actions'
+import { updatePasswordByEmailAction, updatePasswordByPhoneAction } from '@/app/auth/actions'
 
 export default function ResetPasswordPage() {
   const router = useRouter()
   const searchParams = useSearchParams()
 
+  const [verificationMethod] = useState<'phone'>('phone')
+  const [identifier, setIdentifier] = useState(searchParams.get('identifier') || '')
   const [email, setEmail] = useState(searchParams.get('email') || '')
   const [otp, setOtp] = useState('')
   const [formData, setFormData] = useState<ResetPasswordFormData>({
@@ -28,15 +30,17 @@ export default function ResetPasswordPage() {
   const [submitError, setSubmitError] = useState<string | null>(null)
   const [success, setSuccess] = useState(false)
   const [otpVerified, setOtpVerified] = useState(false)
+  const [showPassword, setShowPassword] = useState(false)
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false)
 
   const [cooldownSeconds, setCooldownSeconds] = useState(0)
   const [canResend, setCanResend] = useState(true)
 
   useEffect(() => {
-    if (!email) {
+    if (!identifier) {
       router.push('/auth/forgot-password')
     }
-  }, [email, router])
+  }, [identifier, router])
 
   useEffect(() => {
     let interval: NodeJS.Timeout
@@ -54,17 +58,18 @@ export default function ResetPasswordPage() {
 
   useEffect(() => {
     async function checkResendStatus() {
-      const result = await canResendOTPAction(email, 'password_reset')
+      const otpType = 'phone_password_reset'
+      const result = await canResendOTPAction(identifier, otpType)
       if (!result.canResend) {
         setCanResend(false)
         setCooldownSeconds(result.cooldownSeconds || 60)
       }
     }
 
-    if (email) {
+    if (identifier) {
       checkResendStatus()
     }
-  }, [email])
+  }, [identifier])
 
   const handleResendOTP = async () => {
     if (!canResend) return
@@ -72,7 +77,8 @@ export default function ResetPasswordPage() {
     setIsResending(true)
     setSubmitError(null)
 
-    const response = await generateOTPAction(email, 'password_reset')
+    const otpType = 'phone_password_reset'
+    const response = await generateOTPAction(identifier, otpType)
 
     if (response.success) {
       setCanResend(false)
@@ -96,7 +102,8 @@ export default function ResetPasswordPage() {
       return
     }
 
-    const response = await verifyOTPAction(email, otp, 'password_reset')
+    const otpType = 'phone_password_reset'
+    const response = await verifyOTPAction(identifier, otp, otpType)
 
     if (response.success) {
       setOtpVerified(true)
@@ -125,7 +132,8 @@ export default function ResetPasswordPage() {
       return
     }
 
-    const response = await updatePasswordByEmailAction(email, formData.password)
+    // Use phone-based password reset
+    const response = await updatePasswordByPhoneAction(identifier, formData.password)
 
     if (response.success) {
       setSuccess(true)
@@ -142,31 +150,76 @@ export default function ResetPasswordPage() {
 
   if (success) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 px-4">
+      <div className="min-h-screen flex items-center justify-center relative overflow-hidden bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-700 px-4">
+        {/* Animated Background Blobs */}
+        <motion.div
+          animate={{
+            scale: [1, 1.2, 1],
+            rotate: [0, 90, 0],
+          }}
+          transition={{
+            duration: 20,
+            repeat: Infinity,
+            ease: "easeInOut"
+          }}
+          className="absolute top-20 -left-20 w-96 h-96 bg-purple-500/30 rounded-full blur-3xl"
+        />
+        <motion.div
+          animate={{
+            scale: [1, 1.3, 1],
+            rotate: [0, -90, 0],
+          }}
+          transition={{
+            duration: 25,
+            repeat: Infinity,
+            ease: "easeInOut"
+          }}
+          className="absolute bottom-20 -right-20 w-96 h-96 bg-blue-500/30 rounded-full blur-3xl"
+        />
+        <motion.div
+          animate={{
+            y: [0, -50, 0],
+          }}
+          transition={{
+            duration: 15,
+            repeat: Infinity,
+            ease: "easeInOut"
+          }}
+          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 bg-indigo-500/20 rounded-full blur-3xl"
+        />
+
         <motion.div
           initial={{ opacity: 0, scale: 0.8 }}
           animate={{ opacity: 1, scale: 1 }}
-          className="w-full max-w-md"
+          transition={{ duration: 0.5, ease: "easeOut" }}
+          className="w-full max-w-md relative z-10"
         >
-          <Card className="border-0 shadow-xl">
+          <Card className="border-0 shadow-2xl bg-white/95 backdrop-blur-xl">
             <CardHeader className="text-center pb-8">
-              <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <svg className="w-10 h-10 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                </svg>
-              </div>
-              <CardTitle className="text-2xl font-bold">Password Reset Successful!</CardTitle>
-              <CardDescription className="text-base">
+              <motion.div
+                initial={{ scale: 0 }}
+                animate={{ scale: 1 }}
+                transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
+                className="w-24 h-24 bg-gradient-to-br from-green-400 to-emerald-500 rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg"
+              >
+                <ShieldCheck className="w-12 h-12 text-white" />
+              </motion.div>
+              <CardTitle className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                Password Reset Successful!
+              </CardTitle>
+              <CardDescription className="text-base text-slate-600">
                 Your password has been updated successfully
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <p className="text-center text-sm text-gray-600">
-                You can now login with your new password.
-              </p>
+              <div className="bg-green-50 border border-green-100 rounded-xl p-4">
+                <p className="text-center text-sm text-green-700">
+                  You can now login with your new password.
+                </p>
+              </div>
               <Button
                 onClick={() => router.push('/auth/login')}
-                className="w-full h-12 rounded-full bg-gradient-to-r from-blue-700 to-blue-500 text-white shadow-lg"
+                className="w-full h-12 rounded-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white shadow-lg shadow-blue-500/30 transition-all"
               >
                 Go to Login
               </Button>
@@ -178,28 +231,74 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 px-4">
+    <div className="min-h-screen flex items-center justify-center relative overflow-hidden bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-700 px-4">
+      {/* Animated Background Blobs */}
+      <motion.div
+        animate={{
+          scale: [1, 1.2, 1],
+          rotate: [0, 90, 0],
+        }}
+        transition={{
+          duration: 20,
+          repeat: Infinity,
+          ease: "easeInOut"
+        }}
+        className="absolute top-20 -left-20 w-96 h-96 bg-purple-500/30 rounded-full blur-3xl"
+      />
+      <motion.div
+        animate={{
+          scale: [1, 1.3, 1],
+          rotate: [0, -90, 0],
+        }}
+        transition={{
+          duration: 25,
+          repeat: Infinity,
+          ease: "easeInOut"
+        }}
+        className="absolute bottom-20 -right-20 w-96 h-96 bg-blue-500/30 rounded-full blur-3xl"
+      />
+      <motion.div
+        animate={{
+          y: [0, -50, 0],
+        }}
+        transition={{
+          duration: 15,
+          repeat: Infinity,
+          ease: "easeInOut"
+        }}
+        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 bg-indigo-500/20 rounded-full blur-3xl"
+      />
+
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="w-full max-w-md"
+        transition={{ duration: 0.5, ease: "easeOut" }}
+        className="w-full max-w-md relative z-10"
       >
-        <Card className="border-0 shadow-xl">
+        <Card className="border-0 shadow-2xl bg-white/95 backdrop-blur-xl">
           <CardHeader className="pb-6">
             <button
               onClick={handleBack}
-              className="flex items-center text-sm text-gray-600 hover:text-gray-900 mb-4 transition-colors"
+              className="flex items-center text-sm text-slate-600 hover:text-slate-900 mb-4 transition-colors"
             >
               <ArrowLeft className="w-4 h-4 mr-2" />
               Back
             </button>
-            <CardTitle className="text-2xl font-bold">
+            <motion.div
+              initial={{ scale: 0 }}
+              animate={{ scale: 1 }}
+              transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
+              className="w-20 h-20 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg"
+            >
+              {otpVerified ? <Lock className="w-10 h-10 text-white" /> : <MessageSquare className="w-10 h-10 text-white" />}
+            </motion.div>
+            <CardTitle className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
               {otpVerified ? 'Set New Password' : 'Verify OTP'}
             </CardTitle>
-            <CardDescription className="text-base">
+            <CardDescription className="text-base text-slate-600">
               {otpVerified
                 ? 'Enter your new password below'
-                : `Enter the 6-digit code sent to ${email}`
+                : `Enter the 6-digit code sent to ${identifier}`
               }
             </CardDescription>
           </CardHeader>
@@ -207,7 +306,7 @@ export default function ResetPasswordPage() {
             {!otpVerified ? (
               <form onSubmit={handleVerifyOTP} className="space-y-6">
                 <div className="space-y-2">
-                  <Label htmlFor="otp" className="text-base">OTP Code</Label>
+                  <Label htmlFor="otp" className="text-base font-semibold">OTP Code</Label>
                   <Input
                     id="otp"
                     type="text"
@@ -220,7 +319,7 @@ export default function ResetPasswordPage() {
                       if (submitError) setSubmitError(null)
                     }}
                     disabled={isSubmitting}
-                    className={`text-center text-2xl tracking-widest h-14 ${errors.otp ? 'border-red-500' : ''}`}
+                    className={`text-center text-2xl tracking-widest h-14 rounded-xl border-2 ${errors.otp ? 'border-red-300 bg-red-50' : 'border-slate-200 focus:border-blue-500'}`}
                     maxLength={6}
                   />
                   {errors.otp && (
@@ -229,14 +328,18 @@ export default function ResetPasswordPage() {
                 </div>
 
                 {submitError && (
-                  <div className="p-3 bg-red-50 border border-red-200 rounded-lg">
+                  <motion.div
+                    initial={{ opacity: 0, y: -10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="p-4 bg-red-50 border-2 border-red-200 rounded-xl"
+                  >
                     <p className="text-sm text-red-600">{submitError}</p>
-                  </div>
+                  </motion.div>
                 )}
 
                 <Button
                   type="submit"
-                  className="w-full h-12 rounded-full bg-gradient-to-r from-blue-700 to-blue-500 text-white shadow-lg"
+                  className="w-full h-12 rounded-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white shadow-lg shadow-blue-500/30 transition-all"
                   disabled={isSubmitting || otp.length !== 6}
                 >
                   {isSubmitting ? (
@@ -250,13 +353,13 @@ export default function ResetPasswordPage() {
                 </Button>
 
                 <div className="text-center">
-                  <p className="text-sm text-gray-600 mb-2">Didn't receive the code?</p>
+                  <p className="text-sm text-slate-600 mb-2">Didn't receive the code?</p>
                   {canResend ? (
                     <button
                       type="button"
                       onClick={handleResendOTP}
                       disabled={isResending}
-                      className="text-sm text-blue-600 hover:text-blue-700 font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center mx-auto"
+                      className="text-sm text-blue-600 hover:text-blue-700 font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center mx-auto transition-colors"
                     >
                       {isResending ? (
                         <>
@@ -271,7 +374,7 @@ export default function ResetPasswordPage() {
                       )}
                     </button>
                   ) : (
-                    <p className="text-sm text-gray-500">
+                    <p className="text-sm text-slate-500">
                       Resend available in <span className="font-semibold">{cooldownSeconds}s</span>
                     </p>
                   )}
@@ -280,53 +383,75 @@ export default function ResetPasswordPage() {
             ) : (
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="password" className="text-base">New Password</Label>
-                  <Input
-                    id="password"
-                    name="password"
-                    type="password"
-                    placeholder="••••••••"
-                    value={formData.password}
-                    onChange={(e) => {
-                      setFormData(prev => ({ ...prev, password: e.target.value }))
-                      if (errors.password) setErrors({})
-                    }}
-                    disabled={isSubmitting}
-                    className={errors.password ? 'border-red-500' : ''}
-                  />
+                  <Label htmlFor="password" className="text-base font-semibold">New Password</Label>
+                  <div className="relative">
+                    <Input
+                      id="password"
+                      name="password"
+                      type={showPassword ? "text" : "password"}
+                      placeholder="••••••••"
+                      value={formData.password}
+                      onChange={(e) => {
+                        setFormData(prev => ({ ...prev, password: e.target.value }))
+                        if (errors.password) setErrors({})
+                      }}
+                      disabled={isSubmitting}
+                      className={`h-12 rounded-xl border-2 pr-10 ${errors.password ? 'border-red-300 bg-red-50' : 'border-slate-200 focus:border-blue-500'}`}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors"
+                    >
+                      {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                    </button>
+                  </div>
                   {errors.password && (
                     <p className="text-sm text-red-500">{errors.password}</p>
                   )}
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="confirmPassword" className="text-base">Confirm Password</Label>
-                  <Input
-                    id="confirmPassword"
-                    name="confirmPassword"
-                    type="password"
-                    placeholder="••••••••"
-                    value={formData.confirmPassword}
-                    onChange={(e) => {
-                      setFormData(prev => ({ ...prev, confirmPassword: e.target.value }))
-                      if (errors.confirmPassword) setErrors({})
-                    }}
-                    disabled={isSubmitting}
-                    className={errors.confirmPassword ? 'border-red-500' : ''}
-                  />
+                  <Label htmlFor="confirmPassword" className="text-base font-semibold">Confirm Password</Label>
+                  <div className="relative">
+                    <Input
+                      id="confirmPassword"
+                      name="confirmPassword"
+                      type={showConfirmPassword ? "text" : "password"}
+                      placeholder="••••••••"
+                      value={formData.confirmPassword}
+                      onChange={(e) => {
+                        setFormData(prev => ({ ...prev, confirmPassword: e.target.value }))
+                        if (errors.confirmPassword) setErrors({})
+                      }}
+                      disabled={isSubmitting}
+                      className={`h-12 rounded-xl border-2 pr-10 ${errors.confirmPassword ? 'border-red-300 bg-red-50' : 'border-slate-200 focus:border-blue-500'}`}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors"
+                    >
+                      {showConfirmPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                    </button>
+                  </div>
                   {errors.confirmPassword && (
                     <p className="text-sm text-red-500">{errors.confirmPassword}</p>
                   )}
                 </div>
 
                 {submitError && (
-                  <div className="p-3 bg-red-50 border border-red-200 rounded-lg">
+                  <motion.div
+                    initial={{ opacity: 0, y: -10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="p-4 bg-red-50 border-2 border-red-200 rounded-xl"
+                  >
                     <p className="text-sm text-red-600">{submitError}</p>
-                  </div>
+                  </motion.div>
                 )}
 
                 <Button
                   type="submit"
-                  className="w-full h-12 rounded-full bg-gradient-to-r from-blue-700 to-blue-500 text-white shadow-lg"
+                  className="w-full h-12 rounded-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white shadow-lg shadow-blue-500/30 transition-all"
                   disabled={isSubmitting}
                 >
                   {isSubmitting ? (

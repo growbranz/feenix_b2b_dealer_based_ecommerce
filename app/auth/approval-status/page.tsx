@@ -163,7 +163,7 @@ export default function ApprovalStatusPage() {
       bgColor: 'bg-gradient-to-br from-red-50 to-rose-50',
       borderColor: 'border-red-200',
       title: 'Registration Rejected',
-      description: rejectionReason 
+      description: rejectionReason
         ? `Your registration was rejected for the following reason: ${rejectionReason}`
         : 'Your registration was rejected by our admin team.',
       actionText: 'Browse Products',
@@ -183,7 +183,7 @@ export default function ApprovalStatusPage() {
     },
   }
 
-  const config = statusConfig[status as keyof typeof statusConfig]
+  const config = statusConfig[status as keyof typeof statusConfig] || statusConfig.PENDING
   const StatusIcon = config?.icon || Clock
 
   return (

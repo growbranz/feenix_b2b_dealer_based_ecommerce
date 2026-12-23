@@ -34,39 +34,11 @@ function linearRegression(values: number[]) {
 
 export async function forecastRevenue(filters: { from?: string; to?: string; months?: number } = {}): Promise<ForecastResult> {
   await requireAdmin()
-  const { data, error } = await db.from("payments").select("amount, created_at").in("status", ["CAPTURED", "PAID"])
-  if (error) throw error
-
-  const months = (data || [])
-    .filter((p: any) => isInRange(p.created_at, filters.from, filters.to))
-    .reduce((acc: Record<string, number>, p: any) => {
-      const key = monthKey(new Date(p.created_at))
-      acc[key] = (acc[key] || 0) + Number(p.amount || 0)
-      return acc
-    }, {})
-
-  const sortedKeys = Object.keys(months).sort()
-  const values = sortedKeys.map((k) => months[k])
-  const { slope, intercept } = linearRegression(values)
-  const nextIndex = values.length
-  const nextValue = Math.max(0, intercept + slope * nextIndex)
-
-  const forecast = sortedKeys.map((k, i) => ({
-    label: k,
-    actual: values[i],
-    predicted: Math.max(0, intercept + slope * i),
-    lower: Math.max(0, intercept + slope * i - nextValue * 0.1),
-    upper: intercept + slope * i + nextValue * 0.1,
-  }))
-
-  const lastActual = values[values.length - 1] || 0
-  const growthRate = lastActual > 0 ? ((nextValue - lastActual) / lastActual) * 100 : 0
-
+  // Payments not available in this mode
   return {
-    forecast,
-    nextPeriodValue: nextValue,
-    growthRate: Number(growthRate.toFixed(2)),
-    confidenceInterval: { lower: nextValue * 0.9, upper: nextValue * 1.1 },
+    nextPeriodValue: 0,
+    forecast: [],
+    growthRate: 0,
   }
 }
 

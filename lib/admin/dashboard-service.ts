@@ -77,10 +77,6 @@ export async function getAdminDashboardStats(): Promise<AdminDashboardStats> {
       currentMonthDealersResult,
       previousMonthDealersResult,
       totalProductsResult,
-      currentMonthOrdersResult,
-      previousMonthOrdersResult,
-      currentMonthRevenueResult,
-      previousMonthRevenueResult,
     ] = await Promise.all([
       // Total dealers
       supabaseAdmin
@@ -114,34 +110,6 @@ export async function getAdminDashboardStats(): Promise<AdminDashboardStats> {
       supabaseAdmin
         .from("products")
         .select("id", { count: "exact", head: true }),
-
-      // Orders this month
-      supabaseAdmin
-        .from("orders")
-        .select("id", { count: "exact", head: true })
-        .gte("created_at", currentMonthStart.toISOString()),
-
-      // Orders previous month
-      supabaseAdmin
-        .from("orders")
-        .select("id", { count: "exact", head: true })
-        .gte("created_at", previousMonthStart.toISOString())
-        .lt("created_at", previousMonthEnd.toISOString()),
-
-      // Revenue this month (from paid/captured payments)
-      supabaseAdmin
-        .from("payments")
-        .select("amount")
-        .in("status", ["PAID", "CAPTURED"])
-        .gte("created_at", currentMonthStart.toISOString()),
-
-      // Revenue previous month
-      supabaseAdmin
-        .from("payments")
-        .select("amount")
-        .in("status", ["PAID", "CAPTURED"])
-        .gte("created_at", previousMonthStart.toISOString())
-        .lt("created_at", previousMonthEnd.toISOString()),
     ])
 
     const totalDealers = totalDealersResult.count || 0
@@ -149,22 +117,10 @@ export async function getAdminDashboardStats(): Promise<AdminDashboardStats> {
     const pendingDealers = totalDealers - activeDealers // Inactive dealers = pending approval
     const totalProducts = totalProductsResult.count || 0
     const pendingProducts = 0 // No PENDING status in product_status enum
-    const monthlyOrders = currentMonthOrdersResult.count || 0
-
-    // Calculate revenue
-    const currentMonthRevenue = currentMonthRevenueResult.data?.reduce(
-      (sum: number, p: any) => sum + (p.amount || 0),
-      0
-    ) || 0
-    const previousMonthRevenue = previousMonthRevenueResult.data?.reduce(
-      (sum: number, p: any) => sum + (p.amount || 0),
-      0
-    ) || 0
 
     // Calculate percentage changes
     const currentMonthDealers = currentMonthDealersResult.count || 0
     const previousMonthDealers = previousMonthDealersResult.count || 0
-    const previousMonthOrders = previousMonthOrdersResult.count || 0
 
     const calculatePercentageChange = (current: number, previous: number) => {
       if (previous === 0) return current > 0 ? 100 : 0
@@ -177,8 +133,8 @@ export async function getAdminDashboardStats(): Promise<AdminDashboardStats> {
       pendingDealers: calculatePercentageChange(pendingDealers, previousMonthDealers),
       totalProducts: 0, // Need historical data for accurate calculation
       pendingProducts: 0,
-      revenue: calculatePercentageChange(currentMonthRevenue, previousMonthRevenue),
-      monthlyOrders: calculatePercentageChange(monthlyOrders, previousMonthOrders),
+      revenue: 0,
+      monthlyOrders: 0,
     }
 
     return {
@@ -187,8 +143,8 @@ export async function getAdminDashboardStats(): Promise<AdminDashboardStats> {
       pendingDealers,
       totalProducts,
       pendingProducts,
-      revenue: currentMonthRevenue,
-      monthlyOrders,
+      revenue: 0,
+      monthlyOrders: 0,
       percentageChanges,
     }
   } catch (error) {

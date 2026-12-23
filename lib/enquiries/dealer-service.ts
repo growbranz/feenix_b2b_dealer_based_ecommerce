@@ -3,7 +3,6 @@
 import { revalidatePath } from "next/cache"
 import { createServerClient } from "@/lib/supabase/server"
 import { getCurrentUserProfile } from "@/lib/auth/auth.helpers"
-import { generateOrderNumber } from "@/lib/orders/dealer-utils"
 import { getOrCreateDirectConversation, sendMessage } from "@/lib/chat/actions"
 import type { EnquiryStatus } from "@/types"
 import type {
@@ -16,29 +15,37 @@ import type {
 
 const ENQUIRY_SELECT = `
   id,
+  buyer_id,
   quantity,
   remarks,
   status,
   priority,
-  order_id,
+  source,
+  guest_name,
+  guest_phone,
   created_at,
   updated_at,
   buyer:profiles!enquiries_buyer_id_fkey(id, name, business_name, email, phone, city, state, address),
   assigned_by_profile:profiles!enquiries_assigned_by_fkey(id, name),
-  product:products(id, title, sku, price, category:categories(name), brand:brands(name), model:models(name)),
-  order:orders(id, order_number, status)
+  product:products(id, title, sku, price, category:categories(name), brand:brands(name), model:models(name))
 `
 
 function mapListItem(row: any): DealerEnquiryListItem {
   const product = row.product || {}
+
+  // Use guest_name and guest_phone columns if buyer_id is null
+  const isGuest = !row.buyer_id
+  const guestName = isGuest ? row.guest_name : null
+  const guestPhone = isGuest ? row.guest_phone : null
+
   return {
     id: row.id,
     buyer: {
       id: row.buyer?.id || "",
-      name: row.buyer?.name || "Unknown",
+      name: guestName || row.buyer?.name || (row.buyer_id ? "Unknown" : "Guest"),
       business_name: row.buyer?.business_name || null,
       email: row.buyer?.email || "",
-      phone: row.buyer?.phone || null,
+      phone: guestPhone || row.buyer?.phone || null,
       city: row.buyer?.city || null,
       state: row.buyer?.state || null,
       address: row.buyer?.address || null,
@@ -59,7 +66,6 @@ function mapListItem(row: any): DealerEnquiryListItem {
     assigned_by: row.assigned_by_profile
       ? { id: row.assigned_by_profile.id, name: row.assigned_by_profile.name }
       : null,
-    order: row.order ? { id: row.order.id, order_number: row.order.order_number, status: row.order.status } : null,
     created_at: row.created_at,
     updated_at: row.updated_at || row.created_at,
   }
@@ -163,7 +169,7 @@ async function assertDealerOwnsEnquiry(enquiryId: string, dealerId: string) {
   const supabase: any = await createServerClient()
   const { data, error } = await supabase
     .from("enquiries")
-    .select("id, seller_id, buyer_id, product_id, quantity, status, order_id")
+    .select("id, seller_id, buyer_id, product_id, quantity, status")
     .eq("id", enquiryId)
     .single()
   if (error || !data) throw new Error("Enquiry not found")
@@ -184,128 +190,6 @@ export async function updateDealerEnquiryStatus(enquiryId: string, newStatus: "A
   revalidatePath(`/dealer/enquiries/${enquiryId}`)
   revalidatePath("/dealer/enquiries")
   return { success: true }
-}
-
-/**
- * Explicit "Create Order" action. Only allowed once the dealer has
- * accepted the enquiry, and only once (order_id must be null). Does not
- * fire automatically on accept, per the required workflow. Order creation
- * reuses the existing orders table and the existing `orders_created_stock`
- * DB trigger for inventory reservation - no new stock logic is added here.
- */
-export async function createOrderFromEnquiry(enquiryId: string) {
-  console.log("CREATE ORDER START", { enquiryId })
-
-  const userProfile = await getCurrentUserProfile()
-  console.log("AUTHENTICATED USER", {
-    userId: userProfile?.user?.id,
-    profileId: userProfile?.profile?.id,
-    profileName: userProfile?.profile?.name,
-  })
-  if (!userProfile?.profile?.id) throw new Error("Unauthorized")
-
-  const enquiry = await assertDealerOwnsEnquiry(enquiryId, userProfile.profile.id)
-  console.log("ENQUIRY DATA", {
-    id: enquiry.id,
-    buyer_id: enquiry.buyer_id,
-    seller_id: enquiry.seller_id,
-    product_id: enquiry.product_id,
-    quantity: enquiry.quantity,
-    status: enquiry.status,
-    order_id: enquiry.order_id,
-  })
-
-  if (enquiry.status !== "ACCEPTED") throw new Error("Enquiry must be accepted before creating an order")
-  if (enquiry.order_id) throw new Error("This enquiry already has an order")
-
-  const supabase: any = await createServerClient()
-  console.log("Fetching product for:", enquiry.product_id)
-
-  const { data: product, error: productError } = await supabase
-    .from("products")
-    .select("id, price")
-    .eq("id", enquiry.product_id)
-    .single()
-  if (productError || !product) {
-    console.error("CREATE ORDER SUPABASE ERROR - PRODUCT FETCH", {
-      code: productError?.code,
-      message: productError?.message,
-      details: productError?.details,
-      hint: productError?.hint,
-      fullError: productError,
-    })
-    throw new Error(`Product not found: ${productError?.message || productError?.details || productError?.hint || 'Unknown error'}`)
-  }
-
-  console.log("PRODUCT DATA", { id: product.id, price: product.price })
-
-  const price = Number(product.price || 0)
-  const subtotal = price * enquiry.quantity
-  const tax = 0
-  const total = subtotal + tax
-
-  const orderNumber = generateOrderNumber()
-  const orderPayload = {
-    order_number: orderNumber,
-    buyer_id: enquiry.buyer_id,
-    seller_id: enquiry.seller_id,
-    product_id: enquiry.product_id,
-    quantity: enquiry.quantity,
-    price,
-    subtotal,
-    tax,
-    discount: 0,
-    shipping_charges: 0,
-    total,
-    status: "PENDING",
-    payment_status: "PENDING",
-  }
-
-  console.log("ORDER INSERT PAYLOAD", orderPayload)
-
-  const { data: order, error: orderError } = await supabase
-    .from("orders")
-    .insert(orderPayload)
-    .select("id, order_number, status")
-    .single()
-
-  if (orderError || !order) {
-    console.error("CREATE ORDER SUPABASE ERROR - ORDER INSERT", {
-      code: orderError?.code,
-      message: orderError?.message,
-      details: orderError?.details,
-      hint: orderError?.hint,
-      fullError: orderError,
-    })
-    throw new Error(`Failed to create order: ${orderError?.message || orderError?.details || orderError?.hint || 'Unknown error'}`)
-  }
-
-  console.log("ORDER CREATED SUCCESSFULLY", { id: order.id, order_number: order.order_number, status: order.status })
-
-  console.log("Updating enquiry with order_id and status")
-  const { error: linkError } = await supabase
-    .from("enquiries")
-    .update({ order_id: order.id, status: "COMPLETED" })
-    .eq("id", enquiryId)
-
-  if (linkError) {
-    console.error("CREATE ORDER SUPABASE ERROR - ENQUIRY UPDATE", {
-      code: linkError?.code,
-      message: linkError?.message,
-      details: linkError?.details,
-      hint: linkError?.hint,
-      fullError: linkError,
-    })
-    throw new Error(`Failed to link order to enquiry: ${linkError?.message || linkError?.details || linkError?.hint || 'Unknown error'}`)
-  }
-
-  console.log("ENQUIRY UPDATED SUCCESSFULLY")
-
-  revalidatePath(`/dealer/enquiries/${enquiryId}`)
-  revalidatePath("/dealer/enquiries")
-  revalidatePath("/dealer/orders")
-  console.log("CREATE ORDER COMPLETE", { orderId: order.id, orderNumber: order.order_number })
-  return { success: true, order }
 }
 
 /**

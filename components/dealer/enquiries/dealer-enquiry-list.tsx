@@ -126,7 +126,14 @@ export function DealerEnquiryList({ initialEnquiries }: DealerEnquiryListProps) 
                 {paginated.map((e) => (
                   <tr key={e.id} className="border-b border-slate-100 transition-colors hover:bg-slate-50/60">
                     <td className="px-4 py-3 text-sm font-medium text-slate-900">{e.product.title}</td>
-                    <td className="px-4 py-3 text-sm text-slate-700">{e.buyer.name}</td>
+                    <td className="px-4 py-3 text-sm text-slate-700">
+                      <div className="flex flex-col">
+                        <span>{e.buyer.name}</span>
+                        {e.buyer.phone && (
+                          <span className="text-xs text-slate-500">{e.buyer.phone}</span>
+                        )}
+                      </div>
+                    </td>
                     <td className="px-4 py-3 text-sm text-slate-700">{e.quantity}</td>
                     <td className="px-4 py-3"><Badge className={cn("text-xs capitalize", priorityBadge[e.priority])}>{e.priority.toLowerCase()}</Badge></td>
                     <td className="px-4 py-3"><Badge className={cn("text-xs capitalize", statusStyles[e.status])}>{e.status.toLowerCase()}</Badge></td>

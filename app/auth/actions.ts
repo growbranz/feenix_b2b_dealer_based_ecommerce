@@ -291,6 +291,81 @@ export async function getCurrentProfileAction(userId: string) {
 }
 
 /**
+ * Server action to find user email by phone number
+ * Used for phone-based password reset
+ */
+export async function findEmailByPhoneAction(phone: string): Promise<{ success: boolean; email?: string; error?: string }> {
+  try {
+    // Clean phone number - keep only last 10 digits
+    const cleanPhone = phone.replace(/[^0-9]/g, '').slice(-10)
+
+    console.log('[findEmailByPhoneAction] Looking for phone:', cleanPhone)
+
+    const { data, error } = await supabaseAdmin
+      .from('profiles')
+      .select('email, phone')
+      .eq('phone', cleanPhone)
+      .order('created_at', { ascending: false })
+      .limit(1)
+
+    if (error) {
+      console.error('[findEmailByPhoneAction] Database error:', error)
+      return {
+        success: false,
+        error: 'Database error occurred',
+      }
+    }
+
+    if (!data || data.length === 0) {
+      console.log('[findEmailByPhoneAction] No profiles found for phone:', cleanPhone)
+      return {
+        success: false,
+        error: 'If an account exists with this phone number, you will receive an OTP.',
+      }
+    }
+
+    const profile = data[0]
+    console.log('[findEmailByPhoneAction] Phone matched, email:', profile.email)
+    return {
+      success: true,
+      email: profile.email,
+    }
+  } catch (error) {
+    console.error('[findEmailByPhoneAction] Unexpected error:', error)
+    return {
+      success: false,
+      error: 'An unexpected error occurred',
+    }
+  }
+}
+
+/**
+ * Server action to update password by phone number
+ * For phone-based password reset
+ */
+export async function updatePasswordByPhoneAction(phone: string, password: string): Promise<AuthResponse> {
+  try {
+    // First find the email associated with the phone
+    const findResult = await findEmailByPhoneAction(phone)
+
+    if (!findResult.success || !findResult.email) {
+      return {
+        success: false,
+        error: 'Unable to verify phone number. Please try again.',
+      }
+    }
+
+    // Use the email to update password
+    return await updatePasswordByEmailAction(findResult.email, password)
+  } catch (error) {
+    return {
+      success: false,
+      error: 'An unexpected error occurred while updating password',
+    }
+  }
+}
+
+/**
  * Convert Supabase error messages to user-friendly messages
  */
 function getErrorMessage(message: string): string {

@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { motion } from "framer-motion"
+import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Badge } from "@/components/ui/badge"
@@ -57,6 +58,7 @@ interface PendingAction {
 }
 
 export function ProductManagement() {
+  const router = useRouter()
   const [products, setProducts] = React.useState<AdminProduct[]>([])
   const [totalProducts, setTotalProducts] = React.useState(0)
   const [loading, setLoading] = React.useState(true)
@@ -354,7 +356,7 @@ export function ProductManagement() {
               Moderate, approve, and manage all product listings. Review dealer submissions, control visibility, and maintain marketplace quality.
             </p>
           </div>
-          <Button className="rounded-full px-4 sm:px-6 bg-white text-blue-900 hover:bg-blue-50 w-full sm:w-auto">
+          <Button className="rounded-full px-4 sm:px-6 bg-white text-blue-900 hover:bg-blue-50 w-full sm:w-auto" onClick={() => router.push('/admin/products/add')}>
             <Plus className="mr-2 h-4 w-4" />
             Add Product
           </Button>

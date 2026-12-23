@@ -51,10 +51,10 @@ export function AddProductForm({
       oem_number: "",
       compatible_models: "",
       description: "",
-      price: 0,
-      bulk_price: undefined,
+      price: "",
+      bulk_price: "",
       warranty: "",
-      stock: 0,
+      stock: "",
       minimum_order: 1,
       images: [],
     }),
@@ -123,7 +123,7 @@ export function AddProductForm({
                           <SelectTrigger className="h-11">
                             <SelectValue placeholder="Select category" />
                           </SelectTrigger>
-                          <SelectContent>
+                          <SelectContent className="bg-white border-slate-200 shadow-lg">
                             {categories.map((c) => (
                               <SelectItem key={c.id} value={c.id}>
                                 {c.name}
@@ -148,7 +148,7 @@ export function AddProductForm({
                           <SelectTrigger className="h-11">
                             <SelectValue placeholder="Select brand" />
                           </SelectTrigger>
-                          <SelectContent>
+                          <SelectContent className="bg-white border-slate-200 shadow-lg">
                             {brands.map((b) => (
                               <SelectItem key={b.id} value={b.id}>
                                 {b.name}
@@ -176,7 +176,7 @@ export function AddProductForm({
                           <SelectTrigger className="h-11">
                             <SelectValue placeholder="Select model" />
                           </SelectTrigger>
-                          <SelectContent>
+                          <SelectContent className="bg-white border-slate-200 shadow-lg">
                             {models.map((m) => (
                               <SelectItem key={m.id} value={m.id}>
                                 {m.name}
@@ -188,7 +188,7 @@ export function AddProductForm({
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="sku" className="text-sm font-semibold">SKU *</Label>
+                    <Label htmlFor="sku" className="text-sm font-semibold">Model Number *</Label>
                     <Input {...methods.register("sku")} placeholder="Enter SKU" className="h-11" />
                   </div>
                 </div>
@@ -229,9 +229,9 @@ export function AddProductForm({
                   <div className="space-y-2">
                     <Label htmlFor="price" className="text-sm font-semibold">Dealer Price (₹) *</Label>
                     <Input
-                      {...methods.register("price", { valueAsNumber: true })}
+                      {...methods.register("price")}
                       type="number"
-                      placeholder="0.00"
+                      placeholder="Enter price"
                       className="h-11"
                     />
                   </div>
@@ -269,9 +269,9 @@ export function AddProductForm({
                   <div className="space-y-2">
                     <Label htmlFor="stock" className="text-sm font-semibold">Stock Quantity *</Label>
                     <Input
-                      {...methods.register("stock", { valueAsNumber: true })}
+                      {...methods.register("stock")}
                       type="number"
-                      placeholder="0"
+                      placeholder="Enter quantity"
                       min={0}
                       className="h-11"
                     />

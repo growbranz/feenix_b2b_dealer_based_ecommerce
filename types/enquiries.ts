@@ -31,12 +31,6 @@ export interface DealerEnquiryTimelineEvent {
   timestamp: string
 }
 
-export interface DealerEnquiryOrderRef {
-  id: string
-  order_number: string
-  status: string
-}
-
 export interface DealerEnquiryListItem {
   id: string
   buyer: DealerEnquiryBuyer
@@ -46,7 +40,6 @@ export interface DealerEnquiryListItem {
   status: EnquiryStatus
   priority: EnquiryPriority
   assigned_by: { id: string; name: string } | null
-  order: DealerEnquiryOrderRef | null
   created_at: string
   updated_at: string
 }

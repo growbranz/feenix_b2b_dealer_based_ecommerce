@@ -4,33 +4,11 @@ export type ProductStatus = 'DRAFT' | 'PENDING_APPROVAL' | 'APPROVED' | 'REJECTE
 export type BannerStatus = 'APPROVED' | 'INAPPROVED' | 'SCHEDULED' | 'EXPIRED'
 export type EnquiryStatus = 'PENDING' | 'ASSIGNED' | 'ACCEPTED' | 'REJECTED' | 'COMPLETED'
 export type EnquiryPriority = 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT'
-export type OrderStatus =
-  | 'PENDING'
-  | 'CONFIRMED'
-  | 'PROCESSING'
-  | 'PACKED'
-  | 'SHIPPED'
-  | 'DELIVERED'
-  | 'COMPLETED'
-  | 'CANCELLED'
-  | 'RETURNED'
-  | 'REFUNDED'
-export type PaymentStatus =
-  | 'PENDING'
-  | 'CREATED'
-  | 'AUTHORIZED'
-  | 'CAPTURED'
-  | 'PAID'
-  | 'FAILED'
-  | 'CANCELLED'
-  | 'REFUNDED'
-  | 'PARTIALLY_REFUNDED'
+export type OTPType = 'email_verification' | 'password_reset' | 'phone_verification' | 'phone_password_reset'
 
 export type InventoryMovementType =
   | 'PURCHASE'
   | 'SALE'
-  | 'RESERVATION'
-  | 'RELEASE'
   | 'TRANSFER'
   | 'ADJUSTMENT'
   | 'RETURN'
@@ -144,7 +122,6 @@ export interface Enquiry {
   status: EnquiryStatus
   priority: EnquiryPriority
   assigned_by: string | null
-  order_id: string | null
   created_at: string
   updated_at: string
 }
@@ -158,123 +135,12 @@ export interface EnquiryStatusHistory {
   created_at: string
 }
 
-export interface Order {
-  id: string
-  order_number: string
-  buyer_id: string
-  seller_id: string
-  product_id: string
-  quantity: number
-  price: number
-  subtotal: number
-  tax: number
-  discount: number
-  shipping_charges: number
-  total: number
-  status: OrderStatus
-  payment_status: PaymentStatus
-  courier: string | null
-  tracking_number: string | null
-  expected_delivery: string | null
-  created_at: string
-  updated_at: string
-}
-
-export interface OrderItemRow {
-  id: string
-  order_id: string
-  product_id: string
-  quantity: number
-  price: number
-  subtotal: number
-  tax: number
-  discount: number
-  total: number
-  created_at: string
-  updated_at: string
-}
-
-export interface OrderStatusHistory {
-  id: string
-  order_id: string
-  status: OrderStatus
-  actor_id: string | null
-  note: string | null
-  created_at: string
-}
-
-export interface OrderDocumentRow {
-  id: string
-  order_id: string
-  type: 'INVOICE' | 'DISPATCH' | 'OTHER'
-  name: string
-  file_url: string | null
-  uploaded_by: string | null
-  created_at: string
-}
-
-export interface Payment {
-  id: string
-  order_id: string
-  dealer_id: string | null
-  customer_id: string | null
-  razorpay_order_id: string | null
-  razorpay_payment_id: string | null
-  amount: number
-  gst: number
-  discount: number
-  shipping: number
-  currency: string
-  status: PaymentStatus
-  payment_method: string | null
-  invoice_id: string | null
-  notes: string | null
-  paid_at: string | null
-  created_at: string
-  updated_at: string
-}
-
-export interface Invoice {
-  id: string
-  invoice_number: string
-  order_id: string
-  payment_id: string | null
-  dealer_id: string | null
-  customer_id: string | null
-  product_id: string | null
-  title: string | null
-  quantity: number
-  price: number
-  hsn: string | null
-  gst_rate: number
-  gst_amount: number
-  discount: number
-  shipping: number
-  subtotal: number
-  total: number
-  line_items: any
-  status: string
-  created_at: string
-  updated_at: string
-}
-
-export interface PaymentAuditLog {
-  id: string
-  payment_id: string | null
-  order_id: string | null
-  action: string
-  actor_id: string | null
-  metadata: any
-  created_at: string
-}
-
 export interface Inventory {
   id: string
   product_id: string
   dealer_id: string | null
   warehouse_id: string | null
   available_stock: number
-  reserved_stock: number
   low_stock_limit: number
   critical_stock_limit: number
   recommended_reorder_level: number
@@ -452,6 +318,75 @@ export interface CompatibleModel {
   updated_at: string
   created_by: string | null
   updated_by: string | null
+}
+
+// Order-related types (placeholder for future implementation)
+export interface Order {
+  id: string
+  order_number: string
+  buyer_id: string
+  seller_id: string
+  status: string
+  total_amount: number
+  created_at: string
+  updated_at: string
+}
+
+export interface OrderItemRow {
+  id: string
+  order_id: string
+  product_id: string
+  quantity: number
+  price: number
+  created_at: string
+  updated_at: string
+}
+
+export interface OrderStatusHistory {
+  id: string
+  order_id: string
+  status: string
+  actor_id: string | null
+  note: string | null
+  created_at: string
+}
+
+export interface OrderDocumentRow {
+  id: string
+  order_id: string
+  document_type: string
+  document_url: string
+  created_at: string
+}
+
+export interface Payment {
+  id: string
+  order_id: string
+  amount: number
+  status: string
+  payment_method: string
+  created_at: string
+  updated_at: string
+  paid_at: string | null
+}
+
+export interface Invoice {
+  id: string
+  order_id: string
+  invoice_number: string
+  amount: number
+  status: string
+  created_at: string
+  updated_at: string
+}
+
+export interface PaymentAuditLog {
+  id: string
+  payment_id: string
+  action: string
+  actor_id: string | null
+  metadata: Record<string, any>
+  created_at: string
 }
 
 // Database type for Supabase

@@ -23,7 +23,6 @@ import {
   X,
   MessageSquare,
   History,
-  CreditCard,
   Inbox,
 } from "lucide-react"
 
@@ -32,11 +31,9 @@ const navItems: DealerSidebarItem[] = [
   { title: "My Products", href: ROUTES.DEALER_PRODUCTS, icon: Package },
   { title: "Inventory", href: ROUTES.DEALER_INVENTORY, icon: Warehouse },
   { title: "Inventory History", href: "/dealer/inventory/history", icon: History },
-  { title: "Payments", href: ROUTES.DEALER_PAYMENTS, icon: CreditCard },
   { title: "Enquiries", href: "/dealer/enquiries", icon: MessageSquare },
   { title: "My Enquiries", href: "/dealer/my-enquiries", icon: Inbox },
   { title: "Add Product", href: ROUTES.DEALER_ADD_PRODUCT, icon: PackagePlus },
-  { title: "Orders", href: "/dealer/orders", icon: ShoppingCart },
   { title: "Profile", href: ROUTES.DEALER_PROFILE, icon: User },
   { title: "Settings", href: ROUTES.DEALER_SETTINGS, icon: Settings },
 ]

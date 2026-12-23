@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { Button } from "@/components/ui/button"
-import { ChevronLeft, ChevronRight, ZoomIn } from "lucide-react"
+import { ChevronLeft, ChevronRight, ZoomIn, Loader2 } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 export interface ProductGalleryProps {
@@ -14,12 +14,29 @@ export interface ProductGalleryProps {
 export function ProductGallery({ images, alt = "Product image", className }: ProductGalleryProps) {
   const [currentIndex, setCurrentIndex] = React.useState(0)
   const [isZoomed, setIsZoomed] = React.useState(false)
+  const [loading, setLoading] = React.useState(true)
+  const [imageLoaded, setImageLoaded] = React.useState(false)
+
+  // Reset loading state when images change
+  React.useEffect(() => {
+    setLoading(true)
+    setImageLoaded(false)
+  }, [images])
+
+  const handleImageLoad = () => {
+    setImageLoaded(true)
+    setLoading(false)
+  }
 
   const nextImage = () => {
+    setLoading(true)
+    setImageLoaded(false)
     setCurrentIndex((prev) => (prev + 1) % images.length)
   }
 
   const prevImage = () => {
+    setLoading(true)
+    setImageLoaded(false)
     setCurrentIndex((prev) => (prev - 1 + images.length) % images.length)
   }
 
@@ -34,14 +51,21 @@ export function ProductGallery({ images, alt = "Product image", className }: Pro
   return (
     <div className={cn("space-y-4", className)}>
       <div className="relative aspect-square bg-slate-50 rounded-2xl overflow-hidden group border border-slate-100 shadow-[0_4px_24px_-10px_rgba(30,41,59,0.06)]">
+        {loading && (
+          <div className="absolute inset-0 flex items-center justify-center bg-slate-50 z-10">
+            <Loader2 className="h-8 w-8 text-slate-400 animate-spin" />
+          </div>
+        )}
         <img
           src={images[currentIndex]}
           alt={`${alt} ${currentIndex + 1}`}
           className={cn(
             "w-full h-full object-cover transition-transform duration-300",
-            isZoomed ? "scale-150 cursor-zoom-out" : "cursor-zoom-in"
+            isZoomed ? "scale-150 cursor-zoom-out" : "cursor-zoom-in",
+            loading ? "opacity-0" : "opacity-100"
           )}
           onClick={() => setIsZoomed(!isZoomed)}
+          onLoad={handleImageLoad}
         />
         {images.length > 1 && (
           <>

@@ -136,7 +136,6 @@ export default async function ReportsPage() {
                 <tr>
                   <th className="px-4 py-3 font-medium">Dealer</th>
                   <th className="px-4 py-3 font-medium">Total Stock</th>
-                  <th className="px-4 py-3 font-medium">Reserved</th>
                   <th className="px-4 py-3 font-medium">Value</th>
                 </tr>
               </thead>
@@ -145,7 +144,6 @@ export default async function ReportsPage() {
                   <tr key={dealer.dealer_id} className="hover:bg-slate-50">
                     <td className="px-4 py-3 font-medium">{dealer.dealer_name}</td>
                     <td className="px-4 py-3">{dealer.total_stock}</td>
-                    <td className="px-4 py-3">{dealer.reserved_stock}</td>
                     <td className="px-4 py-3">{currencyFormatter(dealer.total_value)}</td>
                   </tr>
                 ))}

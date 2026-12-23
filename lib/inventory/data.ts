@@ -61,11 +61,9 @@ export async function getInventoryStats(options: { dealerId?: string; warehouseI
     return {
       total_stock: 0,
       available_stock: 0,
-      reserved_stock: 0,
       low_stock: 0,
       out_of_stock: 0,
       inventory_value: 0,
-      reserved_value: 0,
       todays_movement: 0,
     }
   }
@@ -73,21 +71,16 @@ export async function getInventoryStats(options: { dealerId?: string; warehouseI
   const rows = (data || []) as any[]
   let total_stock = 0
   let available_stock = 0
-  let reserved_stock = 0
   let low_stock = 0
   let out_of_stock = 0
   let inventory_value = 0
-  let reserved_value = 0
 
   for (const row of rows) {
     const available = row.available_stock || 0
-    const reserved = row.reserved_stock || 0
     const price = Number(row.product?.price || 0)
-    total_stock += available + reserved
+    total_stock += available
     available_stock += available
-    reserved_stock += reserved
     inventory_value += available * price
-    reserved_value += reserved * price
 
     if (available === 0) out_of_stock += 1
     else if (available <= (row.low_stock_limit || 10)) low_stock += 1
@@ -111,11 +104,9 @@ export async function getInventoryStats(options: { dealerId?: string; warehouseI
   return {
     total_stock,
     available_stock,
-    reserved_stock,
     low_stock,
     out_of_stock,
     inventory_value,
-    reserved_value,
     todays_movement,
   }
 }
@@ -165,7 +156,6 @@ export async function getInventoryItems(
     const modelName = product?.model?.name || ""
     const dealerName = product?.dealer?.business_name || product?.dealer?.name || ""
     const available = row.available_stock || 0
-    const reserved = row.reserved_stock || 0
     const lowLimit = row.low_stock_limit || 10
     const criticalLimit = row.critical_stock_limit || 5
     const images = product?.images || []
@@ -181,7 +171,7 @@ export async function getInventoryItems(
       category: categoryName,
       price: Number(product?.price || 0),
       stock: available,
-      total_stock: available + reserved,
+      total_stock: available,
       minimum_stock: lowLimit,
       stock_status: getStockStatus(available, lowLimit, criticalLimit),
       product_status: product?.status || "INACTIVE",
@@ -482,8 +472,8 @@ export async function getProductMovementReport(
       id: p.id,
       title: p.title,
       sku: p.sku || p.slug,
-      total_quantity: r.available_stock + r.reserved_stock,
-      total_value: (r.available_stock + r.reserved_stock) * Number(p.price || 0),
+      total_quantity: r.available_stock,
+      total_value: r.available_stock * Number(p.price || 0),
       movement_count: sales?.filter((s: any) => s.product_id === p.id).length || 0,
       last_movement_at: lastMovement,
     }
@@ -504,7 +494,7 @@ export async function getProductMovementReport(
 }
 
 export async function getDealerInventoryReport(): Promise<
-  { dealer_id: string; dealer_name: string; total_stock: number; total_value: number; reserved_stock: number }[]
+  { dealer_id: string; dealer_name: string; total_stock: number; total_value: number }[]
 > {
   const supabase = await createServerClient()
   const { data, error } = await supabase
@@ -521,7 +511,7 @@ export async function getDealerInventoryReport(): Promise<
     return []
   }
 
-  const map = new Map<string, { dealer_id: string; dealer_name: string; total_stock: number; total_value: number; reserved_stock: number }>()
+  const map = new Map<string, { dealer_id: string; dealer_name: string; total_stock: number; total_value: number }>()
   for (const row of (data || []) as any[]) {
     const dealer = row.product?.dealer
     const id = dealer?.id || row.dealer_id || NIL_UUID
@@ -530,12 +520,10 @@ export async function getDealerInventoryReport(): Promise<
       dealer_name: dealer?.business_name || dealer?.name || "Unknown",
       total_stock: 0,
       total_value: 0,
-      reserved_stock: 0,
     }
-    const qty = (row.available_stock || 0) + (row.reserved_stock || 0)
+    const qty = row.available_stock || 0
     existing.total_stock += qty
     existing.total_value += qty * Number(row.product?.price || 0)
-    existing.reserved_stock += row.reserved_stock || 0
     map.set(id, existing)
   }
 

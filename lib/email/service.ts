@@ -12,17 +12,16 @@ async function getSettings() {
   if (error || !data) {
     return {
       sender_name: "Feenix Repair",
-      sender_email: "onboarding@resend.dev", // Use Resend's free testing domain
-      reply_to: "onboarding@resend.dev",
+      sender_email: process.env.EMAIL_FROM || "noreply@feenixrepair.com", // Change to your verified domain
+      reply_to: process.env.EMAIL_REPLY_TO || "feenixrepair@gmail.com",
       provider: "resend",
       enabled: true,
     }
   }
-  // Override sender email to use Resend's free domain even if settings exist
   return {
     ...data,
-    sender_email: "onboarding@resend.dev",
-    reply_to: "onboarding@resend.dev",
+    sender_email: data.sender_email || process.env.EMAIL_FROM || "noreply@feenixrepair.com",
+    reply_to: data.reply_to || process.env.EMAIL_REPLY_TO || "feenixrepair@gmail.com",
   }
 }
 

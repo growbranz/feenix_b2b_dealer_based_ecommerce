@@ -161,12 +161,6 @@ export function BuyerEnquiryDetail({
         Refresh Status
       </Button>
 
-      {enquiry.order && (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
-          This enquiry was converted to order <span className="font-semibold">{enquiry.order.order_number}</span>
-        </div>
-      )}
-
       {/* Lifecycle Progress */}
       <Card className="rounded-2xl border-slate-200 shadow-sm">
         <CardHeader className="pb-3">
@@ -317,7 +311,7 @@ export function BuyerEnquiryDetail({
                 Open Chat
               </Button>
             </Link>
-            {enquiry.latestQuotation && !enquiry.order && enquiry.status === "ACCEPTED" && !accepted && (
+            {enquiry.latestQuotation && enquiry.status === "ACCEPTED" && !accepted && (
               <>
                 <Button onClick={handleAccept} disabled={isAccepting} className="bg-emerald-600 text-white hover:bg-emerald-700">
                   <CheckCircle2 className="mr-2 h-4 w-4" />

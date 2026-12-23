@@ -2,12 +2,12 @@
 
 import * as React from "react"
 import { usePathname } from "next/navigation"
-import { Menu, Search, Bell } from "lucide-react"
+import { Menu, Bell } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 import { DealerBreadcrumb } from "./breadcrumb"
 import { UserMenu } from "./user-menu"
+import { GlobalSearch } from "@/components/website/global-search"
 
 interface DealerNavbarProps {
   onMenuClick: () => void
@@ -16,12 +16,6 @@ interface DealerNavbarProps {
 
 export function DealerNavbar({ onMenuClick, className }: DealerNavbarProps) {
   const pathname = usePathname()
-  const [searchValue, setSearchValue] = React.useState("")
-
-  // Clear search when route changes
-  React.useEffect(() => {
-    setSearchValue("")
-  }, [pathname])
 
   return (
     <header
@@ -44,15 +38,8 @@ export function DealerNavbar({ onMenuClick, className }: DealerNavbarProps) {
       </div>
 
       <div className="flex flex-1 items-center justify-end gap-3">
-        <div className="relative hidden w-full max-w-xs sm:block">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-          <Input
-            type="search"
-            placeholder="Search products, orders..."
-            value={searchValue}
-            onChange={(e) => setSearchValue(e.target.value)}
-            className="h-10 rounded-full border-slate-200 bg-slate-100/50 pl-9 pr-4 text-slate-600 placeholder:text-slate-400 focus-visible:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-500/20"
-          />
+        <div className="hidden w-full max-w-xs sm:block">
+          <GlobalSearch />
         </div>
 
         <Button

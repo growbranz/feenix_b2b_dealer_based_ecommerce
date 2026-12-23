@@ -39,7 +39,6 @@ async function upsertInventory(
   dealerId: string | null,
   warehouseId: string | null,
   availableDelta: number,
-  reservedDelta: number,
   lowStockLimit: number,
   criticalStockLimit: number,
   recommendedReorderLevel: number
@@ -50,12 +49,10 @@ async function upsertInventory(
 
   if (existing) {
     const newAvailable = Math.max(0, existing.available_stock + availableDelta)
-    const newReserved = Math.max(0, existing.reserved_stock + reservedDelta)
     const { data, error } = await supabase
       .from("inventory")
       .update({
         available_stock: newAvailable,
-        reserved_stock: newReserved,
         low_stock_limit: lowStockLimit,
         critical_stock_limit: criticalStockLimit,
         recommended_reorder_level: recommendedReorderLevel,
@@ -75,7 +72,6 @@ async function upsertInventory(
       dealer_id: dealerId,
       warehouse_id: warehouseId,
       available_stock: Math.max(0, availableDelta),
-      reserved_stock: Math.max(0, reservedDelta),
       low_stock_limit: lowStockLimit,
       critical_stock_limit: criticalStockLimit,
       recommended_reorder_level: recommendedReorderLevel,
@@ -91,8 +87,6 @@ async function insertLedger(
   productId: string,
   previousQty: number,
   updatedQty: number,
-  previousReserved: number,
-  updatedReserved: number,
   movementType: any,
   reason: string,
   userId: string,
@@ -109,8 +103,6 @@ async function insertLedger(
     user_id: userId,
     previous_quantity: previousQty,
     updated_quantity: updatedQty,
-    previous_reserved: previousReserved,
-    updated_reserved: updatedReserved,
     movement_type: movementType,
     reason,
   })
@@ -139,7 +131,6 @@ export async function ensureInventoryForProduct(
       dealer_id: dealerId,
       warehouse_id: null,
       available_stock: initialStock,
-      reserved_stock: 0,
       low_stock_limit: 10,
       critical_stock_limit: 5,
       recommended_reorder_level: 20,
@@ -181,8 +172,6 @@ export async function adjustStock(input: StockAdjustmentInput) {
     input.productId,
     existing.available_stock,
     newAvailable,
-    existing.reserved_stock,
-    existing.reserved_stock,
     input.movementType,
     input.reason || "Stock adjustment",
     userProfile.user.id,
@@ -356,7 +345,6 @@ export async function approveTransfer(transferId: string) {
       transfer.to_dealer_id,
       transfer.to_warehouse_id,
       transfer.quantity,
-      0,
       source.low_stock_limit,
       source.critical_stock_limit,
       source.recommended_reorder_level
@@ -378,8 +366,6 @@ export async function approveTransfer(transferId: string) {
     transfer.product_id,
     source.available_stock,
     source.available_stock - transfer.quantity,
-    source.reserved_stock,
-    source.reserved_stock,
     "TRANSFER",
     `Transfer approved: ${transfer.quantity} units`,
     user.id,
@@ -397,8 +383,6 @@ export async function approveTransfer(transferId: string) {
       transfer.product_id,
       destinationExisting.available_stock - transfer.quantity,
       destinationExisting.available_stock,
-      destinationExisting.reserved_stock,
-      destinationExisting.reserved_stock,
       "TRANSFER",
       `Transfer received: ${transfer.quantity} units`,
       user.id,

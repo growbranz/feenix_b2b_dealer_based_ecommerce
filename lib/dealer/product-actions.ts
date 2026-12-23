@@ -11,19 +11,19 @@ import {
 } from "@/lib/notifications/dealer-product-notifications"
 
 /**
- * Create a new product as PENDING_APPROVAL
- * Only verified dealers can create products
- * Products are immediately visible on website but without verified badge until admin approval
+ * Create a new product
+ * - Dealers create products as PENDING_APPROVAL (visible on website but without verified badge until admin approval)
+ * - Admins create products as APPROVED (immediately visible with verified badge)
  */
 export async function createProduct(data: any): Promise<{ success: boolean; error?: string; productId?: string }> {
   const supabase = await createServerClient()
   const { data: { user }, error: userError } = await supabase.auth.getUser()
-  
+
   if (userError || !user) {
     return { success: false, error: "You must be logged in to create a product" }
   }
 
-  // Check if dealer is verified
+  // Check user role and dealer status
   const { data: profile, error: profileError } = await (supabase
     .from("profiles") as any)
     .select("dealer_status, role, name, business_name")
@@ -35,19 +35,23 @@ export async function createProduct(data: any): Promise<{ success: boolean; erro
     return { success: false, error: `Failed to fetch your profile: ${profileError?.message || "Unknown error"}` }
   }
 
-  if (profile.role !== "DEALER") {
-    return { success: false, error: "Only dealers can create products" }
+  // Allow both ADMIN and DEALER roles to create products
+  if (profile.role !== "DEALER" && profile.role !== "ADMIN") {
+    return { success: false, error: "Only dealers and admins can create products" }
   }
 
-  if (profile.dealer_status !== "VERIFIED") {
-    return { 
-      success: false, 
-      error: `Your dealer account is ${profile.dealer_status}. Only verified dealers can create products.` 
+  // For dealers, check if they are verified
+  if (profile.role === "DEALER" && profile.dealer_status !== "VERIFIED") {
+    return {
+      success: false,
+      error: `Your dealer account is ${profile.dealer_status}. Only verified dealers can create products.`
     }
   }
-  console.log("Dealer status check - dealer_status:", profile.dealer_status, "role:", profile.role)
+  console.log("User status check - dealer_status:", profile.dealer_status, "role:", profile.role)
 
-  // Create product with PENDING_APPROVAL status (visible on website but not verified)
+  // Admins create products as APPROVED, dealers create as PENDING_APPROVAL
+  const productStatus = profile.role === "ADMIN" ? "APPROVED" : "PENDING_APPROVAL"
+
   // Generate unique slug by appending timestamp
   const baseSlug = slugify(data.title)
   const timestamp = Date.now().toString(36)
@@ -71,9 +75,9 @@ export async function createProduct(data: any): Promise<{ success: boolean; erro
     condition: data.condition || null,
     quality: data.quality || null,
     warranty: data.warranty || null,
-    status: "PENDING_APPROVAL", // Start as PENDING_APPROVAL - visible on website without verified badge
+    status: productStatus, // APPROVED for admins, PENDING_APPROVAL for dealers
     featured: false,
-    submitted_at: new Date().toISOString(),
+    submitted_at: productStatus === "PENDING_APPROVAL" ? new Date().toISOString() : null,
   }
 
   console.log("=== PRODUCT CREATION START ===")
@@ -219,18 +223,21 @@ export async function submitProductForApproval(productId: string): Promise<{ suc
 }
 
 /**
- * Update product (only if dealer is verified)
- * If product was APPROVED, significant changes should reset to PENDING_APPROVAL
+ * Update product
+ * - Dealers can update their own products
+ * - Admins can update any product
+ * - If dealer edits an APPROVED product, it resets to PENDING_APPROVAL for review
+ * - Admins can edit APPROVED products without changing status
  */
 export async function updateProduct(productId: string, data: any): Promise<{ success: boolean; error?: string }> {
   const supabase = await createServerClient()
   const { data: { user }, error: userError } = await supabase.auth.getUser()
-  
+
   if (userError || !user) {
     return { success: false, error: "You must be logged in" }
   }
 
-  // Check if dealer is verified
+  // Check user role and dealer status
   const { data: profile, error: profileError } = await (supabase
     .from("profiles") as any)
     .select("dealer_status, role, name")
@@ -241,38 +248,46 @@ export async function updateProduct(productId: string, data: any): Promise<{ suc
     return { success: false, error: "Failed to fetch your profile" }
   }
 
-  if (profile.role !== "DEALER") {
-    return { success: false, error: "Only dealers can update products" }
+  // Allow both ADMIN and DEALER roles to update products
+  if (profile.role !== "DEALER" && profile.role !== "ADMIN") {
+    return { success: false, error: "Only dealers and admins can update products" }
   }
 
-  if (profile.dealer_status !== "VERIFIED") {
-    return { 
-      success: false, 
-      error: `Your dealer account is ${profile.dealer_status}. Only verified dealers can update products.` 
+  // For dealers, check if they are verified
+  if (profile.role === "DEALER" && profile.dealer_status !== "VERIFIED") {
+    return {
+      success: false,
+      error: `Your dealer account is ${profile.dealer_status}. Only verified dealers can update products.`
     }
   }
 
   // Get current product
   const { data: currentProduct, error: productError } = await (supabase
     .from("products") as any)
-    .select("status, title")
+    .select("status, title, dealer_id")
     .eq("id", productId)
-    .eq("dealer_id", user.id)
     .single()
 
   if (productError || !currentProduct) {
-    return { success: false, error: "Product not found or you don't have permission" }
+    return { success: false, error: "Product not found" }
+  }
+
+  // Check permission: dealers can only update their own products, admins can update any
+  if (profile.role === "DEALER" && currentProduct.dealer_id !== user.id) {
+    return { success: false, error: "You don't have permission to update this product" }
   }
 
   // Determine new status
   let newStatus = currentProduct.status
-  if (currentProduct.status === "APPROVED") {
-    // If editing an approved product, reset to PENDING_APPROVAL for review
-    newStatus = "PENDING_APPROVAL"
-  } else if (currentProduct.status === "REJECTED") {
-    // If editing a rejected product, submit for review again
-    newStatus = "PENDING_APPROVAL"
+  if (profile.role === "DEALER") {
+    // Dealers editing approved products reset to PENDING_APPROVAL for review
+    if (currentProduct.status === "APPROVED") {
+      newStatus = "PENDING_APPROVAL"
+    } else if (currentProduct.status === "REJECTED") {
+      newStatus = "PENDING_APPROVAL"
+    }
   }
+  // Admins keep the current status when editing
 
   // Update product
   const updatePayload = {
@@ -338,11 +353,13 @@ export async function updateProduct(productId: string, data: any): Promise<{ suc
 
 /**
  * Delete product
+ * - Dealers can delete their own products
+ * - Admins can delete any product
  */
 export async function deleteProduct(productId: string): Promise<{ success: boolean; error?: string }> {
   const supabase = await createServerClient()
   const { data: { user }, error: userError } = await supabase.auth.getUser()
-  
+
   if (userError || !user) {
     return { success: false, error: "You must be logged in" }
   }
@@ -358,16 +375,17 @@ export async function deleteProduct(productId: string): Promise<{ success: boole
     return { success: false, error: "Product not found" }
   }
 
-  if (product.dealer_id !== user.id) {
-    return { success: false, error: "You don't have permission to delete this product" }
-  }
-
-  // Get profile for logging
+  // Get user profile
   const { data: profile } = await (supabase
     .from("profiles") as any)
     .select("name, role")
     .eq("id", user.id)
     .single()
+
+  // Check permission: dealers can only delete their own products, admins can delete any
+  if (profile?.role !== "ADMIN" && product.dealer_id !== user.id) {
+    return { success: false, error: "You don't have permission to delete this product" }
+  }
 
   // Delete product
   const { error: deleteError } = await (supabase
@@ -390,6 +408,6 @@ export async function deleteProduct(productId: string): Promise<{ success: boole
   )
 
   revalidatePath("/dealer/products")
-  
+
   return { success: true }
 }

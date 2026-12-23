@@ -209,11 +209,11 @@ export function InventoryDashboard({
   return (
     <div className="space-y-8">
       {/* KPIs */}
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <MetricCard
           label="Total Stock"
           value={stats.total_stock}
-          sublabel="Available + Reserved units"
+          sublabel="Available units"
           icon={Boxes}
           iconColor="bg-slate-500"
           tint="bg-slate-50/70 border-slate-200"
@@ -229,15 +229,6 @@ export function InventoryDashboard({
           movementData={movementData}
         />
         <MetricCard
-          label="Reserved Stock"
-          value={stats.reserved_stock}
-          sublabel="Awaiting payment / dispatch"
-          icon={TrendingUp}
-          iconColor="bg-amber-500"
-          tint="bg-amber-50/60 border-amber-200"
-          movementData={movementData}
-        />
-        <MetricCard
           label="Alerts"
           value={stats.low_stock + stats.out_of_stock}
           sublabel="Need attention"
@@ -249,28 +240,17 @@ export function InventoryDashboard({
       </div>
 
       {/* Financials */}
-      <div className="grid gap-3 lg:grid-cols-4">
+      <div className="grid gap-3 lg:grid-cols-2">
         <MetricCard
           label="Inventory Value"
           value={currencyFormatter(stats.inventory_value)}
-          sublabel="Available inventory value"
+          sublabel="Total inventory value"
           icon={IndianRupee}
           iconColor="bg-emerald-500"
           valueClassName="text-3xl font-bold tracking-tight leading-none text-emerald-600"
           className="lg:col-span-2 h-44"
           chartClassName="h-14"
           tint="bg-emerald-50/60 border-emerald-200"
-          movementData={movementData}
-        />
-        <MetricCard
-          label="Reserved Value"
-          value={currencyFormatter(stats.reserved_value)}
-          sublabel="Reserved inventory value"
-          icon={IndianRupee}
-          iconColor="bg-amber-500"
-          valueClassName="text-3xl font-bold tracking-tight leading-none text-amber-600"
-          chartClassName="h-10"
-          tint="bg-amber-50/60 border-amber-200"
           movementData={movementData}
         />
         <MetricCard

@@ -3,10 +3,8 @@
 import * as React from "react"
 import { motion } from "framer-motion"
 import { Button } from "@/components/ui/button"
-import { Checkbox } from "@/components/ui/checkbox"
 import { DashboardCard } from "@/components/shared/dashboard-card"
 import { ConfirmationDialog } from "@/components/shared/confirmation-dialog"
-import { AdminDrawer } from "@/components/admin/shared/admin-drawer"
 import { EnquiryDataTable } from "./enquiry-data-table"
 import { Inbox, Clock, CheckCircle2, Send } from "lucide-react"
 import {
@@ -20,14 +18,12 @@ import {
   AreaChart,
   Area,
 } from "recharts"
-import type { AdminEnquiry, AdminProfile } from "@/lib/admin/enquiries-service"
+import type { AdminEnquiry } from "@/lib/admin/enquiries-service"
 import {
   getAdminEnquiries,
-  getAdminDealers,
   getQuotedEnquiryIds,
   getMonthlyEnquiries,
   getDealerResponseTimes,
-  assignEnquirySeller,
   cancelEnquiry,
 } from "@/lib/admin/enquiries-service"
 import type { EnquiryStatus } from "@/lib/enquiry/data"
@@ -42,12 +38,9 @@ const statusStyles: Record<EnquiryStatus, string> = {
 
 export function EnquiryDashboard() {
   const [enquiries, setEnquiries] = React.useState<AdminEnquiry[]>([])
-  const [dealers, setDealers] = React.useState<AdminProfile[]>([])
   const [isLoading, setIsLoading] = React.useState(true)
   const [error, setError] = React.useState<string | null>(null)
 
-  const [assigning, setAssigning] = React.useState<AdminEnquiry | null>(null)
-  const [selectedDealers, setSelectedDealers] = React.useState<string[]>([])
   const [cancelId, setCancelId] = React.useState<string | null>(null)
 
   const [monthlyData, setMonthlyData] = React.useState<{ month: string; enquiries: number }[]>([])
@@ -58,9 +51,8 @@ export function EnquiryDashboard() {
     setIsLoading(true)
     setError(null)
     try {
-      const [fetchedEnquiries, fetchedDealers] = await Promise.all([getAdminEnquiries(), getAdminDealers()])
+      const fetchedEnquiries = await getAdminEnquiries()
       setEnquiries(fetchedEnquiries)
-      setDealers(fetchedDealers)
 
       const monthly = await getMonthlyEnquiries(fetchedEnquiries)
       setMonthlyData(monthly)
@@ -90,28 +82,6 @@ export function EnquiryDashboard() {
     }
   }, [enquiries, quotedCount])
 
-  const openAssign = (enquiry: AdminEnquiry) => {
-    setAssigning(enquiry)
-    setSelectedDealers([enquiry.seller?.id].filter(Boolean) as string[])
-  }
-
-  const closeAssign = () => {
-    setAssigning(null)
-    setSelectedDealers([])
-  }
-
-  const handleAssign = async () => {
-    if (!assigning) return
-    try {
-      const sellerId = selectedDealers[0] || null
-      await assignEnquirySeller(assigning.id, sellerId)
-      closeAssign()
-      await loadData()
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to assign enquiry")
-    }
-  }
-
   const handleCancel = async () => {
     if (!cancelId) return
     try {
@@ -121,12 +91,6 @@ export function EnquiryDashboard() {
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to cancel enquiry")
     }
-  }
-
-  const toggleDealer = (id: string) => {
-    setSelectedDealers((prev) =>
-      prev.includes(id) ? prev.filter((d) => d !== id) : [id]
-    )
   }
 
   const hasResponseData = responseTimeData.length > 0
@@ -306,33 +270,10 @@ export function EnquiryDashboard() {
       ) : (
         <EnquiryDataTable
           enquiries={enquiries}
-          onAssign={openAssign}
           onCancel={setCancelId}
           statusStyles={statusStyles}
         />
       )}
-
-      <AdminDrawer
-        open={!!assigning}
-        onClose={closeAssign}
-        title={assigning ? `Assign ${assigning.id}` : "Assign Dealers"}
-        footer={
-          <div className="flex justify-end gap-2">
-            <Button variant="outline" onClick={closeAssign}>Cancel</Button>
-            <Button onClick={handleAssign}>Save Assignment</Button>
-          </div>
-        }
-      >
-        <div className="space-y-4">
-          <p className="text-sm text-slate-500">Select a dealer to assign this enquiry to.</p>
-          {dealers.map((dealer) => (
-            <label key={dealer.id} className="flex items-center gap-3 rounded-xl border border-slate-200 p-3">
-              <Checkbox checked={selectedDealers.includes(dealer.id)} onCheckedChange={() => toggleDealer(dealer.id)} />
-              <span className="text-sm font-medium text-slate-700">{dealer.business_name || dealer.name}</span>
-            </label>
-          ))}
-        </div>
-      </AdminDrawer>
 
       <ConfirmationDialog
         open={!!cancelId}

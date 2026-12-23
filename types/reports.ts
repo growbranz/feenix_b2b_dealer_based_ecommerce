@@ -9,12 +9,15 @@ export type AdvancedReportType =
   | 'payment-failure'
   | 'inventory-turnover'
   | 'product-performance'
+  | 'geographic-distribution'
   | 'city-sales'
   | 'state-sales'
   | 'category-performance'
   | 'brand-performance'
+  | 'low-stock-alerts'
 
 export type AuditReportType =
+  | 'all-activities'
   | 'admin-activities'
   | 'dealer-activities'
   | 'login-history'

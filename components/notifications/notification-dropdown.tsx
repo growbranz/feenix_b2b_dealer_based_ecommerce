@@ -69,43 +69,13 @@ export function NotificationDropdown({ userId }: NotificationDropdownProps) {
     }
   }, [open])
 
+  // Poll for notification count every 30 seconds instead of using realtime
   React.useEffect(() => {
-    const channel = supabase
-      .channel(`notifications-dropdown:${userId}`)
-      .on(
-        "postgres_changes",
-        {
-          event: "*",
-          schema: "public",
-          table: "notifications",
-          filter: `user_id=eq.${userId}`,
-        },
-        (payload: any) => {
-          refreshCountRef.current?.()
-          if (payload.eventType === "INSERT") {
-            if (!payload.new.is_read && !payload.new.archived_at) {
-              setNotifications((prev) => {
-                if (prev.some((x) => x.id === payload.new.id)) return prev
-                return [payload.new, ...prev].slice(0, 5)
-              })
-            }
-          } else if (payload.eventType === "UPDATE") {
-            setNotifications((prev) => prev.map((x) => (x.id === payload.new.id ? { ...x, ...payload.new } : x)))
-          } else if (payload.eventType === "DELETE") {
-            setNotifications((prev) => prev.filter((x) => x.id !== payload.old.id))
-          }
-        }
-      )
-      .subscribe((status) => {
-        if (status === 'CLOSED' || status === 'TIMED_OUT') {
-          console.error('Subscription error for notifications dropdown:', status)
-        }
-      })
-
-    return () => {
-      supabase.removeChannel(channel)
-    }
-  }, [userId])
+    const interval = setInterval(() => {
+      refreshCount()
+    }, 30000)
+    return () => clearInterval(interval)
+  }, [refreshCount])
 
   async function handleMarkRead(id: string) {
     await markAsRead(id)

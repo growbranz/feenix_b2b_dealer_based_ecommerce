@@ -1,7 +1,7 @@
 "use server"
 
 import { revalidatePath } from "next/cache"
-import { createServerClient } from "@/lib/supabase/server"
+import { createServerClient, createServiceRoleClient } from "@/lib/supabase/server"
 import { getCurrentUserProfile } from "@/lib/auth/auth.helpers"
 import type {
   DealerEnquiryDetail,
@@ -15,6 +15,8 @@ export interface CreateEnquiryInput {
   product_id: string
   quantity: number
   remarks?: string
+  guest_name?: string
+  guest_phone?: string
 }
 
 export interface CreateEnquiryResult {
@@ -25,34 +27,41 @@ export interface CreateEnquiryResult {
 
 const BUYER_ENQUIRY_SELECT = `
   id,
+  buyer_id,
   quantity,
   remarks,
   status,
   priority,
   order_id,
+  source,
+  guest_name,
+  guest_phone,
   created_at,
   updated_at,
-  seller:profiles!seller_id(id, name, business_name, email, phone, city, state, address),
-  product:products!product_id(id, title, sku, price, category:categories!category_id(name), brand:brands!brand_id(name), model:models!model_id(name)),
-  order:orders!order_id(id, order_number, status, payment_status)
+  seller:profiles!enquiries_seller_id_fkey(id, name, business_name, email, phone, city, state, address),
+  product:products!enquiries_product_id_fkey(id, title, sku, price, category:categories(name), brand:brands(name), model:models(name)),
+  order:orders!enquiries_order_id_fkey(id, order_number, status, payment_status)
 `
 
 function mapBuyerListItem(row: any): DealerEnquiryListItem {
   const product = row.product || {}
   const images = product.images || []
   const primaryImage = Array.isArray(images) ? images[0] : null
-  
+
+  // Use guest details if buyer_id is null
+  const isGuest = !row.buyer_id
+
   return {
     id: row.id,
     buyer: {
-      id: "", // Not needed for buyer view
-      name: "",
-      business_name: null,
-      email: "",
-      phone: null,
-      city: null,
-      state: null,
-      address: null,
+      id: row.buyer?.id || "",
+      name: isGuest ? row.guest_name || "Guest" : (row.buyer?.name || ""),
+      business_name: isGuest ? null : (row.buyer?.business_name || null),
+      email: isGuest ? "" : (row.buyer?.email || ""),
+      phone: isGuest ? row.guest_phone || null : (row.buyer?.phone || null),
+      city: isGuest ? null : (row.buyer?.city || null),
+      state: isGuest ? null : (row.buyer?.state || null),
+      address: isGuest ? null : (row.buyer?.address || null),
     },
     product: {
       id: product.id || "",
@@ -68,7 +77,6 @@ function mapBuyerListItem(row: any): DealerEnquiryListItem {
     status: row.status,
     priority: row.priority,
     assigned_by: null,
-    order: row.order ? { id: row.order.id, order_number: row.order.order_number, status: row.order.status } : null,
     created_at: row.created_at,
     updated_at: row.updated_at || row.created_at,
   }
@@ -243,24 +251,21 @@ export async function getBuyerEnquiryDetail(
 
 /**
  * Create a new enquiry from a buyer (dealer) to a seller (product owner).
- * 
+ *
  * This function:
- * - Validates the user is authenticated
+ * - Allows both authenticated users and guests to submit enquiries
+ * - For guests: requires guest_name and guest_phone, sets buyer_id to null
+ * - For authenticated users: uses buyer_id from profile
  * - Prevents self-enquiry (buyer cannot enquire on their own product)
- * - Sets buyer_id to authenticated user
  * - Sets seller_id to product owner's dealer_id
  * - Inserts into public.enquiries with RLS-compliant values
- * - Uses existing RLS policy: enquiries_insert_buyer (buyer_id = auth.uid())
  */
 export async function createEnquiry(input: CreateEnquiryInput): Promise<CreateEnquiryResult> {
   try {
-    // Get current authenticated user
+    // Get current authenticated user (optional for guests)
     const userProfile = await getCurrentUserProfile()
-    if (!userProfile?.profile?.id) {
-      return { success: false, error: "You must be logged in to send an enquiry" }
-    }
-
-    const buyerId = userProfile.profile.id
+    const isGuest = !userProfile?.profile?.id
+    const buyerId = userProfile?.profile?.id || null
 
     // Validate input
     if (!input.product_id) {
@@ -273,6 +278,11 @@ export async function createEnquiry(input: CreateEnquiryInput): Promise<CreateEn
 
     if (input.quantity && !Number.isInteger(input.quantity)) {
       return { success: false, error: "Quantity must be a whole number" }
+    }
+
+    // For guests, require name and phone
+    if (isGuest && (!input.guest_name || !input.guest_phone)) {
+      return { success: false, error: "Guest users must provide name and phone number" }
     }
 
     // Get product details to determine seller_id
@@ -288,8 +298,8 @@ export async function createEnquiry(input: CreateEnquiryInput): Promise<CreateEn
       return { success: false, error: "Product not found" }
     }
 
-    // Prevent self-enquiry
-    if ((product as any).dealer_id === buyerId) {
+    // Prevent self-enquiry (only for authenticated users)
+    if (!isGuest && (product as any).dealer_id === buyerId) {
       return { success: false, error: "You cannot send an enquiry for your own product" }
     }
 
@@ -298,36 +308,42 @@ export async function createEnquiry(input: CreateEnquiryInput): Promise<CreateEn
       return { success: false, error: "This product is not available for enquiry" }
     }
 
-    // Check for existing enquiry from this buyer for this product
-    const supabaseAny2: any = supabase
-    const { data: existingEnquiry } = await supabaseAny2
-      .from("enquiries")
-      .select("id, status")
-      .eq("buyer_id", buyerId)
-      .eq("product_id", input.product_id)
-      .in("status", ["PENDING", "ASSIGNED", "ACCEPTED"])
-      .maybeSingle()
+    // Check for existing enquiry from this buyer for this product (only for authenticated users)
+    if (!isGuest) {
+      const supabaseAny2: any = supabase
+      const { data: existingEnquiry } = await supabaseAny2
+        .from("enquiries")
+        .select("id, status")
+        .eq("buyer_id", buyerId)
+        .eq("product_id", input.product_id)
+        .in("status", ["PENDING", "ASSIGNED", "ACCEPTED"])
+        .maybeSingle()
 
-    if (existingEnquiry) {
-      return { 
-        success: false, 
-        error: `You already have an ${(existingEnquiry as any).status.toLowerCase()} enquiry for this product` 
+      if (existingEnquiry) {
+        return {
+          success: false,
+          error: `You already have an ${(existingEnquiry as any).status.toLowerCase()} enquiry for this product`
+        }
       }
     }
 
     // Insert the enquiry
-    // RLS policy: enquiries_insert_buyer allows insertion when buyer_id = auth.uid()
-    const supabaseAny3: any = supabase
+    // Use service role client for guest inserts to bypass RLS
+    const clientToUse = isGuest ? createServiceRoleClient() : supabase
+    const supabaseAny3: any = clientToUse
     const { data: enquiry, error: insertError } = await supabaseAny3
       .from("enquiries")
       .insert({
-        buyer_id: buyerId,
+        buyer_id: buyerId, // null for guests
         seller_id: (product as any).dealer_id,
         product_id: input.product_id,
         quantity: input.quantity,
         remarks: input.remarks || null,
         status: "PENDING",
-        priority: "MEDIUM", // Default priority as per schema
+        priority: "MEDIUM",
+        source: "web",
+        guest_name: isGuest ? input.guest_name : null,
+        guest_phone: isGuest ? input.guest_phone : null,
       })
       .select("id")
       .single()

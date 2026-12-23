@@ -62,3 +62,28 @@ export interface TopProductPoint {
 export interface ReportRow {
   [key: string]: any
 }
+
+export interface AnalyticsDashboardData {
+  metrics: {
+    totalRevenue: number
+    totalOrders: number
+    completedOrders: number
+    pendingOrders: number
+    cancelledOrders: number
+    revenueGrowth: number
+    orderGrowth: number
+    averageOrderValue: number
+    conversionRate: number
+    customerCount: number
+    repeatCustomerRate: number
+    inventoryValue: number
+    lowStockCount: number
+    outOfStockCount: number
+  }
+  categoryBreakdown: { name: string; value: number }[]
+  brandBreakdown: { name: string; value: number }[]
+  topDealers: { id: string; name: string; value: number }[]
+  revenueTrend: TrendPoint[]
+  orderTrend: TrendPoint[]
+  categoryTrend: TrendPoint[]
+}

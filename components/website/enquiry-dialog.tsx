@@ -9,6 +9,7 @@ import { AlertDialog, AlertDialogTrigger, AlertDialogContent, AlertDialogHeader,
 import { createEnquiry, type CreateEnquiryInput } from "@/lib/enquiries/buyer-service"
 import { useRouter } from "next/navigation"
 import { MessageSquare, Loader2, CheckCircle2, AlertCircle } from "lucide-react"
+import { useAuth } from "@/contexts/AuthProvider"
 
 interface EnquiryDialogProps {
   productId: string
@@ -28,9 +29,13 @@ export function EnquiryDialog({
   isOutOfStock = false
 }: EnquiryDialogProps) {
   const router = useRouter()
+  const { user } = useAuth()
+  const isGuest = !user
   const [open, setOpen] = useState(false)
   const [quantity, setQuantity] = useState<string>((minimumOrder || 1).toString())
   const [remarks, setRemarks] = useState("")
+  const [guestName, setGuestName] = useState("")
+  const [guestPhone, setGuestPhone] = useState("")
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState(false)
@@ -45,6 +50,8 @@ export function EnquiryDialog({
         product_id: productId,
         quantity: parseInt(quantity, 10),
         remarks: remarks.trim() || undefined,
+        guest_name: isGuest ? guestName.trim() : undefined,
+        guest_phone: isGuest ? guestPhone.trim() : undefined,
       }
 
       const result = await createEnquiry(input)
@@ -57,6 +64,8 @@ export function EnquiryDialog({
           setSuccess(false)
           setQuantity(minimumOrder.toString())
           setRemarks("")
+          setGuestName("")
+          setGuestPhone("")
           // Optionally redirect to dealer's enquiries page
           // router.push("/dealer/enquiries")
         }, 2000)
@@ -78,6 +87,8 @@ export function EnquiryDialog({
       setSuccess(false)
       setQuantity(minimumOrder.toString())
       setRemarks("")
+      setGuestName("")
+      setGuestPhone("")
     }
   }
 
@@ -117,6 +128,38 @@ export function EnquiryDialog({
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
+            {isGuest && (
+              <>
+                <div className="space-y-2">
+                  <Label htmlFor="guestName">Your Name *</Label>
+                  <Input
+                    id="guestName"
+                    type="text"
+                    value={guestName}
+                    onChange={(e) => setGuestName(e.target.value)}
+                    required
+                    disabled={isSubmitting}
+                    className="w-full"
+                    placeholder="Enter your name"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="guestPhone">Phone Number *</Label>
+                  <Input
+                    id="guestPhone"
+                    type="tel"
+                    value={guestPhone}
+                    onChange={(e) => setGuestPhone(e.target.value)}
+                    required
+                    disabled={isSubmitting}
+                    className="w-full"
+                    placeholder="Enter your phone number"
+                  />
+                </div>
+              </>
+            )}
+
             <div className="space-y-2">
               <Label htmlFor="quantity">Quantity *</Label>
               <Input

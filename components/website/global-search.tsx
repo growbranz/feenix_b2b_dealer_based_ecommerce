@@ -10,6 +10,7 @@ import { motion, AnimatePresence } from "framer-motion"
 import { globalSearch } from "@/lib/search/global-search"
 import { createClient } from "@/lib/supabase/client"
 import Image from "next/image"
+import { createPortal } from "react-dom"
 
 interface SearchResult {
   id: string
@@ -36,8 +37,15 @@ export function GlobalSearch() {
   const [isOpen, setIsOpen] = useState(false)
   const [results, setResults] = useState<(SearchResult | CategoryResult)[]>([])
   const [isLoading, setIsLoading] = useState(false)
+  const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0, width: 0 })
   const searchRef = useRef<HTMLDivElement>(null)
   const debounceRef = useRef<NodeJS.Timeout | undefined>(undefined)
+  const [mounted, setMounted] = useState(false)
+
+  // Handle client-side rendering for portal
+  useEffect(() => {
+    setMounted(true)
+  }, [])
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -49,6 +57,144 @@ export function GlobalSearch() {
     document.addEventListener("mousedown", handleClickOutside)
     return () => document.removeEventListener("mousedown", handleClickOutside)
   }, [])
+
+  // Calculate dropdown position to ensure it stays within viewport
+  useEffect(() => {
+    if (isOpen && searchRef.current) {
+      const rect = searchRef.current.getBoundingClientRect()
+      const dropdownHeight = 500 // max-h-[500px]
+      const viewportHeight = window.innerHeight
+      const spaceBelow = viewportHeight - rect.bottom
+
+      setDropdownPosition({
+        top: rect.bottom + 8, // mt-2 = 8px
+        left: rect.left,
+        width: rect.width,
+      })
+    }
+  }, [isOpen])
+
+  const renderDropdown = () => {
+    if (!mounted) return null
+
+    const DropdownContent = (
+      <div
+        style={{
+          position: "fixed",
+          top: dropdownPosition.top,
+          left: dropdownPosition.left,
+          width: dropdownPosition.width,
+          maxHeight: Math.min(500, window.innerHeight - dropdownPosition.top - 20),
+          zIndex: 99999,
+        }}
+        className="bg-white rounded-xl shadow-2xl border border-slate-200 overflow-hidden overflow-y-auto"
+      >
+        {/* Categories Section */}
+        {categoryResults.length > 0 && (
+          <div className="p-4 border-b border-slate-100">
+            <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3">
+              Categories
+            </h3>
+            <div className="space-y-2">
+              {categoryResults.map((category) => (
+                <button
+                  key={category.id}
+                  onClick={() => handleResultClick(category)}
+                  className="w-full flex items-center gap-3 p-2 rounded-lg hover:bg-slate-50 transition-colors text-left"
+                >
+                  <div className="w-10 h-10 rounded-lg bg-blue-50 flex items-center justify-center">
+                    <Package className="h-5 w-5 text-blue-600" />
+                  </div>
+                  <span className="font-medium text-slate-900">{category.name}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Products Section */}
+        {products.length > 0 && (
+          <div className="p-4">
+            <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3">
+              Products
+            </h3>
+            <div className="space-y-2">
+              {products.slice(0, 5).map((product) => (
+                <button
+                  key={product.id}
+                  onClick={() => handleResultClick(product)}
+                  className="w-full flex items-center gap-3 p-2 rounded-lg hover:bg-slate-50 transition-colors text-left"
+                >
+                  <div className="w-12 h-12 rounded-lg bg-slate-100 overflow-hidden flex-shrink-0">
+                    {product.image ? (
+                      <Image
+                        src={product.image}
+                        alt={product.title}
+                        width={48}
+                        height={48}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center">
+                        <Package className="h-6 w-6 text-slate-400" />
+                      </div>
+                    )}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="font-medium text-slate-900 line-clamp-1">{product.title}</p>
+                    <p className="text-xs text-slate-500 line-clamp-1">
+                      {product.brand} • {product.model}
+                    </p>
+                  </div>
+                  <div className="text-right flex-shrink-0">
+                    <p className="font-semibold text-blue-600">₹{product.price.toLocaleString("en-IN")}</p>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* View All Results */}
+        {products.length > 0 && (
+          <div className="p-4 border-t border-slate-100">
+            <button
+              onClick={handleSearch}
+              className="w-full flex items-center justify-center gap-2 p-3 rounded-lg bg-blue-50 hover:bg-blue-100 transition-colors text-blue-700 font-medium"
+            >
+              View All Results
+              <ArrowRight className="h-4 w-4" />
+            </button>
+          </div>
+        )}
+      </div>
+    )
+
+    return createPortal(DropdownContent, document.body)
+  }
+
+  const renderNoResults = () => {
+    if (!mounted) return null
+
+    const NoResultsContent = (
+      <div
+        style={{
+          position: "fixed",
+          top: dropdownPosition.top,
+          left: dropdownPosition.left,
+          width: dropdownPosition.width,
+          zIndex: 99999,
+        }}
+        className="bg-white rounded-xl shadow-2xl border border-slate-200 p-6 text-center"
+      >
+        <Package className="h-12 w-12 text-slate-300 mx-auto mb-3" />
+        <p className="text-slate-600 font-medium">No products found</p>
+        <p className="text-sm text-slate-500 mt-1">Try different keywords or browse categories</p>
+      </div>
+    )
+
+    return createPortal(NoResultsContent, document.body)
+  }
 
   // Debounced search
   const debouncedSearch = useCallback(async (searchQuery: string) => {
@@ -116,7 +262,7 @@ export function GlobalSearch() {
   const categoryResults = results.filter((r) => r.type === "category") as CategoryResult[]
 
   return (
-    <div ref={searchRef} className="w-full relative z-50">
+    <div ref={searchRef} className="w-full relative z-[9999]">
       <form onSubmit={handleSearch} className="flex items-center gap-2">
         {/* Search Input */}
         <div className="flex-1 relative">
@@ -152,86 +298,8 @@ export function GlobalSearch() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.2 }}
-            className="absolute top-full left-0 right-0 mt-2 bg-white rounded-xl shadow-2xl border border-slate-200 overflow-hidden max-h-[500px] overflow-y-auto"
           >
-            {/* Categories Section */}
-            {categoryResults.length > 0 && (
-              <div className="p-4 border-b border-slate-100">
-                <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3">
-                  Categories
-                </h3>
-                <div className="space-y-2">
-                  {categoryResults.map((category) => (
-                    <button
-                      key={category.id}
-                      onClick={() => handleResultClick(category)}
-                      className="w-full flex items-center gap-3 p-2 rounded-lg hover:bg-slate-50 transition-colors text-left"
-                    >
-                      <div className="w-10 h-10 rounded-lg bg-blue-50 flex items-center justify-center">
-                        <Package className="h-5 w-5 text-blue-600" />
-                      </div>
-                      <span className="font-medium text-slate-900">{category.name}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Products Section */}
-            {products.length > 0 && (
-              <div className="p-4">
-                <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3">
-                  Products
-                </h3>
-                <div className="space-y-2">
-                  {products.slice(0, 5).map((product) => (
-                    <button
-                      key={product.id}
-                      onClick={() => handleResultClick(product)}
-                      className="w-full flex items-center gap-3 p-2 rounded-lg hover:bg-slate-50 transition-colors text-left"
-                    >
-                      <div className="w-12 h-12 rounded-lg bg-slate-100 overflow-hidden flex-shrink-0">
-                        {product.image ? (
-                          <Image
-                            src={product.image}
-                            alt={product.title}
-                            width={48}
-                            height={48}
-                            className="w-full h-full object-cover"
-                          />
-                        ) : (
-                          <div className="w-full h-full flex items-center justify-center">
-                            <Package className="h-6 w-6 text-slate-400" />
-                          </div>
-                        )}
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="font-medium text-slate-900 line-clamp-1">{product.title}</p>
-                        <p className="text-xs text-slate-500 line-clamp-1">
-                          {product.brand} • {product.model}
-                        </p>
-                      </div>
-                      <div className="text-right flex-shrink-0">
-                        <p className="font-semibold text-blue-600">₹{product.price.toLocaleString("en-IN")}</p>
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* View All Results */}
-            {products.length > 0 && (
-              <div className="p-4 border-t border-slate-100">
-                <button
-                  onClick={handleSearch}
-                  className="w-full flex items-center justify-center gap-2 p-3 rounded-lg bg-blue-50 hover:bg-blue-100 transition-colors text-blue-700 font-medium"
-                >
-                  View All Results
-                  <ArrowRight className="h-4 w-4" />
-                </button>
-              </div>
-            )}
+            {renderDropdown()}
           </motion.div>
         )}
       </AnimatePresence>
@@ -244,11 +312,8 @@ export function GlobalSearch() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.2 }}
-            className="absolute top-full left-0 right-0 mt-2 bg-white rounded-xl shadow-2xl border border-slate-200 p-6 text-center"
           >
-            <Package className="h-12 w-12 text-slate-300 mx-auto mb-3" />
-            <p className="text-slate-600 font-medium">No products found</p>
-            <p className="text-sm text-slate-500 mt-1">Try different keywords or browse categories</p>
+            {renderNoResults()}
           </motion.div>
         )}
       </AnimatePresence>

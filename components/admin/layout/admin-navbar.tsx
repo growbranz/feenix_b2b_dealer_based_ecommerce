@@ -3,12 +3,12 @@
 import * as React from "react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 import { AdminBreadcrumb } from "./admin-breadcrumb"
 import { AdminUserMenu } from "./admin-user-menu"
 import { NotificationDropdown } from "@/components/notifications/notification-dropdown"
+import { GlobalSearch } from "@/components/website/global-search"
 import type { Profile } from "@/types"
-import { Menu, Search } from "lucide-react"
+import { Menu } from "lucide-react"
 
 interface AdminNavbarProps {
   profile: Profile | null
@@ -42,13 +42,8 @@ export function AdminNavbar({
       </div>
 
       <div className="flex flex-1 items-center justify-end gap-3">
-        <div className="relative hidden w-full max-w-xs sm:block">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-          <Input
-            type="search"
-            placeholder="Search dealers, products..."
-            className="h-10 rounded-full border-slate-200 bg-slate-100/50 pl-9 pr-4 text-slate-600 placeholder:text-slate-400 focus-visible:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-500/20"
-          />
+        <div className="hidden w-full max-w-xs sm:block">
+          <GlobalSearch />
         </div>
 
         {profile?.id && <NotificationDropdown userId={profile.id} />}

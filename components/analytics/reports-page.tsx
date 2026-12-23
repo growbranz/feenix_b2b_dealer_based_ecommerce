@@ -4,7 +4,7 @@ import * as React from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
-import { getReportData } from "@/lib/analytics/actions"
+import { getAnalyticsReport } from "@/lib/analytics/actions"
 import { exportReportCSV, exportReportPDF } from "@/lib/analytics/export"
 import { Download, FileText, FileSpreadsheet, Search } from "lucide-react"
 
@@ -33,7 +33,7 @@ export function ReportsPage() {
       const filters: any = {}
       if (from) filters.from = from
       if (to) filters.to = to
-      const result = await getReportData(reportType, filters)
+      const result = await getAnalyticsReport(reportType, filters)
       setData(result)
     } catch (e: any) {
       console.error(e)

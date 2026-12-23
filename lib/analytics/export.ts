@@ -1,6 +1,6 @@
 "use server"
 
-import { getReportData } from "./actions"
+import { getAnalyticsReport } from "./actions"
 import * as PDFDocumentModule from "pdfkit"
 
 const PDFDocument = (PDFDocumentModule as any).default || PDFDocumentModule
@@ -97,7 +97,6 @@ const reportColumns: Record<string, { key: string; label: string }[]> = {
   inventory: [
     { key: "product_title", label: "Product" },
     { key: "available_stock", label: "Available" },
-    { key: "reserved_stock", label: "Reserved" },
     { key: "low_stock_limit", label: "Low Limit" },
     { key: "critical_stock_limit", label: "Critical" },
   ],
@@ -138,7 +137,6 @@ function normalizeRows(type: string, rows: any[]) {
     return rows.map((r) => ({
       product_title: r.product?.title || r.product_title || r.product_id,
       available_stock: r.available_stock,
-      reserved_stock: r.reserved_stock,
       low_stock_limit: r.low_stock_limit,
       critical_stock_limit: r.critical_stock_limit,
     }))
@@ -147,7 +145,8 @@ function normalizeRows(type: string, rows: any[]) {
 }
 
 export async function exportReportCSV(type: string, filters: any = {}) {
-  const { rows } = await getReportData(type, filters)
+  const result = await getAnalyticsReport(type, filters)
+  const rows = result.data || []
   const columns = reportColumns[type]
   if (!columns) throw new Error("Unsupported report type")
   const normalized = normalizeRows(type, rows)
@@ -156,7 +155,8 @@ export async function exportReportCSV(type: string, filters: any = {}) {
 }
 
 export async function exportReportPDF(type: string, filters: any = {}) {
-  const { rows } = await getReportData(type, filters)
+  const result = await getAnalyticsReport(type, filters)
+  const rows = result.data || []
   const columns = reportColumns[type]
   if (!columns) throw new Error("Unsupported report type")
   const normalized = normalizeRows(type, rows)

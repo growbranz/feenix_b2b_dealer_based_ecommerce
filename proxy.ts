@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import type { Database } from '@/types'
 
-export async function middleware(req: NextRequest) {
+export async function proxy(req: NextRequest) {
   const res = NextResponse.next()
 
   // Validate environment variables
@@ -122,9 +122,14 @@ export async function middleware(req: NextRequest) {
         return NextResponse.redirect(new URL('/unauthorized', req.url))
       }
 
-      // Dealer routes - only VERIFIED DEALER role allowed
+      // Dealer routes - only VERIFIED DEALER role allowed, or ADMIN role for product management
       if (pathname.startsWith('/dealer')) {
         console.log('Middleware - Checking dealer route access...')
+        // Allow admins to access dealer product pages for product management
+        if (profileData.role === 'ADMIN' && pathname.startsWith('/dealer/products')) {
+          console.log('Middleware - Admin accessing dealer product pages, allowing access')
+          return res
+        }
         if (profileData.role !== 'DEALER') {
           console.log('Middleware - Not a dealer, redirecting to unauthorized')
           return NextResponse.redirect(new URL('/unauthorized', req.url))
@@ -145,15 +150,13 @@ export async function middleware(req: NextRequest) {
   return res
 }
 
-export const config = {
-  matcher: [
-    /*
-     * Match all request paths except:
-     * - _next/static (static files)
-     * - _next/image (image optimization files)
-     * - favicon.ico (favicon file)
-     * - public folder
-     */
-    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
-  ],
-}
+export const matcher = [
+  /*
+   * Match all request paths except:
+   * - _next/static (static files)
+   * - _next/image (image optimization files)
+   * - favicon.ico (favicon file)
+   * - public folder
+   */
+  '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+]

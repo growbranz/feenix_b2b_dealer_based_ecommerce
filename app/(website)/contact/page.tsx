@@ -73,7 +73,7 @@ export default function ContactPage() {
 
     try {
       const formDataToSend = new FormData()
-      formDataToSend.append("access_key", "47f1dcb8-5be7-4ff3-8c29-09fd95403cff")
+      formDataToSend.append("access_key", process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY || "47f1dcb8-5be7-4ff3-8c29-09fd95403cff")
       formDataToSend.append("name", formData.name)
       formDataToSend.append("email", formData.email)
       formDataToSend.append("subject", formData.subject)
@@ -93,16 +93,9 @@ export default function ContactPage() {
       formDataToSend.append("from_name", "Feenix Repair Contact Form")
       formDataToSend.append("subject", `New Contact Form Submission - ${subjectLabel}`)
 
-      // Convert FormData to JSON object for Web3Forms JSON method
-      const object = Object.fromEntries(formDataToSend)
-
       const response = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Accept": "application/json",
-        },
-        body: JSON.stringify(object),
+        body: formDataToSend
       })
 
       const data = await response.json()
@@ -405,7 +398,7 @@ export default function ContactPage() {
                   <div>
                     <p className="font-semibold text-slate-900 mb-1">Address</p>
                     <p className="text-slate-600 whitespace-pre-line">
-                      {settings?.company_address || '123 Business Avenue\nSuite 100\nNew York, NY 10001'}
+                      {settings?.company_address || 'Kaveripattinam\nKrishnagiri\nTamil Nadu'}
                     </p>
                   </div>
                 </div>
@@ -483,7 +476,7 @@ export default function ContactPage() {
                 </div>
                 <div>
                   <p className="font-semibold text-slate-900">Support Hours</p>
-                  <p className="text-slate-600">Mon - Sat: 9 AM - 6 PM</p>
+                  <p className="text-slate-600">Mon - Sat: 9 AM - 9 PM</p>
                 </div>
               </div>
             </CardContent>

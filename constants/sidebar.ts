@@ -21,10 +21,6 @@ export const ADMIN_SIDEBAR_ITEMS: SidebarItem[] = [
     href: ROUTES.ADMIN_PRODUCTS,
   },
   {
-    label: 'Orders',
-    href: ROUTES.ADMIN_ORDERS,
-  },
-  {
     label: 'Enquiries',
     href: ROUTES.ADMIN_ENQUIRIES,
   },
@@ -50,10 +46,6 @@ export const DEALER_SIDEBAR_ITEMS: SidebarItem[] = [
   {
     label: 'Inventory',
     href: ROUTES.DEALER_INVENTORY,
-  },
-  {
-    label: 'Orders',
-    href: ROUTES.DEALER_ORDERS,
   },
   {
     label: 'Enquiries',

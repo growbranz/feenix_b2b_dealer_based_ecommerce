@@ -51,6 +51,26 @@ export async function globalSearch(
       })
     }
 
+    // First, search for brands matching the query
+    const { data: matchingBrands } = await supabase
+      .from("brands")
+      .select("id, name")
+      .eq("status", "APPROVED")
+      .ilike("name", `%${query}%`)
+      .limit(10)
+
+    const brandIds = matchingBrands?.map((b: any) => b.id) || []
+
+    // Second, search for models matching the query
+    const { data: matchingModels } = await supabase
+      .from("models")
+      .select("id, name")
+      .eq("status", "APPROVED")
+      .ilike("name", `%${query}%`)
+      .limit(10)
+
+    const modelIds = matchingModels?.map((m: any) => m.id) || []
+
     // Build product search query
     let productQuery = supabase
       .from("products")
@@ -72,10 +92,25 @@ export async function globalSearch(
       productQuery = productQuery.eq("category_id", categoryId)
     }
 
-    // Search across multiple fields
-    productQuery = productQuery.or(
-      `title.ilike.%${query}%,sku.ilike.%${query}%,oem_number.ilike.%${query}%`
-    )
+    // Build search conditions
+    const searchConditions: string[] = [
+      `title.ilike.%${query}%`,
+      `sku.ilike.%${query}%`,
+      `oem_number.ilike.%${query}%`
+    ]
+
+    // Add brand filter if matching brands found
+    if (brandIds.length > 0) {
+      searchConditions.push(`brand_id.in.(${brandIds.join(',')})`)
+    }
+
+    // Add model filter if matching models found
+    if (modelIds.length > 0) {
+      searchConditions.push(`model_id.in.(${modelIds.join(',')})`)
+    }
+
+    // Apply search conditions with OR
+    productQuery = productQuery.or(searchConditions.join(','))
 
     const { data: products } = await productQuery
 

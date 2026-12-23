@@ -70,11 +70,16 @@ export default function RegisterPage() {
       return
     }
 
-    // Generate OTP and redirect to verification page
+    // Generate OTP using phone verification only
     const { generateOTPAction } = await import('@/lib/otp/otp.actions')
-    const otpResponse = await generateOTPAction(formData.email, 'email_verification', {
+
+    const otpType = 'phone_verification'
+    const identifier = formData.phone
+
+    const otpResponse = await generateOTPAction(identifier, otpType, {
       fullName: formData.fullName,
       businessName: formData.businessName,
+      email: formData.email,
       phone: formData.phone,
       password: formData.password,
     })
@@ -82,9 +87,11 @@ export default function RegisterPage() {
     if (otpResponse.success) {
       // Redirect to OTP verification page with form data
       const params = new URLSearchParams({
-        email: formData.email,
+        verificationMethod: 'phone',
+        identifier: identifier,
         fullName: formData.fullName,
         businessName: formData.businessName,
+        email: formData.email,
         phone: formData.phone,
         password: formData.password,
       })
@@ -177,6 +184,19 @@ export default function RegisterPage() {
               disabled={isSubmitting}
               autoComplete="tel"
             />
+
+            <div className="space-y-3">
+              <label className="text-sm font-medium text-slate-700">Verification Method</label>
+              <div className="p-4 rounded-xl border-2 border-blue-500 bg-blue-50 text-left">
+                <div className="flex items-center gap-2 mb-1">
+                  <svg className="w-5 h-5 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                  </svg>
+                  <span className="font-medium text-slate-900">Phone (SMS)</span>
+                </div>
+                <p className="text-xs text-slate-500">Verification code will be sent via SMS</p>
+              </div>
+            </div>
             <FloatingInput
               label="Password"
               name="password"
