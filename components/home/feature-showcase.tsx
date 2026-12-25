@@ -102,7 +102,7 @@ const floatingParts: FloatingChip[] = [
 
 function FloatingParts() {
   return (
-    <div className="relative h-24 mt-auto w-full max-w-sm">
+    <div className="relative h-24 sm:h-28 mt-auto w-full max-w-sm">
       {floatingParts.map((part, index) => (
         <motion.div
           key={part.label}
@@ -120,10 +120,10 @@ function FloatingParts() {
               ease: "easeInOut",
               delay: index * 0.2,
             }}
-            className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-slate-200 shadow-sm"
+            className="flex items-center gap-2 sm:gap-2.5 px-3 sm:px-3.5 py-2 sm:py-2.5 rounded-xl bg-white border border-slate-200 shadow-sm"
           >
-            <part.icon className="h-4 w-4 text-blue-600" />
-            <span className="text-xs font-semibold text-slate-700">{part.label}</span>
+            <part.icon className="h-5 w-5 sm:h-5 sm:w-5 text-blue-600" />
+            <span className="text-xs sm:text-xs font-semibold text-slate-700">{part.label}</span>
           </motion.div>
         </motion.div>
       ))}
@@ -365,7 +365,7 @@ export function FeatureShowcase({ marketplaceStats }: FeatureShowcaseProps) {
     <section
       id="why-feenix"
       aria-label="Why thousands of dealers trust Feenix Repair"
-      className="relative overflow-hidden py-20 lg:py-24 bg-gradient-to-b from-slate-50 via-blue-50/30 to-white"
+      className="relative overflow-hidden py-20 lg:py-24 bg-gradient-to-b from-slate-50 via-blue-50/30 to-white w-full"
     >
       {/* Subtle dot grid texture */}
       <div
@@ -379,20 +379,20 @@ export function FeatureShowcase({ marketplaceStats }: FeatureShowcaseProps) {
 
       <div className="container-premium relative z-10">
         {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-12 lg:mb-14">
+        <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-12 lg:mb-14 px-4">
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5 }}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-600/10 border border-blue-600/20 text-blue-700 text-sm font-semibold mb-5"
+            className="inline-flex items-center gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-blue-600/10 border border-blue-600/20 text-blue-700 text-xs sm:text-sm font-semibold mb-4 sm:mb-5"
           >
             <motion.span
               animate={{ rotate: [0, 15, -10, 0], scale: [1, 1.15, 1, 1.15, 1] }}
               transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
               aria-hidden="true"
             >
-              <Sparkles className="h-4 w-4" />
+              <Sparkles className="h-3.5 sm:h-4 w-3.5 sm:w-4" />
             </motion.span>
             WHY FEENIX REPAIR
           </motion.div>
@@ -402,7 +402,7 @@ export function FeatureShowcase({ marketplaceStats }: FeatureShowcaseProps) {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6, delay: 0.1 }}
-            className="text-4xl md:text-5xl lg:text-[3.25rem] font-extrabold tracking-tight leading-[1.08] text-slate-900"
+            className="text-2xl sm:text-3xl md:text-4xl lg:text-[3.25rem] font-extrabold tracking-tight leading-[1.1] sm:leading-[1.08] text-slate-900"
           >
             <span className="block">Why Thousands of Dealers Trust</span>
             <span className="block bg-gradient-to-br from-blue-700 via-blue-600 to-blue-500 bg-clip-text text-transparent">
@@ -415,7 +415,7 @@ export function FeatureShowcase({ marketplaceStats }: FeatureShowcaseProps) {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6, delay: 0.2 }}
-            className="mt-4 text-lg md:text-xl text-slate-600 max-w-2xl mx-auto leading-relaxed"
+            className="mt-3 sm:mt-4 text-base sm:text-lg md:text-xl text-slate-600 max-w-2xl mx-auto leading-relaxed px-2"
           >
             Everything you need to source, sell and manage genuine mobile spare parts — securely, quickly and at scale.
           </motion.p>

@@ -26,9 +26,9 @@ export default async function WebsiteLayout({
   const categories = await getNavbarCategories()
 
   return (
-    <div className={`${inter.variable} ${poppins.variable} min-h-screen flex flex-col font-sans`}>
+    <div className={`${inter.variable} ${poppins.variable} min-h-screen flex flex-col font-sans w-full`}>
       <WebsiteNavbar categories={categories} />
-      <main className="flex-1 pt-24 md:pt-28">{children}</main>
+      <main className="flex-1 pt-20 sm:pt-24 md:pt-28 w-full">{children}</main>
       <WebsiteFooter />
       <Toaster position="top-right" richColors />
     </div>

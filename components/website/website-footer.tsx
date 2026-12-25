@@ -35,9 +35,9 @@ export function WebsiteFooter() {
   }
 
   return (
-    <footer 
+    <footer
       ref={footerRef}
-      className="bg-gradient-to-b from-[#F4F8FF] to-white text-[#101D3A] relative overflow-hidden"
+      className="bg-gradient-to-b from-[#F4F8FF] to-white text-[#101D3A] relative overflow-hidden w-full"
     >
       {/* Background Wave Pattern */}
       <div className="absolute inset-0 opacity-30">
@@ -46,8 +46,8 @@ export function WebsiteFooter() {
         </svg>
       </div>
 
-      <div className="relative max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 py-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-5 md:px-6 lg:px-8 py-16 w-full">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 w-full">
           {/* Company Info */}
           <motion.div
             initial={{ opacity: 0, y: 30 }}

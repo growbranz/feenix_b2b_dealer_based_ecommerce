@@ -17,7 +17,7 @@ export default async function WebsitePage() {
   const compatibleModels = await getActiveCompatibleModels()
   
   return (
-    <div className="flex flex-col">
+    <div className="flex flex-col w-full">
       <Hero />
       <BannerCarousel />
       <BrandMarquee />
@@ -26,7 +26,7 @@ export default async function WebsitePage() {
       <TestimonialsCarousel testimonials={testimonials} />
       <Categories />
       <FeaturedProducts />
-      <div className="py-16 px-4 md:px-8 max-w-7xl mx-auto">
+      <div className="py-16 px-4 md:px-8 max-w-7xl mx-auto w-full">
         <CompatibleModelsTable models={compatibleModels} />
       </div>
     </div>

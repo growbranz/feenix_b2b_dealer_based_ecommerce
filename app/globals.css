@@ -89,10 +89,10 @@
     @apply border-border outline-ring/50;
   }
   html {
-    @apply scroll-smooth;
+    @apply scroll-smooth w-full;
   }
   body {
-    @apply bg-background text-foreground font-sans antialiased;
+    @apply bg-background text-foreground font-sans antialiased w-full overflow-x-hidden;
   }
 }
 
@@ -124,7 +124,7 @@
     @apply py-24 lg:py-32;
   }
   .container-premium {
-    @apply max-w-7xl mx-auto px-5 sm:px-6 lg:px-8;
+    @apply max-w-7xl mx-auto px-4 sm:px-5 md:px-6 lg:px-8;
   }
   .bg-gradient-soft {
     background: linear-gradient(180deg, #ffffff 0%, #f8fafc 40%, #f1f5f9 100%);

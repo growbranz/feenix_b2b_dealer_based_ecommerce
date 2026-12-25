@@ -46,12 +46,12 @@ const brands = [
 
 function BrandCard({ name, image, icon: Icon }: { name: string; image?: string; icon?: React.ElementType }) {
   return (
-    <div className="group relative flex items-center justify-center px-8 py-6 hover:scale-110 transition-all duration-300 cursor-pointer min-w-[140px]">
+    <div className="group relative flex items-center justify-center px-6 sm:px-8 py-5 sm:py-6 hover:scale-110 transition-all duration-300 cursor-pointer min-w-[120px] sm:min-w-[140px]">
       {image ? (
-        <img src={image} alt={name} className="h-16 w-auto max-w-[120px] object-contain opacity-70 group-hover:opacity-100 transition-opacity" />
+        <img src={image} alt={name} className="h-14 sm:h-16 w-auto max-w-[100px] sm:max-w-[120px] object-contain opacity-70 group-hover:opacity-100 transition-opacity" />
       ) : Icon ? (
-        <div className="p-3 rounded-xl bg-blue-50 text-blue-600 group-hover:bg-blue-600 group-hover:text-white transition-colors">
-          <Icon className="h-8 w-8" />
+        <div className="p-2.5 sm:p-3 rounded-xl bg-blue-50 text-blue-600 group-hover:bg-blue-600 group-hover:text-white transition-colors">
+          <Icon className="h-7 w-7 sm:h-8 sm:w-8" />
         </div>
       ) : null}
     </div>
@@ -62,7 +62,7 @@ export function BrandMarquee() {
   const duplicated = [...brands, ...brands]
 
   return (
-    <section className="relative overflow-hidden py-24 bg-gradient-to-b from-white to-slate-50/80">
+    <section className="relative overflow-hidden py-12 sm:py-16 lg:py-24 bg-gradient-to-b from-white to-slate-50/80 w-full">
       {/* Blur circles */}
       <div className="absolute top-0 left-1/4 w-72 h-72 bg-blue-400/5 rounded-full blur-3xl" />
       <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-blue-500/5 rounded-full blur-3xl" />
@@ -73,12 +73,12 @@ export function BrandMarquee() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
-          className="text-center max-w-3xl mx-auto"
+          className="text-center max-w-3xl mx-auto px-4"
         >
-          <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-slate-900 tracking-tight">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-slate-900 tracking-tight leading-tight">
             Trusted by Leading Mobile & Electronics Brands
           </h2>
-          <p className="mt-4 text-lg text-slate-600">
+          <p className="mt-4 text-base sm:text-lg text-slate-600 leading-relaxed px-2">
             We connect verified dealers with trusted brands and genuine spare parts across India.
           </p>
         </motion.div>

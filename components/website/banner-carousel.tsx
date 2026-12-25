@@ -42,7 +42,7 @@ export function BannerCarousel() {
   }
 
   return (
-    <section className="relative bg-slate-50">
+    <section className="relative bg-slate-50 w-full">
       <Swiper
         modules={[Autoplay, Navigation, Pagination]}
         autoplay={{ delay: 5000, disableOnInteraction: false, pauseOnMouseEnter: true }}

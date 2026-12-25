@@ -119,12 +119,12 @@ function ProductCard({ product }: ProductCardProps) {
 }
 
 const swiperBreakpoints = {
-  320: { slidesPerView: 1.15, spaceBetween: 16 },
-  375: { slidesPerView: 1.2, spaceBetween: 16 },
-  640: { slidesPerView: 2.2, spaceBetween: 20 },
-  1024: { slidesPerView: 3.2, spaceBetween: 24 },
+  320: { slidesPerView: 1, spaceBetween: 16 },
+  375: { slidesPerView: 1, spaceBetween: 16 },
+  640: { slidesPerView: 2, spaceBetween: 20 },
+  1024: { slidesPerView: 3, spaceBetween: 24 },
   1280: { slidesPerView: 4, spaceBetween: 24 },
-  1536: { slidesPerView: 4.5, spaceBetween: 24 },
+  1536: { slidesPerView: 4, spaceBetween: 24 },
 }
 
 export function ProductShowcaseClient({ products }: ProductShowcaseClientProps) {
@@ -136,14 +136,14 @@ export function ProductShowcaseClient({ products }: ProductShowcaseClientProps) 
   const enableLoop = products.length >= 4
 
   return (
-    <section className="py-16 lg:py-24 bg-white">
-      <div className="container-premium">
+    <section className="py-10 sm:py-12 lg:py-24 bg-white w-full">
+      <div className="container-premium w-full">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
-          className="mb-10"
+          className="mb-6 sm:mb-8 lg:mb-10"
         >
           <div className="flex items-center gap-3 mb-4">
             <div className="px-4 py-1.5 bg-gradient-to-r from-purple-600 to-purple-400 text-white text-xs font-bold uppercase tracking-wider rounded-full">
@@ -179,31 +179,41 @@ export function ProductShowcaseClient({ products }: ProductShowcaseClientProps) 
           transition={{ duration: 0.6, delay: 0.2 }}
           className="relative"
         >
-          {/* Edge fade gradients */}
-          <div className="absolute inset-y-0 left-0 w-12 sm:w-20 bg-gradient-to-r from-white to-transparent pointer-events-none z-10" aria-hidden="true" />
-          <div className="absolute inset-y-0 right-0 w-12 sm:w-20 bg-gradient-to-l from-white to-transparent pointer-events-none z-10" aria-hidden="true" />
-
-          <Swiper
-            modules={[Autoplay, Navigation, Pagination, FreeMode, Mousewheel]}
-            autoplay={{ delay: 3000, disableOnInteraction: false, pauseOnMouseEnter: true }}
-            speed={800}
-            loop={enableLoop}
-            grabCursor={true}
-            freeMode={{ enabled: true, sticky: true }}
-            mousewheel={{ forceToAxis: true }}
-            navigation={{ prevEl: ".product-prev", nextEl: ".product-next" }}
-            pagination={{ clickable: true, dynamicBullets: true }}
-            slidesPerView={1.15}
-            spaceBetween={16}
-            breakpoints={swiperBreakpoints}
-            className="product-swiper w-full !pb-10"
-          >
+          {/* Mobile: Vertical Stack */}
+          <div className="grid grid-cols-1 sm:hidden gap-4">
             {products.map((product) => (
-              <SwiperSlide key={product.id} className="!h-auto">
-                <ProductCard product={product} />
-              </SwiperSlide>
+              <ProductCard key={product.id} product={product} />
             ))}
-          </Swiper>
+          </div>
+
+          {/* Desktop: Swiper */}
+          <div className="hidden sm:block relative">
+            {/* Edge fade gradients */}
+            <div className="absolute inset-y-0 left-0 w-12 sm:w-20 bg-gradient-to-r from-white to-transparent pointer-events-none z-10" aria-hidden="true" />
+            <div className="absolute inset-y-0 right-0 w-12 sm:w-20 bg-gradient-to-l from-white to-transparent pointer-events-none z-10" aria-hidden="true" />
+
+            <Swiper
+              modules={[Autoplay, Navigation, Pagination, FreeMode, Mousewheel]}
+              autoplay={{ delay: 3000, disableOnInteraction: false, pauseOnMouseEnter: true }}
+              speed={800}
+              loop={enableLoop}
+              grabCursor={true}
+              freeMode={{ enabled: true, sticky: true }}
+              mousewheel={{ forceToAxis: true }}
+              navigation={{ prevEl: ".product-prev", nextEl: ".product-next" }}
+              pagination={{ clickable: true, dynamicBullets: true }}
+              slidesPerView={1.15}
+              spaceBetween={16}
+              breakpoints={swiperBreakpoints}
+              className="product-swiper w-full !pb-6 sm:!pb-8 lg:!pb-10"
+            >
+              {products.map((product) => (
+                <SwiperSlide key={product.id} className="!h-auto">
+                  <ProductCard product={product} />
+                </SwiperSlide>
+              ))}
+            </Swiper>
+          </div>
         </motion.div>
       </div>
     </section>

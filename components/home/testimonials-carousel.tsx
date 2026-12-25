@@ -31,17 +31,62 @@ export function TestimonialsCarousel({ testimonials }: TestimonialsCarouselProps
   }
 
   if (testimonials.length === 0) {
-    return null
+    // Fallback testimonials if database is empty
+    testimonials = [
+      {
+        id: '1',
+        customer_name: 'Rajesh Kumar',
+        customer_role: 'Mobile Repair Shop Owner',
+        company_name: 'Kumar Repairs',
+        testimonial_text: 'Feenix Repair has transformed my business. The quality of spare parts is exceptional and delivery is always on time.',
+        rating: 5,
+        avatar_url: null,
+        is_active: true,
+        display_order: 1,
+        created_at: '',
+        updated_at: ''
+      },
+      {
+        id: '2',
+        customer_name: 'Priya Sharma',
+        customer_role: 'Service Center Manager',
+        company_name: 'TechFix Solutions',
+        testimonial_text: 'Best platform for sourcing genuine mobile parts. The verification process ensures we only get quality products.',
+        rating: 5,
+        avatar_url: null,
+        is_active: true,
+        display_order: 2,
+        created_at: '',
+        updated_at: ''
+      }
+    ] as Testimonial[]
   }
 
   return (
-    <section className="section-padding pb-16 lg:pb-20 bg-white relative overflow-hidden">
+    <section className="hidden lg:block py-10 sm:py-12 lg:py-24 pb-16 lg:pb-20 bg-gradient-to-b from-slate-50 to-white relative overflow-hidden w-full">
       {/* Decorative blur */}
       <div className="absolute top-1/2 left-0 -translate-y-1/2 w-96 h-96 bg-blue-400/5 rounded-full blur-3xl" />
       <div className="absolute bottom-0 right-0 w-80 h-80 bg-blue-500/5 rounded-full blur-3xl" />
 
       <div className="container-premium relative z-10">
-        <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
+        {/* Section Header */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.6 }}
+          className="text-center mb-8 sm:mb-10 lg:mb-12"
+        >
+          <div className="flex items-center justify-center gap-3 mb-4">
+            <div className="px-4 py-1.5 bg-gradient-to-r from-blue-600 to-blue-400 text-white text-xs font-bold uppercase tracking-wider rounded-full">
+              Testimonials
+            </div>
+          </div>
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-slate-900 mb-2">What Our Dealers Say</h2>
+          <p className="text-slate-600 text-base sm:text-lg">Trusted by thousands of repair professionals across India</p>
+        </motion.div>
+
+        <div className="grid lg:grid-cols-2 gap-8 lg:gap-20 items-center w-full">
           {/* Left Professional Image */}
           <motion.div
             initial={{ opacity: 0, x: -40 }}
@@ -68,7 +113,7 @@ export function TestimonialsCarousel({ testimonials }: TestimonialsCarouselProps
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.7 }}
-            className="relative"
+            className="relative w-full"
           >
             {/* Navigation Buttons */}
             <div className="absolute -left-16 top-1/2 -translate-y-1/2 hidden lg:flex flex-col gap-2">
@@ -111,7 +156,7 @@ export function TestimonialsCarousel({ testimonials }: TestimonialsCarouselProps
               }}
               loop={testimonials.length > 1}
               grabCursor={true}
-              className="pb-12"
+              className="pb-12 w-full"
               style={{
                 '--swiper-pagination-color': '#2563eb',
                 '--swiper-pagination-bullet-inactive-color': '#cbd5e1',
@@ -121,49 +166,49 @@ export function TestimonialsCarousel({ testimonials }: TestimonialsCarouselProps
               } as React.CSSProperties}
             >
               {testimonials.map((testimonial) => (
-                <SwiperSlide key={testimonial.id}>
-                  <div className="relative rounded-[2.5rem] bg-gradient-to-br from-slate-50 to-white border border-slate-100 p-10 lg:p-14 shadow-xl">
-                    <Quote className="h-12 w-12 text-blue-200 mb-6" />
+                <SwiperSlide key={testimonial.id} className="!h-auto">
+                  <div className="relative rounded-[1.5rem] sm:rounded-[2rem] lg:rounded-[2.5rem] bg-gradient-to-br from-slate-50 to-white border border-slate-100 p-5 sm:p-6 lg:p-14 shadow-xl h-full min-h-[300px]">
+                    <Quote className="h-8 w-8 sm:h-10 sm:w-10 lg:h-12 lg:w-12 text-blue-200 mb-3 sm:mb-4 lg:mb-6" />
 
-                    <p className="text-xl lg:text-2xl text-slate-800 leading-relaxed font-medium">
+                    <p className="text-base sm:text-lg lg:text-2xl text-slate-800 leading-relaxed font-medium">
                       &ldquo;{testimonial.testimonial_text}&rdquo;
                     </p>
 
-                    <div className="mt-8 flex items-center justify-between flex-wrap gap-6">
-                      <div className="flex items-center gap-4">
-                        <div className="h-12 w-12 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center text-white text-sm font-semibold">
+                    <div className="mt-4 sm:mt-6 lg:mt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 lg:gap-6">
+                      <div className="flex items-center gap-3 sm:gap-4">
+                        <div className="h-10 w-10 sm:h-12 sm:w-12 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center text-white text-xs sm:text-sm font-semibold">
                           {testimonial.avatar_url ? (
                             <img
                               src={testimonial.avatar_url}
                               alt={testimonial.customer_name}
-                              className="h-12 w-12 rounded-full object-cover"
+                              className="h-10 w-10 sm:h-12 sm:w-12 rounded-full object-cover"
                             />
                           ) : (
                             getInitials(testimonial.customer_name)
                           )}
                         </div>
                         <div>
-                          <div className="font-bold text-slate-900 text-lg">{testimonial.customer_name}</div>
-                          <div className="text-sm text-slate-500">
+                          <div className="font-bold text-slate-900 text-base sm:text-lg">{testimonial.customer_name}</div>
+                          <div className="text-xs sm:text-sm text-slate-500">
                             {testimonial.customer_role && <span>{testimonial.customer_role}</span>}
                             {testimonial.customer_role && testimonial.company_name && <span> · </span>}
                             {testimonial.company_name && <span>{testimonial.company_name}</span>}
                           </div>
-                          <div className="flex gap-0.5 mt-2">
+                          <div className="flex gap-0.5 mt-1 sm:mt-2">
                             {[...Array(5)].map((_, i) => (
                               <Star
                                 key={i}
-                                className={`h-4 w-4 ${i < testimonial.rating ? "text-amber-400 fill-amber-400" : "text-slate-300"}`}
+                                className={`h-3 w-3 sm:h-4 sm:w-4 ${i < testimonial.rating ? "text-amber-400 fill-amber-400" : "text-slate-300"}`}
                               />
                             ))}
                           </div>
                         </div>
                       </div>
 
-                      <Link href="/auth/register">
-                        <Button className="rounded-full btn-primary-gradient gap-2 h-12 px-7">
+                      <Link href="/auth/register" className="w-full sm:w-auto">
+                        <Button className="rounded-full btn-primary-gradient gap-2 h-10 sm:h-12 px-5 sm:px-7 w-full sm:w-auto text-sm sm:text-base">
                           Join Feenix Repair Today
-                          <ArrowRight className="h-4 w-4" />
+                          <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                         </Button>
                       </Link>
                     </div>

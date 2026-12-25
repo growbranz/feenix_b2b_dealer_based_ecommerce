@@ -289,7 +289,7 @@ export function WebsiteNavbar({ categories }: WebsiteNavbarProps) {
       {/* Mobile Header */}
       <header className="md:hidden fixed top-4 left-4 right-4 z-50">
         <div className="bg-white rounded-2xl shadow-lg border border-slate-100">
-          <div className="flex items-center justify-between px-4 py-3">
+          <div className="flex items-center justify-between px-4 py-3 pr-5">
             {/* Logo */}
             <Link href="/" className="flex items-center">
               <img
@@ -320,7 +320,7 @@ export function WebsiteNavbar({ categories }: WebsiteNavbarProps) {
               {(loading || !user) && (
                 <button
                   onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                  className="p-2 hover:bg-slate-100 rounded-full transition-colors"
+                  className="p-2.5 hover:bg-slate-100 rounded-full transition-colors"
                   aria-label="Open menu"
                 >
                   {mobileMenuOpen ? (

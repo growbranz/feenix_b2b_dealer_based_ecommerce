@@ -46,13 +46,13 @@ export function CategoriesClient({ categories }: CategoriesClientProps) {
   }
 
   return (
-    <section className="py-16 lg:py-24 bg-white">
-      <div className="max-w-7xl mx-auto px-6 lg:px-8">
+    <section className="py-10 sm:py-12 lg:py-24 bg-white w-full">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="mb-10"
+          className="mb-6 sm:mb-8 lg:mb-10"
         >
           <div className="flex items-center gap-3 mb-4">
             <div className="px-4 py-1.5 bg-gradient-to-r from-blue-600 to-blue-400 text-white text-xs font-bold uppercase tracking-wider rounded-full">
@@ -65,7 +65,7 @@ export function CategoriesClient({ categories }: CategoriesClientProps) {
           </div>
         </motion.div>
 
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6 w-full">
           {categories.map((category, index) => {
             const Icon = category.icon ? categoryIconMap[category.icon] : null
             const color = categoryColors[index % categoryColors.length]
@@ -125,7 +125,7 @@ export function CategoriesClient({ categories }: CategoriesClientProps) {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ delay: 0.5 }}
-          className="text-center mt-12"
+          className="text-center mt-8 sm:mt-10 lg:mt-12"
         >
           <Link href="/categories">
             <button className="inline-flex items-center gap-2 px-8 py-3 bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-700 hover:to-blue-600 text-white font-medium rounded-full transition-all duration-300 shadow-lg shadow-blue-600/25 hover:shadow-blue-600/40">
