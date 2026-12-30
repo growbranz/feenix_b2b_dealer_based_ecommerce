@@ -68,39 +68,6 @@ export function StatGrid() {
               isPositive: data.percentageChanges.totalProducts >= 0,
             },
           },
-          {
-            title: "Pending Products",
-            value: data.pendingProducts,
-            description: "Products awaiting moderation",
-            icon: PackageCheck,
-            iconGradient: "red",
-            trend: {
-              value: Math.round(data.percentageChanges.pendingProducts),
-              isPositive: data.percentageChanges.pendingProducts >= 0,
-            },
-          },
-          {
-            title: "Revenue",
-            value: `₹${data.revenue.toLocaleString('en-IN')}`,
-            description: "Total revenue this month",
-            icon: DollarSign,
-            iconGradient: "purple",
-            trend: {
-              value: Math.round(data.percentageChanges.revenue),
-              isPositive: data.percentageChanges.revenue >= 0,
-            },
-          },
-          {
-            title: "Monthly Orders",
-            value: data.monthlyOrders,
-            description: "Orders processed this month",
-            icon: ShoppingCart,
-            iconGradient: "blue",
-            trend: {
-              value: Math.round(data.percentageChanges.monthlyOrders),
-              isPositive: data.percentageChanges.monthlyOrders >= 0,
-            },
-          },
         ]
         setStats(adminStats)
       } catch (error) {
@@ -116,7 +83,7 @@ export function StatGrid() {
   if (loading) {
     return (
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {[...Array(7)].map((_, index) => (
+        {[...Array(4)].map((_, index) => (
           <div
             key={index}
             className="h-32 rounded-2xl bg-slate-100 animate-pulse"

@@ -63,13 +63,6 @@ export const adminQuickActions: AdminQuickAction[] = [
     color: "bg-emerald-50 border-emerald-200 text-emerald-600",
   },
   {
-    title: "View Orders",
-    description: "Check latest order activity",
-    href: "/admin/orders",
-    icon: ShoppingCart,
-    color: "bg-amber-50 border-amber-200 text-amber-600",
-  },
-  {
     title: "Platform Settings",
     description: "Configure global settings",
     href: "/admin/settings",

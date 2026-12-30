@@ -41,20 +41,17 @@ const colors = [
 export function AdminCharts() {
   const [monthlyRegistrations, setMonthlyRegistrations] = useState<any[]>([])
   const [productApproval, setProductApproval] = useState<any[]>([])
-  const [ordersOverview, setOrdersOverview] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     async function loadChartData() {
       try {
-        const [registrations, approval, orders] = await Promise.all([
+        const [registrations, approval] = await Promise.all([
           getMonthlyDealerRegistrations(),
           getProductApprovalData(),
-          getOrdersOverviewData(),
         ])
         setMonthlyRegistrations(registrations)
         setProductApproval(approval)
-        setOrdersOverview(orders)
       } catch (error) {
         console.error("Error loading chart data:", error)
       } finally {
@@ -68,13 +65,13 @@ export function AdminCharts() {
   if (loading) {
     return (
       <section className="grid gap-6 xl:grid-cols-3">
-        {[...Array(3)].map((_, index) => (
+        {[...Array(2)].map((_, index) => (
           <motion.div
             key={index}
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4, delay: 0.2 + index * 0.1, ease: [0.4, 0, 0.2, 1] }}
-            className={index === 2 ? "xl:col-span-3" : "xl:col-span-2"}
+            className="xl:col-span-2"
           >
             <Card className="h-[380px] rounded-2xl border-slate-200 shadow-sm">
               <CardHeader className="pb-2">
@@ -232,72 +229,6 @@ export function AdminCharts() {
                   }}
                 />
               </PieChart>
-            </ResponsiveContainer>
-          </CardContent>
-        </Card>
-      </motion.div>
-
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, delay: 0.4, ease: [0.4, 0, 0.2, 1] }}
-        className="lg:col-span-2 xl:col-span-3"
-      >
-        <Card className="h-[300px] sm:h-[340px] lg:h-[360px] rounded-2xl border-slate-200 shadow-sm bg-gradient-to-br from-white to-slate-50">
-          <CardHeader className="pb-2 sm:pb-3">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-              <div>
-                <CardTitle className="text-sm sm:text-base font-semibold">Orders Overview</CardTitle>
-                <p className="text-[10px] sm:text-xs text-slate-500 mt-0.5 sm:mt-1">Monthly order trends</p>
-              </div>
-              <div className="flex items-center gap-2">
-                <div className="flex items-center gap-1.5 px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg bg-blue-50 border border-blue-100">
-                  <div className="h-2 w-2 rounded-full bg-blue-500" />
-                  <span className="text-[10px] sm:text-xs font-medium text-blue-700">Total: {ordersOverview.reduce((sum, item) => sum + (item.orders || 0), 0)}</span>
-                </div>
-              </div>
-            </div>
-          </CardHeader>
-          <CardContent className="h-[calc(100%-4rem)] sm:h-[calc(100%-5rem)]">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={ordersOverview} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                <defs>
-                  <linearGradient id="ordersGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#3b82f6" stopOpacity={0.9} />
-                    <stop offset="100%" stopColor="#3b82f6" stopOpacity={0.3} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" opacity={0.5} />
-                <XAxis
-                  dataKey="month"
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 10, fontWeight: 500 }}
-                />
-                <YAxis
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 10 }}
-                />
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: "hsl(var(--card))",
-                    border: "1px solid hsl(var(--border))",
-                    borderRadius: "0.75rem",
-                    color: "hsl(var(--card-foreground))",
-                    boxShadow: "0 4px 12px rgba(0, 0, 0, 0.1)",
-                  }}
-                  cursor={{ fill: "rgba(59, 130, 246, 0.1)" }}
-                />
-                <Bar
-                  dataKey="orders"
-                  fill="url(#ordersGradient)"
-                  radius={[6, 6, 0, 0]}
-                  name="Orders"
-                  animationDuration={800}
-                  animationEasing="ease-out"
-                />
-              </BarChart>
             </ResponsiveContainer>
           </CardContent>
         </Card>
