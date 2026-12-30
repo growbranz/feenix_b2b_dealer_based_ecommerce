@@ -76,7 +76,7 @@ async function ProductDetailsContent({ params }: ProductDetailsPageProps) {
   // Breadcrumb items - safely handle missing relationships
   const breadcrumbItems = [
     { label: 'Products', href: '/products' },
-    ...(product.category ? [{ label: product.category.name, href: `/categories/${product.category.slug}` }] : []),
+    ...(product.category ? [{ label: product.category.name, href: `/products?category=${product.category.slug}` }] : []),
     ...(product.brand ? [{ label: product.brand.name, href: `/products?brand=${product.brand.id}` }] : []),
     { label: product.title }
   ]

@@ -79,7 +79,7 @@ export function CategoriesClient({ categories }: CategoriesClientProps) {
                 transition={{ delay: index * 0.05 }}
                 whileHover={{ y: -8 }}
               >
-                <Link href={`/categories/${category.slug}`}>
+                <Link href={`/products?category=${category.slug}`}>
                   <div className="relative bg-gradient-to-b from-slate-50 to-white rounded-3xl p-6 border border-slate-100 hover:border-blue-300 transition-all duration-300 hover:shadow-2xl group h-full overflow-hidden">
                     {/* Background Gradient Blob */}
                     <div className={`absolute -top-10 -right-10 w-32 h-32 bg-gradient-to-br ${color} rounded-full blur-3xl opacity-10 group-hover:opacity-20 transition-opacity duration-300`} />

@@ -11,7 +11,7 @@ export interface CategoryCardProps {
 
 export function CategoryCard({ category, icon: Icon }: CategoryCardProps) {
   return (
-    <Link href={`/categories/${category.slug}`}>
+    <Link href={`/products?category=${category.slug}`}>
       <Card className="group cursor-pointer overflow-hidden rounded-2xl border-slate-100 bg-white shadow-[0_4px_24px_-10px_rgba(30,41,59,0.08)] hover:shadow-[0_24px_48px_-16px_rgba(37,99,235,0.13)] hover:-translate-y-1 transition-all duration-300">
         <CardContent className="p-6">
           {category.image ? (

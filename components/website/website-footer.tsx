@@ -195,10 +195,10 @@ export function WebsiteFooter() {
             <h4 className="font-bold text-lg mb-6 text-[#101D3A]">Categories</h4>
             <ul className="space-y-4">
               {[
-                { href: '/categories/display', label: 'Display' },
-                { href: '/categories/battery', label: 'Battery' },
-                { href: '/categories/camera', label: 'Camera' },
-                { href: '/categories/motherboard', label: 'Motherboard' },
+                { href: '/products?category=display', label: 'Display' },
+                { href: '/products?category=battery', label: 'Battery' },
+                { href: '/products?category=camera', label: 'Camera' },
+                { href: '/products?category=motherboard', label: 'Motherboard' },
                 { href: '/categories', label: 'View All Categories', highlight: true },
               ].map((link, index) => (
                 <motion.li
