@@ -82,12 +82,35 @@ export async function registerAction(formData: {
 
 /**
  * Server action for login
+ * Accepts email or phone number as identifier
  */
 export async function loginAction(credentials: LoginCredentials): Promise<AuthResponse> {
   try {
     const supabase = await createServerClient()
+    let email = credentials.identifier
+
+    // Check if identifier is a phone number (10 digits)
+    const cleanPhone = credentials.identifier.replace(/[^0-9]/g, '')
+    if (cleanPhone.length === 10) {
+      // Lookup email from profiles table using phone number
+      const { data: profile, error: profileError } = await supabaseAdmin
+        .from('profiles')
+        .select('email')
+        .eq('phone', cleanPhone)
+        .maybeSingle()
+
+      if (profileError || !profile) {
+        return {
+          success: false,
+          error: 'No account found with this phone number',
+        }
+      }
+
+      email = profile.email
+    }
+
     const { data, error } = await supabase.auth.signInWithPassword({
-      email: credentials.email,
+      email,
       password: credentials.password,
     })
 
@@ -101,7 +124,7 @@ export async function loginAction(credentials: LoginCredentials): Promise<AuthRe
     // Fetch user profile to determine redirect
     const { data: profile } = await supabase
       .from('profiles')
-      .select('role')
+      .select('role, dealer_status')
       .eq('id', data.user.id)
       .single()
 
@@ -366,11 +389,87 @@ export async function updatePasswordByPhoneAction(phone: string, password: strin
 }
 
 /**
+ * Server action to check if phone or email already exists in profiles
+ * Used to prevent sending OTP for already registered users
+ */
+export async function checkPhoneOrEmailExistsAction(phone: string, email: string): Promise<{ success: boolean; exists: boolean; error?: string; field?: string }> {
+  try {
+    // Clean phone number - keep only last 10 digits
+    const cleanPhone = phone.replace(/[^0-9]/g, '').slice(-10)
+
+    console.log('[checkPhoneOrEmailExistsAction] Checking phone:', cleanPhone, 'email:', email)
+
+    // Check if phone exists
+    const { data: phoneData, error: phoneError } = await supabaseAdmin
+      .from('profiles')
+      .select('phone')
+      .eq('phone', cleanPhone)
+      .limit(1)
+
+    if (phoneError) {
+      console.error('[checkPhoneOrEmailExistsAction] Phone check error:', phoneError)
+      return {
+        success: false,
+        exists: false,
+        error: 'Database error occurred',
+      }
+    }
+
+    if (phoneData && phoneData.length > 0) {
+      console.log('[checkPhoneOrEmailExistsAction] Phone already exists')
+      return {
+        success: true,
+        exists: true,
+        field: 'phone',
+      }
+    }
+
+    // Check if email exists
+    const { data: emailData, error: emailError } = await supabaseAdmin
+      .from('profiles')
+      .select('email')
+      .eq('email', email)
+      .limit(1)
+
+    if (emailError) {
+      console.error('[checkPhoneOrEmailExistsAction] Email check error:', emailError)
+      return {
+        success: false,
+        exists: false,
+        error: 'Database error occurred',
+      }
+    }
+
+    if (emailData && emailData.length > 0) {
+      console.log('[checkPhoneOrEmailExistsAction] Email already exists')
+      return {
+        success: true,
+        exists: true,
+        field: 'email',
+      }
+    }
+
+    console.log('[checkPhoneOrEmailExistsAction] Phone and email are available')
+    return {
+      success: true,
+      exists: false,
+    }
+  } catch (error) {
+    console.error('[checkPhoneOrEmailExistsAction] Unexpected error:', error)
+    return {
+      success: false,
+      exists: false,
+      error: 'An unexpected error occurred',
+    }
+  }
+}
+
+/**
  * Convert Supabase error messages to user-friendly messages
  */
 function getErrorMessage(message: string): string {
   const errorMessages: Record<string, string> = {
-    'Invalid login credentials': 'Invalid email or password',
+    'Invalid login credentials': 'Invalid email or phone or password',
     'User already registered': 'An account with this email already exists',
     'Password should be at least 6 characters': 'Password must be at least 6 characters',
     'Invalid email': 'Please enter a valid email address',

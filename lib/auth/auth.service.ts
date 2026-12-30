@@ -3,13 +3,33 @@ import type { LoginCredentials, AuthResponse } from './auth.types'
 
 export const authService = {
   /**
-   * Login user with email and password
+   * Login user with email or phone number and password
+   * If phone number is provided, it will lookup the associated email first via server action
    */
   async login(credentials: LoginCredentials): Promise<AuthResponse> {
     try {
       const supabase = createClient()
+      let email = credentials.identifier
+
+      // Check if identifier is a phone number (10 digits)
+      const cleanPhone = credentials.identifier.replace(/[^0-9]/g, '')
+      if (cleanPhone.length === 10) {
+        // Call server action to lookup email from phone number
+        const { findEmailByPhoneAction } = await import('@/app/auth/actions')
+        const lookupResult = await findEmailByPhoneAction(cleanPhone)
+
+        if (!lookupResult.success || !lookupResult.email) {
+          return {
+            success: false,
+            error: lookupResult.error || 'No account found with this phone number',
+          }
+        }
+
+        email = lookupResult.email
+      }
+
       const { data, error } = await supabase.auth.signInWithPassword({
-        email: credentials.email,
+        email,
         password: credentials.password,
       })
 
@@ -20,10 +40,10 @@ export const authService = {
         }
       }
 
-      // Fetch user profile to get role
+      // Fetch user profile to get role and dealer_status
       const { data: profile, error: profileError } = await supabase
         .from('profiles')
-        .select('role')
+        .select('role, dealer_status')
         .eq('id', data.user.id)
         .maybeSingle()
 
@@ -34,12 +54,12 @@ export const authService = {
         }
       }
 
-      const profileData = profile as { role: string }
+      const profileData = profile as { role: string; dealer_status?: string }
 
       return {
         success: true,
         message: 'Login successful',
-        data: { ...data.user, role: profileData.role },
+        data: { ...data.user, role: profileData.role, dealer_status: profileData.dealer_status },
       }
     } catch (error) {
       return {
@@ -184,7 +204,7 @@ export const authService = {
    */
   getErrorMessage(message: string): string {
     const errorMessages: Record<string, string> = {
-      'Invalid login credentials': 'Invalid email or password',
+      'Invalid login credentials': 'Invalid email or phone or password',
       'User already registered': 'An account with this email already exists',
       'Password should be at least 6 characters': 'Password must be at least 6 characters',
       'Invalid email': 'Please enter a valid email address',

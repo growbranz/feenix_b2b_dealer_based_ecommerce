@@ -14,7 +14,7 @@ export interface AuthState {
 }
 
 export interface LoginCredentials {
-  email: string
+  identifier: string // Can be email or phone number
   password: string
 }
 

@@ -83,9 +83,10 @@ export async function proxy(req: NextRequest) {
     if (profile) {
       const profileData = profile as { role: string; dealer_status?: string }
       // Redirect based on user role and dealer status
-      if (profileData.role === 'ADMIN' && pathname.startsWith('/auth')) {
+      // Skip redirect if already on approval-status page to prevent redirect loops
+      if (profileData.role === 'ADMIN' && pathname.startsWith('/auth') && pathname !== '/auth/approval-status') {
         return NextResponse.redirect(new URL('/admin', req.url))
-      } else if (profileData.role === 'DEALER' && pathname.startsWith('/auth')) {
+      } else if (profileData.role === 'DEALER' && pathname.startsWith('/auth') && pathname !== '/auth/approval-status') {
         // Check dealer status before allowing access
         if (profileData.dealer_status === 'VERIFIED') {
           return NextResponse.redirect(new URL('/dealer', req.url))

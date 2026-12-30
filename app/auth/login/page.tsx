@@ -15,7 +15,7 @@ export default function LoginPage() {
   const router = useRouter()
   const { login, loading } = useAuth()
   const [formData, setFormData] = useState<LoginFormData>({
-    email: '',
+    identifier: '',
     password: '',
   })
   const [errors, setErrors] = useState<Partial<Record<keyof LoginFormData, string>>>({})
@@ -48,18 +48,27 @@ export default function LoginPage() {
       return
     }
 
-    // Attempt login
+    // Attempt login using client-side auth service
     const response = await login(formData)
-    
+
     if (response.success) {
-      // Redirect based on role
+      // Redirect based on role and dealer status
       if (response.data?.role === 'ADMIN') {
         router.push('/admin')
+      } else if (response.data?.role === 'DEALER') {
+        // Check dealer status from profile
+        const profile = response.data
+        if (profile?.dealer_status === 'VERIFIED') {
+          router.push('/dealer')
+        } else {
+          // Unverified dealer (PENDING, REJECTED, SUSPENDED) - redirect to approval status page
+          router.push('/auth/approval-status')
+        }
       } else {
         router.push('/dealer')
       }
     } else {
-      setErrors({ email: response.error })
+      setErrors({ identifier: response.error })
     }
 
     setIsSubmitting(false)
@@ -81,14 +90,14 @@ export default function LoginPage() {
 
           <form onSubmit={handleSubmit} className="space-y-5">
             <FloatingInput
-              label="Email Address"
-              name="email"
-              type="email"
-              value={formData.email}
+              label="Email or Phone Number"
+              name="identifier"
+              type="text"
+              value={formData.identifier}
               onChange={handleChange}
-              error={errors.email}
+              error={errors.identifier}
               disabled={isSubmitting || loading}
-              autoComplete="email"
+              autoComplete="username"
             />
             <FloatingInput
               label="Password"

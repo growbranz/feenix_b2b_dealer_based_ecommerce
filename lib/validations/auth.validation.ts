@@ -2,12 +2,18 @@ import { z } from 'zod'
 
 /**
  * Login form validation schema
+ * Accepts either email or phone number
  */
 export const loginSchema = z.object({
-  email: z
+  identifier: z
     .string()
-    .min(1, 'Email is required')
-    .email('Please enter a valid email address'),
+    .min(1, 'Email or phone is required')
+    .refine((value) => {
+      // Check if it's a valid email or 10-digit phone number
+      const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
+      const isPhone = /^\d{10}$/.test(value.replace(/[^0-9]/g, ''))
+      return isEmail || isPhone
+    }, 'Please enter a valid email address or 10-digit phone number'),
   password: z
     .string()
     .min(1, 'Password is required')

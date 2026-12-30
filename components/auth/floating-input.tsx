@@ -24,6 +24,7 @@ export const FloatingInput = React.forwardRef<HTMLInputElement, FloatingInputPro
             ref={ref}
             type={inputType}
             placeholder=" "
+            suppressHydrationWarning
             className={cn(
               "peer block w-full rounded-xl border bg-white px-4 pb-3 pt-6 text-sm font-medium text-slate-900 outline-none transition-all duration-200 placeholder:text-transparent focus:ring-0",
               "h-14 border-slate-200 hover:border-blue-300 focus:border-blue-500",
@@ -89,6 +90,7 @@ export const FloatingTextarea = React.forwardRef<HTMLTextAreaElement, FloatingTe
         <textarea
           ref={ref}
           placeholder=" "
+          suppressHydrationWarning
           className={cn(
             "peer block w-full rounded-xl border bg-white px-4 pb-3 pt-6 text-sm font-medium text-slate-900 outline-none transition-all duration-200 placeholder:text-transparent focus:ring-0 resize-none",
             "min-h-[120px] border-slate-200 hover:border-blue-300 focus:border-blue-500",

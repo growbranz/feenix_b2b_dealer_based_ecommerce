@@ -84,11 +84,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = async (credentials: LoginCredentials): Promise<AuthResponse> => {
     setError(null)
     const response = await authService.login(credentials)
-    
-    if (!response.success) {
+
+    if (response.success) {
+      // Update profile data with dealer_status
+      if (response.data?.dealer_status) {
+        setProfile(prev => prev ? { ...prev, dealer_status: response.data.dealer_status } : null)
+      }
+    } else {
       setError(response.error || 'Login failed')
     }
-    
+
     return response
   }
 

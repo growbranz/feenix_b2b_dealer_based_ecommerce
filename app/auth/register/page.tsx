@@ -70,7 +70,27 @@ export default function RegisterPage() {
       return
     }
 
-    // Generate OTP using phone verification only
+    // Check if phone or email already exists BEFORE sending OTP (cost optimization)
+    const { checkPhoneOrEmailExistsAction } = await import('@/app/auth/actions')
+    const existsCheck = await checkPhoneOrEmailExistsAction(formData.phone, formData.email)
+
+    if (!existsCheck.success) {
+      setSubmitError(existsCheck.error || 'Failed to check account availability. Please try again.')
+      setIsSubmitting(false)
+      return
+    }
+
+    if (existsCheck.exists) {
+      if (existsCheck.field === 'phone') {
+        setErrors({ phone: 'An account with this phone number already exists' })
+      } else if (existsCheck.field === 'email') {
+        setErrors({ email: 'An account with this email already exists' })
+      }
+      setIsSubmitting(false)
+      return
+    }
+
+    // Phone and email are available, now send OTP
     const { generateOTPAction } = await import('@/lib/otp/otp.actions')
 
     const otpType = 'phone_verification'
